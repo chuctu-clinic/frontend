@@ -45,7 +45,7 @@ export function VisitSummary({ visit }) {
     <section aria-labelledby="lk-tieude" className="t-panel" style={{ gap: 18 }}>
       <div className="t-titlerow">
         <h2 id="lk-tieude" className="t-h2">
-          Diễn tiến lượt khám
+          Tiến trình khám
         </h2>
         <StageChip status={visit.status} />
       </div>

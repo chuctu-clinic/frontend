@@ -492,7 +492,7 @@
 .t-result .t-dl-row { grid-template-columns: 190px minmax(0, 1fr); }
 .t-result .t-dl-row dd { white-space: pre-line; }
 .t-result-sub { padding: 10px 0 2px; font-weight: 700; color: var(--ink-900); }
-.t-sign { display: flex; justify-content: flex-end; }
+.t-sign { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 16px 48px; }
 .t-sign > div { text-align: center; min-width: 240px; }
 .t-sign-date { font-style: italic; color: var(--ink-700); }
 .t-sign-role { margin: 2px 0 36px !important; font-weight: 700; color: var(--ink-900); }
@@ -565,6 +565,22 @@ button.t-check { cursor: pointer; }
 .t-pick-main span:last-child { color: var(--ink-700); }
 .t-pick-go { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--green-700); white-space: nowrap; }
 .t-pick:disabled { cursor: not-allowed; background: var(--surface-200); }
+/* Đổi nội dung hộp thoại (smoothly trong AddAppointmentDialog): khung co giãn, nội dung giữ sát mép trên và mờ dần */
+.t-dialog.t-vt { view-transition-name: t-dialog; }
+::view-transition-group(t-dialog) { overflow: clip; border-radius: 28px; animation-duration: 280ms; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+::view-transition-old(t-dialog),
+::view-transition-new(t-dialog) { width: 100%; height: 100%; object-fit: none; object-position: top; animation-duration: 200ms; }
+html.t-vt-active::view-transition-old(root),
+html.t-vt-active::view-transition-new(root) { animation: none; }
+.t-modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.t-mode { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 22px 22px 24px; background: var(--t-white); border: 2px solid var(--line-strong); border-radius: 18px; font: inherit; text-align: left; cursor: pointer; }
+.t-mode > svg { color: var(--green-700); }
+.t-mode:hover:not(:disabled) { background: var(--green-100); border-color: var(--green-700); }
+.t-mode:disabled { cursor: not-allowed; background: var(--surface-200); }
+.t-mode:disabled > svg { color: var(--ink-500); }
+.t-mode-title { font-size: 19px; font-weight: 700; color: var(--ink-900); }
+.t-mode-desc { color: var(--ink-700); }
+.t-mode-lock { font-weight: 600; color: var(--gold-700); }
 .t-chosen { background: var(--green-100); border-radius: 16px; padding: 16px 20px; display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; }
 .t-chosen > svg { color: var(--green-700); flex-shrink: 0; }
 .t-chosen-name { font-size: 18px; font-weight: 700; color: var(--ink-900); }
@@ -711,6 +727,7 @@ button.t-check { cursor: pointer; }
 
 .ks-vitals { display: flex; flex-wrap: wrap; gap: 16px 32px; }
 .ks-vital { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.ks-vital-errors { display: flex; flex-direction: column; gap: 6px; margin-top: -8px; }
 .ks-numbox { display: flex; align-items: center; gap: 8px; }
 .ks-num { width: 84px; height: 56px; padding: 0 8px; font-size: 24px; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
 .ks-slash { font-size: 28px; color: var(--ink-500); }
@@ -927,3 +944,21 @@ button.t-check { cursor: pointer; }
 .t-slotmap-booked { font-weight: 600; color: var(--ink-900); }
 .t-slotmap-sub { color: var(--ink-700); }
 .t-slotmap-tag { align-self: flex-start; padding: 2px 10px; border-radius: 999px; font-weight: 700; background: var(--alert-700); color: #fff; }
+
+/* Thông báo đã lưu phiếu kết quả khám (RecordForm) */
+.t-done { display: flex; gap: 18px; align-items: flex-start; margin-bottom: 24px; padding: 22px 24px; background: var(--surface-card); border: 2px solid var(--green-600); border-radius: 20px; box-shadow: 0 10px 28px rgba(42, 33, 24, 0.08); }
+.t-done-badge { flex-shrink: 0; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--green-600); color: var(--on-brand); }
+.t-done-main { flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.t-done-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.t-done-title { font-family: var(--font-serif); font-size: 20px; line-height: 28px; font-weight: 700; color: var(--green-700); }
+.t-done-code { padding: 3px 12px; border-radius: 999px; background: var(--green-100); color: var(--green-700); font-weight: 700; letter-spacing: 0.02em; }
+.t-done-meta { display: flex; gap: 8px; align-items: flex-start; color: var(--ink-700); }
+.t-done-meta > svg { flex-shrink: 0; margin-top: 3px; color: var(--green-700); }
+.t-done-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; padding-top: 16px; border-top: 1px solid var(--line-soft); }
+.t-done-actions .t-btn { padding: 0 20px; }
+.t-done-home { margin-left: auto; }
+@media (max-width: 640px) {
+  .t-done { padding: 18px; gap: 14px; }
+  .t-done-badge { width: 40px; height: 40px; }
+  .t-done-home { margin-left: 0; }
+}

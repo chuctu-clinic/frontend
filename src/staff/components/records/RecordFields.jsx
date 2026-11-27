@@ -23,6 +23,33 @@ export function RecordFields({ form, setForm, errors, visitDate, withHistory = t
 
   return (
     <>
+      {withHistory && (
+      <fieldset style={{ margin: 0, padding: 0, border: 0, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+        <legend className="t-legend">Tiền sử bệnh</legend>
+        <p className="t-muted" style={{ marginBottom: 8 }}>
+          Bấm vào ô vuông để chọn những mục bệnh nhân có. Mỗi phiếu giữ tiền sử tại thời điểm khám.
+        </p>
+        <ul className="t-history">
+          {HISTORY_ITEMS.map((it, i) => {
+            const on = Boolean(form.history.lines[i]);
+            return (
+              <li key={it.label}>
+                <button type="button" role="checkbox" aria-checked={on} aria-label={it.label} className={`t-check ${on ? 'on' : ''}`} onClick={() => toggle(i)}>
+                  {on && <Icon name="check" size={20} strokeWidth={3} />}
+                </button>
+                <span>
+                  {i + 1}. {it.label}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+        {form.history.extra.length > 0 && (
+          <p className="t-muted" style={{ marginTop: 10, whiteSpace: 'pre-line' }}>
+            Ghi chú tiền sử đã có (giữ nguyên): {form.history.extra.join('\n')}
+          </p>
+        )}
+
       <fieldset style={{ margin: 0, padding: 0, border: 0, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 18 }}>
         <legend className="t-legend">Nội dung khám</legend>
         <div className="t-field">
@@ -62,9 +89,6 @@ export function RecordFields({ form, setForm, errors, visitDate, withHistory = t
                 lần/phút
               </span>
             </div>
-            <div style={{ maxWidth: 220 }}>
-              <FieldError id={id('mach-loi')}>{errors.pulse}</FieldError>
-            </div>
           </div>
           <div className="t-field">
             <label htmlFor={id('ha')} className="t-label">
@@ -101,11 +125,17 @@ export function RecordFields({ form, setForm, errors, visitDate, withHistory = t
                 mmHg
               </span>
             </div>
-            <FieldError id={id('ha-loi')}>{errors.bp}</FieldError>
           </div>
         </div>
+        {/* Lỗi mạch và huyết áp nằm dưới cả hàng: câu dài không làm cột giãn ra và đẩy ô huyết áp xuống dòng */}
+        {(errors.pulse || errors.bp) && (
+          <div className="ks-vital-errors">
+            <FieldError id={id('mach-loi')}>{errors.pulse}</FieldError>
+            <FieldError id={id('ha-loi')}>{errors.bp}</FieldError>
+          </div>
+        )}
         <p className="t-label" style={{ marginTop: 6 }}>
-          2. Ghi chú điều trị
+          2. Kết quả điều trị
         </p>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '18px 20px' }}>
           <div className="t-field" style={{ flex: '1 1 280px' }}>
@@ -139,43 +169,26 @@ export function RecordFields({ form, setForm, errors, visitDate, withHistory = t
           <Icon name="info" size={22} />
           Phần điều trị đã điền sẵn theo báo cáo của kỹ thuật viên. Bác sĩ kiểm tra và sửa lại nếu cần trước khi lưu.
         </p>
-        <div className="t-field" style={{ marginTop: 6 }}>
+        <div className="t-field">
           <label htmlFor={id('lk')} className="t-label">
-            3. Lời khuyên của bác sĩ
+            Lời khuyên của bác sĩ <span className="t-req">*</span>
           </label>
-          <textarea autoComplete="off" id={id('lk')} rows={3} className="t-textarea" value={form.advice} onChange={set('advice')} />
+          <textarea
+            autoComplete="off"
+            id={id('lk')}
+            rows={3}
+            className="t-textarea"
+            value={form.advice}
+            onChange={set('advice')}
+            aria-invalid={errors.advice ? 'true' : 'false'}
+            aria-describedby={id('lk-loi')}
+          />
+          <FieldError id={id('lk-loi')}>{errors.advice}</FieldError>
         </div>
       </fieldset>
 
-      {withHistory && (
-      <fieldset style={{ margin: 0, padding: 0, border: 0, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-        <legend className="t-legend">Tiền sử bệnh</legend>
-        <p className="t-muted" style={{ marginBottom: 8 }}>
-          Bấm vào ô vuông để chọn những mục bệnh nhân có. Mỗi phiếu giữ tiền sử tại thời điểm khám.
-        </p>
-        <ul className="t-history">
-          {HISTORY_ITEMS.map((it, i) => {
-            const on = Boolean(form.history.lines[i]);
-            return (
-              <li key={it.label}>
-                <button type="button" role="checkbox" aria-checked={on} aria-label={it.label} className={`t-check ${on ? 'on' : ''}`} onClick={() => toggle(i)}>
-                  {on && <Icon name="check" size={20} strokeWidth={3} />}
-                </button>
-                <span>
-                  {i + 1}. {it.label}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
-        {form.history.extra.length > 0 && (
-          <p className="t-muted" style={{ marginTop: 10, whiteSpace: 'pre-line' }}>
-            Ghi chú tiền sử đã có (giữ nguyên): {form.history.extra.join('\n')}
-          </p>
-        )}
       </fieldset>
       )}
-
       <fieldset style={{ margin: 0, padding: 0, border: 0, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 18 }}>
         <legend className="t-legend">Hoàn tất phiếu</legend>
         <div className="t-row">

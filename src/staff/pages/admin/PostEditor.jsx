@@ -153,7 +153,20 @@ export default function PostEditor() {
 
   if (!form) return error ? <ErrorAlert error={error} /> : <Loading />;
 
-  const fixedPage = Boolean(form.slug);
+  // Trang thông tin cố định (Giới thiệu, Dịch vụ, Hướng dẫn, Liên hệ) không ai sửa được; server cũng từ chối
+  if (form.slug) {
+    return (
+      <>
+        <Link to="/noi-bo/quan-tri/bai-viet" className="t-back">
+          <Icon name="arrowLeft" size={22} />
+          Về danh sách bài viết
+        </Link>
+        <div className="t-card" style={{ padding: '22px 24px' }}>
+          <p className="t-text">Đây là trang thông tin cố định của website, không chỉnh sửa được.</p>
+        </div>
+      </>
+    );
+  }
   const contentLabel = (
     <span id="bv-nd-lb" className="t-label">
       Nội dung <span className="t-req">*</span>
@@ -220,7 +233,7 @@ export default function PostEditor() {
     navigate(isNew ? '/noi-bo/quan-tri/bai-viet/xem-thu' : `/noi-bo/quan-tri/bai-viet/${id}/xem-thu`, { state: { from: 'editor' } });
   };
 
-  const categories = (meta?.postCategories || []).filter((c) => fixedPage || c.value !== 'TRANG');
+  const categories = (meta?.postCategories || []).filter((c) => c.value !== 'TRANG');
   const statusChip =
     form.status === 'PUBLISHED' ? (
       <span className="a-status-chip green">
@@ -332,9 +345,9 @@ export default function PostEditor() {
               <label htmlFor="bv-cm" className="t-label">
                 Danh mục <span className="t-req">*</span>
               </label>
-              <TPicker id="bv-cm" value={form.category} disabled={fixedPage} onChange={(v) => set('category', v)} items={categories} />
+              <TPicker id="bv-cm" value={form.category} onChange={(v) => set('category', v)} items={categories} />
               <p className="t-muted">
-                {fixedPage ? 'Đây là trang thông tin cố định của website, không đổi được danh mục và không xoá được.' : 'Danh mục quyết định bài hiện ở mục nào trên menu.'}
+                Danh mục quyết định bài hiện ở mục nào trên menu.
               </p>
             </div>
             <div className="t-field">
@@ -377,7 +390,7 @@ export default function PostEditor() {
 
           <div className="a-side-card" style={{ gap: 16 }}>
             <h2 className="t-h2">
-              Ảnh thu nhỏ {!fixedPage && <span className="t-req">*</span>}
+              Ảnh thu nhỏ <span className="t-req">*</span>
             </h2>
             <div className="a-thumb-box">
               {form.thumbnailUrl ? (

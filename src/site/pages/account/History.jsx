@@ -86,6 +86,10 @@ export default function History() {
                         <div>
                           <h3>{r.appointment?.serviceLabel || 'Khám bệnh'}</h3>
                           <p>{summary(r)}</p>
+                          <p className="r-visit-who">
+                            Bác sĩ {r.doctorName || '—'}
+                            {r.technicianName && ` · Kỹ thuật viên ${r.technicianName}`}
+                          </p>
                         </div>
                         <Link to={`/phieu-kham/${r.appointmentId}/ket-qua`} className="a-btn-ghost" aria-label={`Xem kết quả khám ngày ${fmtDate(r.visitDate)}`}>
                           Xem kết quả

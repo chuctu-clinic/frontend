@@ -105,7 +105,8 @@
 
 .f-bottom { background: #2e5b37; padding: 24px; }
 .f-bottom-row { max-width: var(--container); margin: 0 auto; display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: center; justify-content: space-between; }
-.f-bottom p { max-width: 60ch; font-size: 16px; line-height: 26px; color: #fff; }
+/* Không giới hạn bề rộng: màn rộng thì mỗi câu nằm trên một dòng; màn hẹp thì câu thứ hai xuống hàng dưới rồi mới ngắt dòng */
+.f-bottom p { font-size: 16px; line-height: 26px; color: #fff; }
 
 @media (max-width: 1023px) {
   .f-grid { grid-template-columns: minmax(0, 1fr); }

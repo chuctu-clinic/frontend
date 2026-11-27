@@ -66,26 +66,6 @@ export function ResultSheet({ r, patient, preview }) {
           </dl>
         </section>
         <section>
-          <h4>Nội dung khám</h4>
-          <dl className="t-dl">
-            {rows([
-              ['1. Chẩn đoán', r.diagnosis || '—'],
-              ['Mạch', r.pulse ? `${String(r.pulse).replace(/\D/g, '')} lần/phút` : '—'],
-              ['H/A (huyết áp)', r.bloodPressure ? `${String(r.bloodPressure).replace(/[^\d/]/g, '')} mmHg` : '—'],
-            ])}
-            <div className="t-result-sub">
-              <dt>2. Ghi chú điều trị</dt>
-            </div>
-            {rows([
-              ['Châm cứu', r.treatmentNotes?.acupuncture || NOT_DONE],
-              ['Xoa bóp — bấm huyệt', r.treatmentNotes?.acupressure || NOT_DONE],
-              ['Vật lý trị liệu', r.treatmentNotes?.physio || NOT_DONE],
-              ['Khác', r.treatmentNotes?.other || '—'],
-            ])}
-            {r.advice && rows([['3. Lời khuyên của bác sĩ', <span style={{ whiteSpace: 'pre-line' }}>{r.advice}</span>]])}
-          </dl>
-        </section>
-        <section>
           <h4>Tiền sử bệnh</h4>
           <ul className="t-history">
             {HISTORY_ITEMS.map((it, i) => {
@@ -113,6 +93,26 @@ export function ResultSheet({ r, patient, preview }) {
             </p>
           )}
         </section>
+        <section>
+          <h4>Nội dung khám</h4>
+          <dl className="t-dl">
+            {rows([
+              ['1. Chẩn đoán', r.diagnosis || '—'],
+              ['Mạch', r.pulse ? `${String(r.pulse).replace(/\D/g, '')} lần/phút` : '—'],
+              ['H/A (huyết áp)', r.bloodPressure ? `${String(r.bloodPressure).replace(/[^\d/]/g, '')} mmHg` : '—'],
+            ])}
+            <div className="t-result-sub">
+              <dt>2. Kết quả điều trị</dt>
+            </div>
+            {rows([
+              ['Châm cứu', r.treatmentNotes?.acupuncture || NOT_DONE],
+              ['Xoa bóp — bấm huyệt', r.treatmentNotes?.acupressure || NOT_DONE],
+              ['Vật lý trị liệu', r.treatmentNotes?.physio || NOT_DONE],
+              ['Khác', r.treatmentNotes?.other || '—'],
+              ['Lời khuyên của bác sĩ', <span style={{ whiteSpace: 'pre-line' }}>{r.advice || '—'}</span>],
+            ])}
+          </dl>
+        </section>
         <section aria-label="Lưu ý" className="t-note">
           <Icon name="info" size={26} />
           <div>
@@ -127,6 +127,16 @@ export function ResultSheet({ r, patient, preview }) {
           </div>
         </section>
         <div className="t-sign">
+          {/* Kỹ thuật viên đã điều trị đứng cạnh bác sĩ; dòng trống thay cho ngày để hai chức danh thẳng hàng */}
+          {r.technicianName && (
+            <div>
+              <p className="t-sign-date" aria-hidden="true">
+                &nbsp;
+              </p>
+              <p className="t-sign-role">Kỹ thuật viên điều trị</p>
+              <p style={{ fontWeight: 600, color: 'var(--ink-900)' }}>{r.technicianName}</p>
+            </div>
+          )}
           <div>
             <p className="t-sign-date">
               Ngày {Number(d)} tháng {Number(m)} năm {y}
