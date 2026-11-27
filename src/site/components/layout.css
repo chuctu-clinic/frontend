@@ -82,6 +82,15 @@
 .f-links-row { max-width: var(--container); margin: 0 auto; display: flex; flex-wrap: wrap; gap: 48px; }
 .f-brand { flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
 .f-brand p { max-width: 44ch; font-size: 17px; line-height: 27px; color: var(--ink-700); }
+/* Nút Facebook, Zalo, email, điện thoại dưới logo: nền màu đậm, biểu tượng trắng để nhìn rõ trên nền be */
+.f-social { display: flex; flex-wrap: wrap; gap: 12px; margin: 4px 0 0; padding: 0; list-style: none; }
+.f-social-btn { display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 999px; background: #2e5b37; color: #fff; text-decoration: none; box-shadow: 0 4px 10px rgba(42, 33, 24, 0.18); transition: filter 0.15s, transform 0.15s, box-shadow 0.15s; }
+.f-social-btn:hover { filter: brightness(1.12); transform: translateY(-2px); box-shadow: 0 8px 16px rgba(42, 33, 24, 0.22); }
+.f-social-btn:focus-visible { outline: 3px solid var(--gold-500); outline-offset: 3px; }
+.f-social-fb { background: #1877f2; }
+.f-social-zalo { background: #0068ff; font-size: 15px; font-weight: 800; letter-spacing: -0.01em; }
+.f-social-mail { background: #c5372c; }
+@media (prefers-reduced-motion: reduce) { .f-social-btn:hover { transform: none; } }
 .f-col { flex: 0 1 220px; display: flex; flex-direction: column; gap: 12px; }
 .f-col h3 { margin: 0 0 4px; font-family: var(--font-sans); font-size: 16px; line-height: 24px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-500); }
 .f-col a { font-size: 17px; line-height: 26px; color: var(--ink-700); text-decoration: underline; }

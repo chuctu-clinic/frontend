@@ -162,6 +162,33 @@ function QuickContact() {
   );
 }
 
+/** Facebook, Zalo, email, điện thoại của phòng khám: hàng nút tròn dưới logo ở chân trang. */
+function SocialLinks() {
+  const items = [
+    { href: CLINIC.facebookUrl, label: 'Trang Facebook của phòng khám', icon: 'facebook', external: true, cls: 'f-social-fb' },
+    { href: CLINIC.zaloUrl, label: `Nhắn Zalo cho phòng khám ${CLINIC.phone}`, text: 'Zalo', external: true, cls: 'f-social-zalo' },
+    { href: `mailto:${CLINIC.email}`, label: `Gửi email cho phòng khám ${CLINIC.email}`, icon: 'mail', cls: 'f-social-mail' },
+    { href: CLINIC.phoneHref, label: `Gọi phòng khám ${CLINIC.phone}`, icon: 'phone' },
+  ];
+  return (
+    <ul className="f-social" aria-label="Liên hệ phòng khám">
+      {items.map((it) => (
+        <li key={it.href}>
+          <a
+            href={it.href}
+            className={`f-social-btn ${it.cls || ''}`}
+            aria-label={it.label}
+            title={it.label}
+            {...(it.external ? { target: '_blank', rel: 'noreferrer' } : {})}
+          >
+            {it.icon ? <Icon name={it.icon} size={24} strokeWidth={2} /> : <span aria-hidden="true">{it.text}</span>}
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function FooterBottom() {
   return (
     <div className="f-bottom">
@@ -184,6 +211,7 @@ function UserFooter({ onLogout }) {
           <div className="f-brand">
             <Brand tag="Y học cổ truyền · Từ thiện" />
             <p>Khám và điều trị không thu phí cho bà con. Cần gì cô chú cứ gọi, có người trực nghe máy.</p>
+            <SocialLinks />
           </div>
           <nav className="f-col" aria-label="Tài khoản của tôi">
             <h3>Tài khoản của tôi</h3>
@@ -304,6 +332,7 @@ function Footer() {
           <div className="f-brand">
             <Brand tag="Y học cổ truyền · Từ thiện" />
             <p>{CLINIC.name} — khám và điều trị không thu phí cho bà con.</p>
+            <SocialLinks />
           </div>
           {cols.map(([title, links]) => (
             <nav key={title} className="f-col" aria-label={title}>
