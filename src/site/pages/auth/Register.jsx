@@ -15,11 +15,14 @@ const GENDER_OPTIONS = [
   ['NU', 'Nữ'],
 ];
 
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 const EMPTY = {
   fullName: '',
   phone: '',
   dob: { day: '', month: '', year: '' },
   gender: '',
+  email: '',
   address: { province: PROVINCES[0], ward: '', street: '' },
   agree: false,
 };
@@ -33,6 +36,8 @@ function validate(f) {
   const d = dobError(f.dob);
   if (d) e.dob = d;
   if (!f.gender) e.gender = 'Vui lòng chọn giới tính.';
+  // Email không bắt buộc, có nhập thì phải đúng dạng
+  if (f.email.trim() && !EMAIL_RE.test(f.email.trim())) e.email = 'Email chưa đúng, ví dụ ten@email.com.';
   if (!f.address.province) e.province = 'Vui lòng chọn tỉnh / thành phố.';
   if (!f.address.ward.trim()) e.ward = 'Vui lòng chọn phường / xã.';
   if (!f.agree) e.agree = 'Cô chú cần đồng ý để phòng khám lưu thông tin.';
@@ -64,6 +69,7 @@ export default function Register() {
     phone: local.phone || server.phone,
     dob: local.dob || server.dob,
     gender: local.gender || server.gender,
+    email: local.email || server.email,
     ward: local.ward || server.address,
   };
   const phone = toPhone(form.phone);
@@ -84,6 +90,7 @@ export default function Register() {
         phone,
         dob: joinDob(form.dob),
         gender: form.gender,
+        email: form.email.trim().toLowerCase(),
         address: joinAddress(form.address),
       };
       setCodeError(null);
@@ -174,6 +181,23 @@ export default function Register() {
             ))}
           </div>
           <FieldError id="dk-gt-loi">{fe.gender}</FieldError>
+        </div>
+
+        <div className="a-field">
+          <label htmlFor="dk-email" className="a-label">
+            Email <span className="a-label-opt">(không bắt buộc)</span>
+          </label>
+          <input
+            id="dk-email"
+            className="a-input"
+            type="email"
+            autoComplete="email"
+            value={form.email}
+            onChange={set('email')}
+            aria-invalid={fe.email ? 'true' : 'false'}
+            aria-describedby={describe('dk-email', fe.email)}
+          />
+          <FieldError id="dk-email-loi">{fe.email}</FieldError>
         </div>
 
         <AddressFields id="dk" required value={form.address} onChange={(v) => setValue('address', v)} errors={fe} />

@@ -122,35 +122,47 @@ export default function RecordForm() {
       </Link>
 
       {saved && (
-        <div role="status" className="t-notice" style={{ padding: '18px 22px', flexWrap: 'wrap', alignItems: 'center', gap: '14px 18px', fontWeight: 400 }}>
-          <div style={{ flex: '999 1 320px', minWidth: 0 }}>
-            <p style={{ fontWeight: 600 }}>
+        <div role="status" className="t-done">
+          <span className="t-done-badge" aria-hidden="true">
+            <Icon name="check" size={26} strokeWidth={2.5} />
+          </span>
+          <div className="t-done-main">
+            <div className="t-done-head">
+              <p className="t-done-title">{saved.fresh ? 'Đã lưu phiếu kết quả khám' : 'Đã cập nhật phiếu kết quả khám'}</p>
+              <span className="t-done-code">{a.ticketCode}</span>
+            </div>
+            <p className="t-text">
               {saved.fresh ? (
                 <>
-                  Đã xác nhận và lưu phiếu kết quả khám cho phiếu khám <span className="t-notice-name">{a.ticketCode}</span>. Phiếu khám chuyển sang{' '}
-                  <span className="t-notice-name">Đã hoàn thành</span>. Bệnh nhân sẽ thấy phiếu này trong tài khoản website.
+                  Phiếu khám chuyển sang <strong className="t-strong">Đã hoàn thành</strong>. Bệnh nhân sẽ thấy phiếu này trong tài khoản website.
                 </>
               ) : (
-                <>
-                  Đã cập nhật phiếu kết quả khám cho phiếu khám <span className="t-notice-name">{a.ticketCode}</span>. Bệnh nhân sẽ thấy nội dung mới trong tài khoản website.
-                </>
+                'Bệnh nhân sẽ thấy nội dung mới trong tài khoản website.'
               )}
             </p>
-            <p className="t-text" style={{ marginTop: 4 }}>
-              Bác sĩ còn sửa được phiếu này đến <strong className="t-strong">{fmtStamp(savedState.until)}</strong> (24 giờ kể từ lúc xác nhận). Mỗi lần sửa đều được ghi lại.
+            <p className="t-done-meta">
+              <Icon name="clock" size={18} />
+              <span>
+                Còn sửa được đến <strong className="t-strong">{fmtStamp(savedState.until)}</strong> (24 giờ kể từ lúc xác nhận). Mỗi lần sửa đều được ghi lại.
+              </span>
             </p>
+            <div className="t-done-actions">
+              <button type="button" className="t-btn t-btn-ghost" onClick={() => setDialog({ type: 'view', record: saved.record })}>
+                <Icon name="eye" size={20} />
+                Xem phiếu kết quả
+              </button>
+              {savedState.editable && doctor && (
+                <button type="button" className="t-btn t-btn-ghost" onClick={startEdit}>
+                  <Icon name="edit" size={20} />
+                  Sửa phiếu
+                </button>
+              )}
+              <Link to={homeFor(user)} className="t-btn t-btn-primary t-done-home">
+                {user.role === 'DOCTOR' ? 'Về Khám bệnh' : 'Về trang chính'}
+                <Icon name="arrowRight" size={20} />
+              </Link>
+            </div>
           </div>
-          <button type="button" className="t-btn t-btn-ghost" style={{ padding: '0 20px' }} onClick={() => setDialog({ type: 'view', record: saved.record })}>
-            Xem phiếu kết quả
-          </button>
-          {savedState.editable && doctor && (
-            <button type="button" className="t-btn t-btn-ghost" style={{ padding: '0 20px' }} onClick={startEdit}>
-              Sửa phiếu
-            </button>
-          )}
-          <Link to={homeFor(user)} className="t-btn t-btn-primary" style={{ padding: '0 20px' }}>
-            {user.role === 'DOCTOR' ? 'Về Khám bệnh' : 'Về trang chính'}
-          </Link>
         </div>
       )}
 

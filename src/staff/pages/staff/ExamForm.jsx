@@ -38,12 +38,17 @@ function validate(f, needOrder) {
   const bottom = Number(f.bpBottom);
   const bothOrNone = (f.bpTop === '') === (f.bpBottom === '');
   return {
-    pulse: f.pulse === '' || (pulse >= 30 && pulse <= 220) ? null : 'Mạch từ 30 đến 220 lần/phút.',
-    bp: !bothOrNone
+    symptoms: f.symptoms.trim() ? null : 'Vui lòng nhập triệu chứng, lý do đến khám.',
+    pulse: f.pulse === '' ? 'Vui lòng nhập mạch.' : pulse >= 30 && pulse <= 220 ? null : 'Mạch từ 30 đến 220 lần/phút.',
+    bp: f.bpTop === '' && f.bpBottom === ''
+      ? 'Vui lòng nhập huyết áp.'
+      : !bothOrNone
       ? 'Nhập đủ hai số, ví dụ 130 và 80.'
-      : f.bpTop === '' || (top >= 60 && top <= 260 && bottom >= 30 && bottom <= 160 && top > bottom)
+      : (top >= 60 && top <= 260 && bottom >= 30 && bottom <= 160 && top > bottom)
         ? null
         : 'Huyết áp chưa hợp lý. Số trên từ 60 đến 260, số dưới từ 30 đến 160 và số trên phải lớn hơn số dưới.',
+    prelimDiagnosis: f.prelimDiagnosis.trim() ? null : 'Vui lòng nhập chẩn đoán ban đầu.',
+    treatmentOrder: needOrder && !f.treatmentOrder.trim() ? 'Vui lòng nhập ghi chú cho kỹ thuật viên.' : null,
     treatmentKinds: needOrder && f.treatmentKinds.length === 0 ? 'Vui lòng chọn ít nhất một kỹ thuật điều trị.' : null,
     treatmentOther: needOrder && f.treatmentKinds.includes('KHAC') && !f.treatmentOther.trim() ? 'Vui lòng ghi rõ kỹ thuật khác.' : null,
   };
@@ -282,7 +287,7 @@ export default function ExamForm() {
           <div className="ks-sec-body">
             <div className="t-field">
               <label htmlFor={id('tc')} className="t-label">
-                Triệu chứng, lý do đến khám
+                Triệu chứng, lý do đến khám <span className="t-req">*</span>
               </label>
               <textarea
                 id={id('tc')}
@@ -291,7 +296,10 @@ export default function ExamForm() {
                 autoComplete="off"
                 value={f.symptoms}
                 onChange={set('symptoms')}
+                aria-invalid={shown.symptoms ? 'true' : 'false'}
+                aria-describedby={id('tc-loi')}
               />
+              <FieldError id={id('tc-loi')}>{shown.symptoms}</FieldError>
             </div>
             <div className="t-field">
               <div className="ks-labelrow">
@@ -342,7 +350,7 @@ export default function ExamForm() {
             <div className="ks-vitals">
               <div className="ks-vital">
                 <label htmlFor={id('mach')} className="t-label">
-                  Mạch
+                  Mạch <span className="t-req">*</span>
                 </label>
                 <div className="ks-numbox">
                   <input
@@ -358,11 +366,10 @@ export default function ExamForm() {
                   />
                   <span className="ks-unit">lần/phút</span>
                 </div>
-                <FieldError id={id('mach-loi')}>{shown.pulse}</FieldError>
               </div>
               <div className="ks-vital">
                 <span className="t-label" id={id('ha')}>
-                  Huyết áp
+                  Huyết áp <span className="t-req">*</span>
                 </span>
                 <div className="ks-numbox" role="group" aria-labelledby={id('ha')}>
                   <input
@@ -393,12 +400,18 @@ export default function ExamForm() {
                   />
                   <span className="ks-unit">mmHg</span>
                 </div>
-                <FieldError id={id('ha-loi')}>{shown.bp}</FieldError>
               </div>
             </div>
+            {/* Lỗi mạch và huyết áp nằm dưới cả hàng: câu dài không làm cột giãn ra và đẩy ô huyết áp xuống dòng */}
+            {(shown.pulse || shown.bp) && (
+              <div className="ks-vital-errors">
+                <FieldError id={id('mach-loi')}>{shown.pulse}</FieldError>
+                <FieldError id={id('ha-loi')}>{shown.bp}</FieldError>
+              </div>
+            )}
             <div className="t-field">
               <label htmlFor={id('cd')} className="t-label">
-                Chẩn đoán ban đầu
+                Chẩn đoán ban đầu <span className="t-req">*</span>
               </label>
               <textarea
                 id={id('cd')}
@@ -407,7 +420,10 @@ export default function ExamForm() {
                 autoComplete="off"
                 value={f.prelimDiagnosis}
                 onChange={set('prelimDiagnosis')}
+                aria-invalid={shown.prelimDiagnosis ? 'true' : 'false'}
+                aria-describedby={id('cd-loi')}
               />
+              <FieldError id={id('cd-loi')}>{shown.prelimDiagnosis}</FieldError>
             </div>
           </div>
         </fieldset>
@@ -443,7 +459,7 @@ export default function ExamForm() {
             {f.treatmentKinds.includes('KHAC') && (
               <div className="t-field">
                 <label htmlFor={id('khac')} className="t-label">
-                  Kỹ thuật khác
+                  Kỹ thuật khác <span className="t-req">*</span>
                 </label>
                 <input
                   id={id('khac')}
@@ -459,7 +475,7 @@ export default function ExamForm() {
             )}
             <div className="t-field">
               <label htmlFor={id('cdinh')} className="t-label">
-                Ghi chú cho kỹ thuật viên
+                Ghi chú cho kỹ thuật viên <span className="t-req">*</span>
               </label>
               <textarea
                 id={id('cdinh')}
@@ -468,7 +484,10 @@ export default function ExamForm() {
                 autoComplete="off"
                 value={f.treatmentOrder}
                 onChange={set('treatmentOrder')}
+                aria-invalid={shown.treatmentOrder ? 'true' : 'false'}
+                aria-describedby={id('cdinh-loi')}
               />
+              <FieldError id={id('cdinh-loi')}>{shown.treatmentOrder}</FieldError>
             </div>
           </div>
         </fieldset>

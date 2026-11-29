@@ -12,7 +12,7 @@ const dateInWords = (iso) => {
 
 const dobText = (p) => (p?.dob ? fmtDate(String(p.dob).slice(0, 10)) : p?.birthYear ? `Năm ${p.birthYear}` : null);
 
-/** Ghi chú điều trị: ô trống thì ghi "Không thực hiện." như phiếu giấy. */
+/** Kết quả điều trị: ô trống thì ghi "Không thực hiện." như phiếu giấy. */
 function NoteRow({ label, value }) {
   return (
     <div className="r-full r-note-row">
@@ -72,39 +72,6 @@ export function ResultSheet({ record }) {
           </dl>
         </section>
 
-        <section aria-labelledby="kq-nd">
-          <h4 id="kq-nd">Nội dung khám</h4>
-          <dl className="r-grid">
-            <div className="r-full">
-              <dt>1. Chẩn đoán</dt>
-              <dd className="r-text">{record.diagnosis || '—'}</dd>
-            </div>
-            <div>
-              <dt>Mạch</dt>
-              <dd>{record.pulse ? `${record.pulse} lần/phút` : '—'}</dd>
-            </div>
-            <div>
-              <dt>H/A (huyết áp)</dt>
-              <dd>{record.bloodPressure ? `${record.bloodPressure} mmHg` : '—'}</dd>
-            </div>
-            <div className="r-full r-sub">
-              <dt>2. Ghi chú điều trị</dt>
-            </div>
-            <NoteRow label="Châm cứu" value={notes.acupuncture} />
-            <NoteRow label="Xoa bóp — bấm huyệt" value={notes.acupressure} />
-            <NoteRow label="Vật lý trị liệu" value={notes.physio} />
-            <NoteRow label="Khác" value={notes.other} />
-            {record.advice && (
-              <div className="r-full">
-                <dt>3. Lời khuyên của bác sĩ</dt>
-                <dd className="r-text" style={{ whiteSpace: 'pre-line' }}>
-                  {record.advice}
-                </dd>
-              </div>
-            )}
-          </dl>
-        </section>
-
         <section aria-labelledby="kq-ts">
           <h4 id="kq-ts">Tiền sử bệnh</h4>
           <ul className="r-ts">
@@ -130,6 +97,38 @@ export function ResultSheet({ record }) {
           {history.extra.length > 0 && <p className="r-history">{history.extra.join('\n')}</p>}
         </section>
 
+        <section aria-labelledby="kq-nd">
+          <h4 id="kq-nd">Nội dung khám</h4>
+          <dl className="r-grid">
+            <div className="r-full">
+              <dt>1. Chẩn đoán</dt>
+              <dd className="r-text">{record.diagnosis || '—'}</dd>
+            </div>
+            <div>
+              <dt>Mạch</dt>
+              <dd>{record.pulse ? `${record.pulse} lần/phút` : '—'}</dd>
+            </div>
+            <div>
+              <dt>H/A (huyết áp)</dt>
+              <dd>{record.bloodPressure ? `${record.bloodPressure} mmHg` : '—'}</dd>
+            </div>
+            <div className="r-full r-sub">
+              <dt>2. Kết quả điều trị</dt>
+            </div>
+            <NoteRow label="Châm cứu" value={notes.acupuncture} />
+            <NoteRow label="Xoa bóp — bấm huyệt" value={notes.acupressure} />
+            <NoteRow label="Vật lý trị liệu" value={notes.physio} />
+            <NoteRow label="Khác" value={notes.other} />
+            <div className="r-full r-note-row">
+              <dt>Lời khuyên của bác sĩ</dt>
+              <dd className={record.advice ? 'r-text' : 'r-muted'} style={{ whiteSpace: 'pre-line' }}>
+                {record.advice || '—'}
+              </dd>
+            </div>
+          </dl>
+        </section>
+
+
         <section aria-label="Lưu ý" className="r-warn">
           <Icon name="infoSoft" strokeWidth={1.75} />
           <div>
@@ -151,10 +150,19 @@ export function ResultSheet({ record }) {
         </section>
 
         <div className="r-sign">
-          <div>
-            <p>{dateInWords(record.visitDate)}</p>
-            <p>Bác sĩ điều trị</p>
-            <p>{record.doctorName || '—'}</p>
+          <p className="r-sign-date">{dateInWords(record.visitDate)}</p>
+          {/* Kỹ thuật viên bên trái, bác sĩ bên phải; chỉ có bác sĩ thì cột bác sĩ vẫn nằm bên phải */}
+          <div className="r-sign-cols">
+            {record.technicianName && (
+              <div className="r-sign-tech">
+                <p className="r-sign-role">Kỹ thuật viên điều trị</p>
+                <p className="r-sign-name">{record.technicianName}</p>
+              </div>
+            )}
+            <div className="r-sign-doc">
+              <p className="r-sign-role">Bác sĩ điều trị</p>
+              {record.doctorName ? <p className="r-sign-name">{record.doctorName}</p> : <p className="r-sign-name none">Chưa ghi tên</p>}
+            </div>
           </div>
         </div>
       </div>

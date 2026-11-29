@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { Icon } from '../../../shared/ui/Icon.jsx';
 import { ErrorAlert } from '../../../shared/ui/ui.jsx';
 import { api, qs } from '../../../shared/lib/api.js';
@@ -9,6 +10,7 @@ import { RECEIVING_CLOSED, isReceivingNow, nowMinutesVN, minutesOf, longDay, pat
 import { DayCards, SlotChoices } from './RescheduleDialog.jsx';
 import { NewPatientFields } from './NewPatientFields.jsx';
 import { TPicker } from '../fields.jsx';
+import { SmoothHeight } from '../SmoothHeight.jsx';
 
 /** Tìm hồ sơ có sẵn theo họ tên, số điện thoại hoặc mã bệnh nhân. Hồ sơ đã khoá vẫn hiện (không chọn được) để tiếp tân biết mà không tạo trùng. */
 function usePatientSearch(q) {
@@ -36,25 +38,170 @@ function usePatientSearch(q) {
 }
 
 /**
- * Thêm lịch khám (đặt hộ tại quầy, UC.7.5): 1. chọn hoặc tạo hồ sơ, 2. chọn nội dung, ngày, giờ, 3. phiếu khám.
- * `patient` có sẵn thì vào thẳng bước 2.
+ * Đổi nội dung hộp thoại một cách mượt: khung hộp thoại co giãn theo chiều cao mới, nội dung mờ dần (View Transitions,
+ * staff.css). Trình duyệt không hỗ trợ hoặc người dùng bật giảm chuyển động thì đổi ngay.
+ */
+function smoothly(update) {
+  const dialog = document.querySelector('.t-dialog[aria-modal="true"]');
+  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  if (!dialog || !document.startViewTransition || reduce) {
+    update();
+    return;
+  }
+  const root = document.documentElement;
+  dialog.classList.add('t-vt');
+  root.classList.add('t-vt-active');
+  document.startViewTransition(() => flushSync(update)).finished.finally(() => {
+    dialog.classList.remove('t-vt');
+    root.classList.remove('t-vt-active');
+  });
+}
+
+/** Tìm hồ sơ có sẵn hoặc tạo hồ sơ mới; onChoose(hồ sơ, vừaTạo). Dùng chung cho tiếp nhận tại quầy và đặt lịch hẹn trước. */
+function PatientPicker({ idPrefix, createLabel, onChoose }) {
+  const [q, setQ] = useState('');
+  const [creating, setCreatingNow] = useState(false);
+  const setCreating = (value) => smoothly(() => setCreatingNow(value));
+  const search = usePatientSearch(q);
+  // Đang tạo hồ sơ mới thì chỉ hiện form tạo hồ sơ; Huỷ thì quay về ô tìm hồ sơ
+  if (creating) {
+    return (
+      <NewPatientFields
+        idPrefix={idPrefix}
+        submitLabel={createLabel}
+        intro={<p className="t-strong">Hồ sơ mới — mã bệnh nhân được cấp tự động</p>}
+        onCreated={(p) => onChoose(p, true)}
+        onPickExisting={(p) => onChoose(p, false)}
+        onCancel={() => setCreating(false)}
+      />
+    );
+  }
+  return (
+    <>
+      <div>
+        <div className="t-field">
+          <label htmlFor={`${idPrefix}-tim`} className="t-label">
+            Tìm hồ sơ theo họ tên, số điện thoại hoặc mã bệnh nhân
+          </label>
+          <div className="t-search">
+            <Icon name="search" size={22} />
+            <input id={`${idPrefix}-tim`} type="search" className="t-input t-input-tall" autoComplete="off" value={q} onChange={(e) => setQ(e.target.value)} />
+          </div>
+        </div>
+        <SmoothHeight>
+          {search.items?.length > 0 && (
+            <div className="t-results" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              {search.items.map((p) =>
+                p.isLocked ? (
+                  <button key={p.id} type="button" className="t-pick locked" disabled aria-describedby={`${idPrefix}-khoa-${p.id}`}>
+                    <span className="t-pick-main">
+                      <span>{p.fullName}</span>
+                      <span>{patientLine(p)}</span>
+                      <span id={`${idPrefix}-khoa-${p.id}`} className="t-pick-lock">
+                        Hồ sơ đã khoá, không đặt lịch được. Liên hệ Admin để mở khoá, không tạo hồ sơ mới.
+                      </span>
+                    </span>
+                    <span className="t-pick-go locked">
+                      <Icon name="lock" size={20} />
+                      Đã khoá
+                    </span>
+                  </button>
+                ) : (
+                  <button key={p.id} type="button" className="t-pick" onClick={() => onChoose(p, false)}>
+                    <span className="t-pick-main">
+                      <span>{p.fullName}</span>
+                      <span>{patientLine(p)}</span>
+                    </span>
+                    <span className="t-pick-go">
+                      Chọn
+                      <Icon name="chevronRight" size={22} />
+                    </span>
+                  </button>
+                ),
+              )}
+            </div>
+          )}
+          {search.items?.length === 0 && !search.loading && (
+            <div role="status" className="t-tint-gold t-results">
+              <p className="t-text">
+                <strong className="t-strong">Chưa có hồ sơ nào khớp.</strong> Nếu bệnh nhân đến lần đầu, bấm tạo hồ sơ mới ở bên dưới.
+              </p>
+            </div>
+          )}
+        </SmoothHeight>
+      </div>
+      <div className="t-or" aria-hidden="true">
+        <span>hoặc</span>
+      </div>
+      <button type="button" className="t-newpt" onClick={() => setCreating(true)}>
+        <span className="t-newpt-icon">
+          <Icon name="userPlus" size={26} strokeWidth={1.75} />
+        </span>
+        <span className="t-newpt-main">
+          <span className="t-newpt-title">Bệnh nhân đến lần đầu — tạo hồ sơ mới</span>
+          <span className="t-newpt-desc">Chỉ cần họ tên, năm sinh và số điện thoại.</span>
+        </span>
+        <Icon name="chevronRight" size={22} />
+      </button>
+    </>
+  );
+}
+
+/** Thẻ bệnh nhân đã chọn, kèm nút đổi bệnh nhân. */
+function ChosenPatient({ patient, isNew, onChange }) {
+  return (
+    <div className="t-chosen">
+      <Icon name="user" size={32} strokeWidth={1.75} />
+      <div style={{ flex: '1 1 260px', minWidth: 0 }}>
+        <p className="t-chosen-name">{patient.fullName}</p>
+        <p className="t-text">{patientLine(patient)}</p>
+        {isNew && (
+          <p className="t-text" style={{ marginTop: 2, fontWeight: 600, color: 'var(--green-700)' }}>
+            Hồ sơ vừa tạo xong
+          </p>
+        )}
+        {isNew && patient.userId && (
+          <p className="t-text" style={{ marginTop: 2 }}>
+            Số điện thoại này đã có tài khoản website nên hồ sơ được nối vào tài khoản đó. Bệnh nhân sẽ thấy phiếu khám khi đăng nhập.
+          </p>
+        )}
+      </div>
+      <button type="button" className="t-btn t-btn-ghost" style={{ padding: '0 20px' }} onClick={onChange}>
+        Đổi bệnh nhân
+      </button>
+    </div>
+  );
+}
+
+/** Thông báo check-in xong, dùng chung cho tiếp nhận tại quầy và nút Check-in ngay. */
+function checkedInNotice(patient, ticket) {
+  return (
+    <>
+      Đã check-in <span className="t-notice-name">{patient.fullName}</span> lúc {fmtTime(new Date()).replace(/^0/, '')} với phiếu khám {ticket.ticketCode}.
+    </>
+  );
+}
+
+/**
+ * Thêm lịch khám: chọn cách tiếp nhận rồi
+ * - tại quầy (bệnh nhân đang có mặt): chọn hoặc tạo hồ sơ, nội dung khám, tạo phiếu hôm nay và check-in ngay;
+ * - trực tuyến (đặt lịch hẹn trước, UC.7.5): 1. chọn hoặc tạo hồ sơ, 2. chọn nội dung, ngày, giờ, 3. phiếu khám.
+ * `patient` có sẵn thì vào thẳng bước 2 của đặt lịch hẹn trước.
  */
 export function AddAppointmentDialog({ patient: initialPatient, onClose, onBooked }) {
   const { meta } = useSession();
   const maxDays = meta?.counterMaxDays ?? 7;
   const services = meta?.serviceTypes || [];
-  const [step, setStep] = useState(initialPatient ? 'lich' : 'bn');
+  const [step, setStep] = useState(initialPatient ? 'lich' : 'chon');
   const [patient, setPatient] = useState(initialPatient || null);
   const [isNew, setIsNew] = useState(false);
-  const [q, setQ] = useState('');
-  const [creating, setCreating] = useState(false);
   const [service, setService] = useState('');
   const [date, setDate] = useState(todayVN());
   const [start, setStart] = useState('');
   const [ticket, setTicket] = useState(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState(null);
-  const search = usePatientSearch(q);
+  const receiving = isReceivingNow();
 
   useEffect(() => {
     if (!service && services.length) setService(services.find((s) => s.value === 'CHUA_RO')?.value || services[0].value);
@@ -64,8 +211,28 @@ export function AddAppointmentDialog({ patient: initialPatient, onClose, onBooke
     setPatient(p);
     setIsNew(fresh);
     setStart('');
-    setCreating(false);
     setStep('lich');
+  };
+
+  /** Chọn cách tiếp nhận (hoặc quay lại màn hình chọn): bắt đầu lại từ chọn bệnh nhân. */
+  const goTo = (next) => {
+    setPatient(null);
+    setIsNew(false);
+    setError(null);
+    setStep(next);
+  };
+
+  /** Tiếp nhận tại quầy: server tự chọn khung giờ hôm nay rồi check-in; lỗi thì giữ bệnh nhân đã chọn để bấm lại. */
+  const walkIn = async () => {
+    setPending(true);
+    setError(null);
+    try {
+      const res = await api.post('/staff/appointments/walk-in', { patientId: patient.id, serviceType: service });
+      onBooked(checkedInNotice(patient, res.appointment), res.appointment, true);
+    } catch (err) {
+      setError(err);
+      setPending(false);
+    }
   };
 
   const book = async () => {
@@ -84,112 +251,101 @@ export function AddAppointmentDialog({ patient: initialPatient, onClose, onBooke
   };
 
   const running = ticket && ticket.slotDate === todayVN() && minutesOf(ticket.slotStart) <= nowMinutesVN();
-  const stepText = step === 'bn' ? 'Bước 1 / 2 · Chọn bệnh nhân' : step === 'lich' ? 'Bước 2 / 2 · Chọn ngày và giờ khám' : 'Hoàn tất · Phiếu khám';
+  const stepText = {
+    chon: 'Chọn cách tiếp nhận',
+    quay: 'Tiếp nhận tại quầy · tạo phiếu và check-in',
+    bn: 'Bước 1 / 2 · Chọn bệnh nhân',
+    lich: 'Bước 2 / 2 · Chọn ngày và giờ khám',
+    ve: 'Hoàn tất · Phiếu khám',
+  }[step];
+  const backButton = !initialPatient && (
+    <button type="button" className="t-back" onClick={() => goTo('chon')}>
+      <Icon name="chevronLeft" size={20} />
+      Chọn cách tiếp nhận khác
+    </button>
+  );
   const serviceLabel = services.find((s) => s.value === service)?.label;
 
   return (
     <TDialog title="Thêm lịch khám" subtitle={stepText} width={780} onClose={onClose}>
-      {step === 'bn' && (
+      {step === 'chon' && (
         <div className="t-dialog-body">
-          <div className="t-field">
-            <label htmlFor="tl-tim" className="t-label">
-              Bệnh nhân đã có hồ sơ
-            </label>
-            <input id="tl-tim" type="search" className="t-input" autoComplete="off" value={q} onChange={(e) => setQ(e.target.value)} />
-            <p className="t-muted">Gõ họ tên, số điện thoại hoặc mã bệnh nhân, ví dụ CT-BN-26-0004.</p>
-          </div>
-          {search.items?.length > 0 && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              {search.items.map((p) =>
-                p.isLocked ? (
-                  <button key={p.id} type="button" className="t-pick locked" disabled aria-describedby={`tl-khoa-${p.id}`}>
-                    <span className="t-pick-main">
-                      <span>{p.fullName}</span>
-                      <span>{patientLine(p)}</span>
-                      <span id={`tl-khoa-${p.id}`} className="t-pick-lock">
-                        Hồ sơ đã khoá, không đặt lịch được. Liên hệ Admin để mở khoá, không tạo hồ sơ mới.
-                      </span>
-                    </span>
-                    <span className="t-pick-go locked">
-                      <Icon name="lock" size={20} />
-                      Đã khoá
-                    </span>
-                  </button>
-                ) : (
-                  <button key={p.id} type="button" className="t-pick" onClick={() => choose(p)}>
-                    <span className="t-pick-main">
-                      <span>{p.fullName}</span>
-                      <span>{patientLine(p)}</span>
-                    </span>
-                    <span className="t-pick-go">
-                      Chọn
-                      <Icon name="chevronRight" size={22} />
-                    </span>
-                  </button>
-                ),
+          <div className="t-modes">
+            <button type="button" className="t-mode" disabled={!receiving} aria-describedby={receiving ? undefined : 'tl-dong'} onClick={() => goTo('quay')}>
+              <Icon name="user" size={30} strokeWidth={1.75} />
+              <span className="t-mode-title">Tiếp nhận tại quầy</span>
+              <span className="t-mode-desc">Bệnh nhân đang có mặt: tạo phiếu hôm nay và check-in ngay.</span>
+              {!receiving && (
+                <span id="tl-dong" className="t-mode-lock">
+                  {RECEIVING_CLOSED}.
+                </span>
               )}
-            </div>
-          )}
-          {search.items?.length === 0 && !search.loading && (
-            <div role="status" className="t-tint-gold">
-              <p className="t-text">
-                <strong className="t-strong">Chưa có hồ sơ nào khớp.</strong> Nếu bệnh nhân đến lần đầu, bấm tạo hồ sơ mới ở bên dưới.
-              </p>
-            </div>
-          )}
-          <div className="t-split">
-            {creating ? (
-              <NewPatientFields
-                idPrefix="tl"
-                submitLabel="Tạo hồ sơ và tiếp tục"
-                intro={<p className="t-strong">Hồ sơ mới — mã bệnh nhân được cấp tự động</p>}
-                onCreated={(p) => choose(p, true)}
-                onPickExisting={(p) => choose(p)}
-                onCancel={() => setCreating(false)}
-              />
-            ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                <p className="t-text">Bệnh nhân đến khám lần đầu thì tạo hồ sơ trước, chỉ cần họ tên, năm sinh và số điện thoại.</p>
-                <button type="button" className="t-btn t-btn-ghost" style={{ alignSelf: 'flex-start' }} onClick={() => setCreating(true)}>
-                  <Icon name="plus" strokeWidth={1.75} />
-                  Bệnh nhân đến lần đầu — tạo hồ sơ mới
+            </button>
+            <button type="button" className="t-mode" onClick={() => goTo('bn')}>
+              <Icon name="calendarPlus" size={30} strokeWidth={1.75} />
+              <span className="t-mode-title">Tiếp nhận trực tuyến</span>
+              <span className="t-mode-desc">Đặt lịch hẹn trước cho ngày giờ khác (tối đa {maxDays} ngày).</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {step === 'quay' && (
+        <div className="t-dialog-body" style={{ gap: 26 }}>
+          {patient ? (
+            <>
+              <ChosenPatient patient={patient} isNew={isNew} onChange={() => setPatient(null)} />
+              <div className="t-field" style={{ gap: 10 }}>
+                <label htmlFor="tq-dv" className="t-label">
+                  Khám về việc gì? <span className="t-req">*</span>
+                </label>
+                <TPicker id="tq-dv" value={service} onChange={setService} items={services} />
+              </div>
+              <ErrorAlert error={error} />
+              <div className="t-actions">
+                <button type="button" className="t-btn t-btn-primary t-btn-bold" style={{ flex: '1 1 260px' }} disabled={pending} onClick={walkIn}>
+                  <Icon name="check" strokeWidth={2.25} />
+                  Tạo phiếu và check-in
+                </button>
+                <button type="button" className="t-btn t-btn-ghost" onClick={onClose}>
+                  Huỷ
                 </button>
               </div>
-            )}
-          </div>
+            </>
+          ) : (
+            <>
+              <PatientPicker
+                idPrefix="tq"
+                createLabel="Tạo hồ sơ"
+                onChoose={(p, fresh) => {
+                  setPatient(p);
+                  setIsNew(fresh);
+                  setError(null);
+                }}
+              />
+              {backButton}
+            </>
+          )}
+        </div>
+      )}
+
+      {step === 'bn' && (
+        <div className="t-dialog-body">
+          <PatientPicker idPrefix="tl" createLabel="Tạo hồ sơ và tiếp tục" onChoose={choose} />
+          {backButton}
         </div>
       )}
 
       {step === 'lich' && patient && (
         <div className="t-dialog-body" style={{ gap: 26 }}>
-          <div className="t-chosen">
-            <Icon name="user" size={32} strokeWidth={1.75} />
-            <div style={{ flex: '1 1 260px', minWidth: 0 }}>
-              <p className="t-chosen-name">{patient.fullName}</p>
-              <p className="t-text">{patientLine(patient)}</p>
-              {isNew && (
-                <p className="t-text" style={{ marginTop: 2, fontWeight: 600, color: 'var(--green-700)' }}>
-                  Hồ sơ vừa tạo xong
-                </p>
-              )}
-              {isNew && patient.userId && (
-                <p className="t-text" style={{ marginTop: 2 }}>
-                  Số điện thoại này đã có tài khoản website nên hồ sơ được nối vào tài khoản đó. Bệnh nhân sẽ thấy phiếu khám khi đăng nhập.
-                </p>
-              )}
-            </div>
-            <button
-              type="button"
-              className="t-btn t-btn-ghost"
-              style={{ padding: '0 20px' }}
-              onClick={() => {
-                setPatient(null);
-                setStep('bn');
-              }}
-            >
-              Đổi bệnh nhân
-            </button>
-          </div>
+          <ChosenPatient
+            patient={patient}
+            isNew={isNew}
+            onChange={() => {
+              setPatient(null);
+              setStep('bn');
+            }}
+          />
           <div className="t-field" style={{ gap: 10 }}>
             <label htmlFor="tl-dv" className="t-label">
               Khám về việc gì? <span className="t-req">*</span>
@@ -287,13 +443,7 @@ export function AddAppointmentDialog({ patient: initialPatient, onClose, onBooke
                   setPending(true);
                   try {
                     await api.post(`/staff/appointments/${ticket.id}/checkin`);
-                    onBooked(
-                      <>
-                        Đã check-in <span className="t-notice-name">{patient.fullName}</span> lúc {fmtTime(new Date()).replace(/^0/, '')} với phiếu khám {ticket.ticketCode}.
-                      </>,
-                      ticket,
-                      true,
-                    );
+                    onBooked(checkedInNotice(patient, ticket), ticket, true);
                   } catch (err) {
                     setError(err);
                     setPending(false);

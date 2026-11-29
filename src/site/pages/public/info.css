@@ -84,6 +84,27 @@
 .i-value p { font-size: 18px; line-height: 29px; color: var(--ink-700); }
 .i-person { background: var(--surface-card); border: 1px solid var(--line-soft); border-radius: var(--radius-lg); overflow: hidden; }
 .i-person img { display: block; width: 100%; height: 240px; object-fit: cover; }
+.i-person-art { display: block; width: 100%; height: 240px; }
+
+/* Băng chuyền đội ngũ (TeamCarousel): 3 người / 2 / 1 tuỳ bề rộng, mũi tên hai bên */
+.i-team { --per-view: 3; --gap: 28px; position: relative; display: flex; align-items: center; gap: 16px; }
+.i-team-viewport { flex: 1 1 auto; min-width: 0; overflow: hidden; }
+.i-team-track { display: flex; gap: var(--gap); margin: 0; padding: 0; list-style: none;
+  transform: translateX(calc(var(--i) * -1 * (100% + var(--gap)) / var(--per-view)));
+  transition: transform 0.45s cubic-bezier(0.25, 0.8, 0.25, 1); }
+.i-team-slide { flex: 0 0 calc((100% - (var(--per-view) - 1) * var(--gap)) / var(--per-view)); min-width: 0; display: flex; }
+.i-team-slide > .i-person { flex: 1 1 auto; }
+.i-team-arrow { flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 999px;
+  border: 2px solid var(--green-600); background: var(--surface-card); color: var(--green-700); cursor: pointer;
+  box-shadow: 0 4px 10px rgba(42, 33, 24, 0.12); transition: background-color 0.15s, color 0.15s; }
+.i-team-arrow:hover { background: var(--green-600); color: var(--on-brand); }
+.i-team-arrow:focus-visible { outline: 3px solid var(--gold-500); outline-offset: 3px; }
+@media (max-width: 1000px) { .i-team { --per-view: 2; --gap: 20px; } }
+@media (max-width: 640px) {
+  .i-team { --per-view: 1; gap: 8px; }
+  .i-team-arrow { width: 44px; height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) { .i-team-track { transition: none; } }
 .i-person > div { padding: 24px; display: flex; flex-direction: column; gap: 8px; }
 .info-page .i-person h3 { font-family: var(--font-sans); font-size: 21px; line-height: 30px; font-weight: 600; color: var(--ink-900); }
 .i-person p { font-size: 17px; line-height: 27px; color: var(--ink-500); }

@@ -3,9 +3,9 @@ import { fmtDate } from '../../../shared/lib/format.js';
 import { fmtStamp } from '../../lib/format.js';
 import { editState } from './recordForm.js';
 
-/** Lịch sử khám: ngày, chẩn đoán, người ghi nhận, xem / sửa phiếu. */
+/** Lịch sử khám: ngày, chẩn đoán, bác sĩ và kỹ thuật viên điều trị, xem / sửa phiếu. */
 export function HistoryTable({ records, locked, onView, onEdit, withVitals }) {
-  const grid = { gridTemplateColumns: withVitals ? '210px minmax(0, 1fr) 150px 170px 190px' : '210px minmax(0, 1fr) 160px 190px', alignItems: 'start' };
+  const grid = { gridTemplateColumns: withVitals ? '210px minmax(0, 1fr) 150px 200px 190px' : '210px minmax(0, 1fr) 200px 190px', alignItems: 'start' };
   return (
     <div className="t-boxed t-scroll">
       <div role="table" aria-label="Lịch sử khám của hồ sơ" className="t-table">
@@ -22,7 +22,7 @@ export function HistoryTable({ records, locked, onView, onEdit, withVitals }) {
             </div>
           )}
           <div role="columnheader" className="t-th">
-            Người ghi nhận
+            Người điều trị
           </div>
           <div role="columnheader" className="t-th">
             {withVitals ? 'Phiếu' : 'Phiếu kết quả'}
@@ -47,7 +47,9 @@ export function HistoryTable({ records, locked, onView, onEdit, withVitals }) {
                   </div>
                 )}
                 <div role="cell" className="t-td t-text">
-                  {r.recordedByName || '—'}
+                  <span style={{ display: 'block' }}>BS: {r.doctorName || r.recordedByName || '—'}</span>
+                  {/* Kết luận thẳng, không qua điều trị thì không có kỹ thuật viên */}
+                  <span style={{ display: 'block' }}>KTV: {r.technicianName || 'Không điều trị'}</span>
                 </div>
                 <div role="cell" className="t-td" style={{ padding: '10px 16px', display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 8 }}>
                   <button type="button" className="t-btn t-btn-ghost t-btn-sm" aria-haspopup="dialog" onClick={() => onView(r)}>

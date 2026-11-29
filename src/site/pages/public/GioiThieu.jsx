@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Icon } from '../../../shared/ui/Icon.jsx';
 import { CLINIC } from '../../../shared/lib/format.js';
 import { GreenCta, PageHero, SectionHead, usePageMeta } from './infoParts.jsx';
+import { TeamCarousel } from './TeamCarousel.jsx';
 
 // Theo màn "Khách · Giới thiệu" của prototype (GioiThieu.dc.html).
 // Chỉ ghi những điều phòng khám đã công bố trên trang (giờ mở cửa, dịch vụ, cách khám); không thêm số liệu chưa kiểm chứng.
@@ -34,11 +35,15 @@ const STEPS = [
   ['Nhận kết quả', 'Bác sĩ ghi lại kết quả, dặn dò cách tự chăm sóc ở nhà và hẹn ngày tái khám nếu cần. Có tài khoản thì cô chú xem lại kết quả trên trang này bất cứ lúc nào.'],
 ];
 
-// Danh sách theo prototype; ảnh chân dung là ảnh tạm, cần thay bằng ảnh thật của từng người
+// [họ tên, công việc, kiểu ảnh minh hoạ (StaffAvatar)]. Ảnh là hình vẽ tạm; ba người cuối là dữ liệu mẫu,
+// cần thay bằng người thật và ảnh thật của phòng khám.
 const TEAM = [
-  ['Trần Long', 'Châm cứu, vật lý trị liệu và hỗ trợ bốc thuốc'],
-  ['Nguyễn Văn Hậu', 'Bắt mạch, kê đơn và bốc thuốc Nam – thuốc Bắc'],
-  ['Trần Thị Mai', 'Nhân viên tiếp đón · Phát số, ghi hộ đơn đăng ký'],
+  ['Trần Long', 'Châm cứu, vật lý trị liệu và hỗ trợ bốc thuốc', 'ktvNam'],
+  ['Nguyễn Văn Hậu', 'Bắt mạch, kê đơn và bốc thuốc Nam – thuốc Bắc', 'bacSiLonTuoi'],
+  ['Trần Thị Mai', 'Nhân viên tiếp đón · Phát số, ghi hộ đơn đăng ký', 'tiepDon'],
+  ['Võ Thị Lan', 'Bác sĩ y học cổ truyền · Khám và chẩn đoán', 'nuBacSi'],
+  ['Phạm Minh Đức', 'Y sĩ · Châm cứu và phục hồi chức năng', 'bacSiTre'],
+  ['Lê Thị Hoa', 'Kỹ thuật viên xoa bóp – bấm huyệt', 'ktvNu'],
 ];
 
 export default function GioiThieu() {
@@ -232,17 +237,7 @@ export default function GioiThieu() {
             title="Những người làm việc ở phòng khám"
             lead="Bác sĩ, kỹ thuật viên và nhân viên tiếp đón làm việc tại phòng khám theo lịch cố định trong tuần."
           />
-          <div className="h-grid-3">
-            {TEAM.map(([name, role]) => (
-              <article key={name} className="i-person">
-                <img src="/mat-tien.jpg" alt="" loading="lazy" />
-                <div>
-                  <h3>{name}</h3>
-                  <p>{role}</p>
-                </div>
-              </article>
-            ))}
-          </div>
+          <TeamCarousel team={TEAM} />
         </div>
       </section>
 

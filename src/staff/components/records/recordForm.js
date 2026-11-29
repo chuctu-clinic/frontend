@@ -64,6 +64,7 @@ export function validateRecord(f) {
       : f.bpTop === '' || (top >= 60 && top <= 260 && bottom >= 30 && bottom <= 160 && top > bottom)
         ? null
         : 'Huyết áp chưa hợp lý. Số trên từ 60 đến 260, số dưới từ 30 đến 160 và số trên phải lớn hơn số dưới.',
+    advice: f.advice.trim() ? null : 'Vui lòng nhập lời khuyên của bác sĩ.',
   };
 }
 
