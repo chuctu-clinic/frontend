@@ -150,18 +150,19 @@ export function ResultSheet({ record }) {
         </section>
 
         <div className="r-sign">
-          {/* Kỹ thuật viên đã điều trị đứng cạnh bác sĩ; dòng trống thay cho ngày để hai chức danh thẳng hàng */}
-          {record.technicianName && (
-            <div>
-              <p aria-hidden="true">&nbsp;</p>
-              <p>Kỹ thuật viên điều trị</p>
-              <p>{record.technicianName}</p>
+          <p className="r-sign-date">{dateInWords(record.visitDate)}</p>
+          {/* Kỹ thuật viên bên trái, bác sĩ bên phải; chỉ có bác sĩ thì cột bác sĩ vẫn nằm bên phải */}
+          <div className="r-sign-cols">
+            {record.technicianName && (
+              <div className="r-sign-tech">
+                <p className="r-sign-role">Kỹ thuật viên điều trị</p>
+                <p className="r-sign-name">{record.technicianName}</p>
+              </div>
+            )}
+            <div className="r-sign-doc">
+              <p className="r-sign-role">Bác sĩ điều trị</p>
+              {record.doctorName ? <p className="r-sign-name">{record.doctorName}</p> : <p className="r-sign-name none">Chưa ghi tên</p>}
             </div>
-          )}
-          <div>
-            <p>{dateInWords(record.visitDate)}</p>
-            <p>Bác sĩ điều trị</p>
-            <p>{record.doctorName || '—'}</p>
           </div>
         </div>
       </div>

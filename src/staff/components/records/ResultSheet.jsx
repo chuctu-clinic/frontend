@@ -127,22 +127,21 @@ export function ResultSheet({ r, patient, preview }) {
           </div>
         </section>
         <div className="t-sign">
-          {/* Kỹ thuật viên đã điều trị đứng cạnh bác sĩ; dòng trống thay cho ngày để hai chức danh thẳng hàng */}
-          {r.technicianName && (
-            <div>
-              <p className="t-sign-date" aria-hidden="true">
-                &nbsp;
-              </p>
-              <p className="t-sign-role">Kỹ thuật viên điều trị</p>
-              <p style={{ fontWeight: 600, color: 'var(--ink-900)' }}>{r.technicianName}</p>
+          <p className="t-sign-date">
+            Ngày {Number(d)} tháng {Number(m)} năm {y}
+          </p>
+          {/* Kỹ thuật viên bên trái, bác sĩ bên phải; chỉ có bác sĩ thì cột bác sĩ vẫn nằm bên phải */}
+          <div className="t-sign-cols">
+            {r.technicianName && (
+              <div className="t-sign-tech">
+                <p className="t-sign-role">Kỹ thuật viên điều trị</p>
+                <p className="t-sign-name">{r.technicianName}</p>
+              </div>
+            )}
+            <div className="t-sign-doc">
+              <p className="t-sign-role">Bác sĩ điều trị</p>
+              {r.doctorName ? <p className="t-sign-name">{r.doctorName}</p> : <p className="t-sign-name none">Chưa ghi tên</p>}
             </div>
-          )}
-          <div>
-            <p className="t-sign-date">
-              Ngày {Number(d)} tháng {Number(m)} năm {y}
-            </p>
-            <p className="t-sign-role">Bác sĩ điều trị</p>
-            <p style={{ fontWeight: 600, color: 'var(--ink-900)' }}>{r.doctorName || '—'}</p>
           </div>
         </div>
       </div>
