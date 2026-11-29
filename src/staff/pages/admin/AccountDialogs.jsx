@@ -4,6 +4,7 @@ import { api } from '../../../shared/lib/api.js';
 import { ROLE_LABELS } from '../../../shared/lib/format.js';
 import { FieldError, normalizePhone, phoneError, PhoneField, TPicker } from '../../components/fields.jsx';
 import { PlainDialog } from '../../components/dialogs.jsx';
+import { SmoothHeight } from '../../components/SmoothHeight.jsx';
 import { ROLE_ORDER, STAFF } from './Accounts.jsx';
 
 // Hộp thoại tạo / sửa tài khoản nội bộ và đổi vai trò, cấp mật khẩu tạm
@@ -126,29 +127,34 @@ export function AccountDialog({ account, self, onClose, onSaved }) {
               items={ROLE_ORDER.map((r) => ({ value: r, label: ROLE_LABELS[r] }))}
             />
           </div>
-          {needsEmail && <EmailField id="tk-f-email" value={form.email} onChange={(email) => setForm((f) => ({ ...f, email }))} error={fe.email} />}
-          {needsPassword ? (
-            <div className="t-field">
-              <label htmlFor="tk-f-mk" className="t-label">
-                Mật khẩu tạm <span className="t-req">*</span>
-              </label>
-              <input
-                id="tk-f-mk"
-                className="t-input"
-                autoComplete="off"
-                value={form.tempPassword}
-                onChange={(e) => setForm((f) => ({ ...f, tempPassword: e.target.value }))}
-                aria-invalid={fe.tempPassword ? 'true' : 'false'}
-                aria-describedby="tk-f-mk-ghichu tk-f-mk-loi"
-              />
-              <p id="tk-f-mk-ghichu" className="t-muted">
-                Ít nhất 8 ký tự. Người dùng phải đổi mật khẩu sau lần đăng nhập đầu.
-              </p>
-              <FieldError id="tk-f-mk-loi">{fe.tempPassword}</FieldError>
+          {/* Các ô theo vai trò: đổi vai trò thì khung co giãn mượt, nội dung mới hiện mờ dần */}
+          <SmoothHeight>
+            <div key={needsPassword ? 'noi-bo' : 'nguoi-dung'} className="t-fade" style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
+              {needsEmail && <EmailField id="tk-f-email" value={form.email} onChange={(email) => setForm((f) => ({ ...f, email }))} error={fe.email} />}
+              {needsPassword ? (
+                <div className="t-field">
+                  <label htmlFor="tk-f-mk" className="t-label">
+                    Mật khẩu tạm <span className="t-req">*</span>
+                  </label>
+                  <input
+                    id="tk-f-mk"
+                    className="t-input"
+                    autoComplete="off"
+                    value={form.tempPassword}
+                    onChange={(e) => setForm((f) => ({ ...f, tempPassword: e.target.value }))}
+                    aria-invalid={fe.tempPassword ? 'true' : 'false'}
+                    aria-describedby="tk-f-mk-ghichu tk-f-mk-loi"
+                  />
+                  <p id="tk-f-mk-ghichu" className="t-muted">
+                    Ít nhất 8 ký tự. Người dùng phải đổi mật khẩu sau lần đăng nhập đầu.
+                  </p>
+                  <FieldError id="tk-f-mk-loi">{fe.tempPassword}</FieldError>
+                </div>
+              ) : (
+                <p className="t-muted">Người dùng đăng nhập bằng số điện thoại và mã xác nhận gửi qua tin nhắn, không cần mật khẩu.</p>
+              )}
             </div>
-          ) : (
-            <p className="t-muted">Người dùng đăng nhập bằng số điện thoại và mã xác nhận gửi qua tin nhắn, không cần mật khẩu.</p>
-          )}
+          </SmoothHeight>
         </>
       )}
       {error && !Object.keys(error.fields).length && <ErrorAlert error={error} />}

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { Icon } from '../../../shared/ui/Icon.jsx';
 import { ErrorAlert } from '../../../shared/ui/ui.jsx';
@@ -10,6 +10,7 @@ import { RECEIVING_CLOSED, isReceivingNow, nowMinutesVN, minutesOf, longDay, pat
 import { DayCards, SlotChoices } from './RescheduleDialog.jsx';
 import { NewPatientFields } from './NewPatientFields.jsx';
 import { TPicker } from '../fields.jsx';
+import { SmoothHeight } from '../SmoothHeight.jsx';
 
 /** Tìm hồ sơ có sẵn theo họ tên, số điện thoại hoặc mã bệnh nhân. Hồ sơ đã khoá vẫn hiện (không chọn được) để tiếp tân biết mà không tạo trùng. */
 function usePatientSearch(q) {
@@ -54,36 +55,6 @@ function smoothly(update) {
     dialog.classList.remove('t-vt');
     root.classList.remove('t-vt-active');
   });
-}
-
-/**
- * Khung co giãn chiều cao theo nội dung bên trong (kết quả tìm hồ sơ), để hộp thoại không giật khi kết quả hiện ra hay
- * biến mất. Đang co giãn thì cắt phần tràn, xong thì bỏ để viền focus của nút không bị cắt.
- */
-function SmoothHeight({ children }) {
-  const inner = useRef(null);
-  const [height, setHeight] = useState(0);
-  const [moving, setMoving] = useState(false);
-  useLayoutEffect(() => {
-    const el = inner.current;
-    setHeight(el.offsetHeight);
-    const ro = new ResizeObserver(() => {
-      setHeight((h) => {
-        const next = el.offsetHeight;
-        if (next !== h && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) setMoving(true);
-        return next;
-      });
-    });
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-  return (
-    <div className={`t-grow ${moving ? 'moving' : ''}`} style={{ height }} onTransitionEnd={(e) => e.target === e.currentTarget && setMoving(false)}>
-      <div ref={inner} style={{ display: 'flow-root' }}>
-        {children}
-      </div>
-    </div>
-  );
 }
 
 /** Tìm hồ sơ có sẵn hoặc tạo hồ sơ mới; onChoose(hồ sơ, vừaTạo). Dùng chung cho tiếp nhận tại quầy và đặt lịch hẹn trước. */

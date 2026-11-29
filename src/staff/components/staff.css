@@ -597,10 +597,12 @@ html.t-vt-active::view-transition-new(root) { animation: none; }
 .t-grow { transition: height 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .t-grow.moving { overflow: hidden; }
 .t-results { margin-top: 16px; animation: t-results-in 0.2s ease both; }
+.t-fade { animation: t-results-in 0.2s ease both; }
 @keyframes t-results-in { from { opacity: 0; transform: translateY(-4px); } }
 @media (prefers-reduced-motion: reduce) {
   .t-grow { transition: none; }
-  .t-results { animation: none; }
+  .t-results,
+  .t-fade { animation: none; }
 }
 .t-search { position: relative; }
 .t-search > svg { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--ink-500); pointer-events: none; }
