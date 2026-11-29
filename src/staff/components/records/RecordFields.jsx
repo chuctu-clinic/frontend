@@ -49,7 +49,8 @@ export function RecordFields({ form, setForm, errors, visitDate, withHistory = t
             Ghi chú tiền sử đã có (giữ nguyên): {form.history.extra.join('\n')}
           </p>
         )}
-
+      </fieldset>
+      )}
       <fieldset style={{ margin: 0, padding: 0, border: 0, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 18 }}>
         <legend className="t-legend">Nội dung khám</legend>
         <div className="t-field">
@@ -186,9 +187,6 @@ export function RecordFields({ form, setForm, errors, visitDate, withHistory = t
           <FieldError id={id('lk-loi')}>{errors.advice}</FieldError>
         </div>
       </fieldset>
-
-      </fieldset>
-      )}
       <fieldset style={{ margin: 0, padding: 0, border: 0, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 18 }}>
         <legend className="t-legend">Hoàn tất phiếu</legend>
         <div className="t-row">
