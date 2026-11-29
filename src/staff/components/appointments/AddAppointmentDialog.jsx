@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { Icon } from '../../../shared/ui/Icon.jsx';
 import { ErrorAlert } from '../../../shared/ui/ui.jsx';
@@ -56,6 +56,36 @@ function smoothly(update) {
   });
 }
 
+/**
+ * Khung co giãn chiều cao theo nội dung bên trong (kết quả tìm hồ sơ), để hộp thoại không giật khi kết quả hiện ra hay
+ * biến mất. Đang co giãn thì cắt phần tràn, xong thì bỏ để viền focus của nút không bị cắt.
+ */
+function SmoothHeight({ children }) {
+  const inner = useRef(null);
+  const [height, setHeight] = useState(0);
+  const [moving, setMoving] = useState(false);
+  useLayoutEffect(() => {
+    const el = inner.current;
+    setHeight(el.offsetHeight);
+    const ro = new ResizeObserver(() => {
+      setHeight((h) => {
+        const next = el.offsetHeight;
+        if (next !== h && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) setMoving(true);
+        return next;
+      });
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return (
+    <div className={`t-grow ${moving ? 'moving' : ''}`} style={{ height }} onTransitionEnd={(e) => e.target === e.currentTarget && setMoving(false)}>
+      <div ref={inner} style={{ display: 'flow-root' }}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
 /** Tìm hồ sơ có sẵn hoặc tạo hồ sơ mới; onChoose(hồ sơ, vừaTạo). Dùng chung cho tiếp nhận tại quầy và đặt lịch hẹn trước. */
 function PatientPicker({ idPrefix, createLabel, onChoose }) {
   const [q, setQ] = useState('');
@@ -77,61 +107,71 @@ function PatientPicker({ idPrefix, createLabel, onChoose }) {
   }
   return (
     <>
-      <div className="t-field">
-        <label htmlFor={`${idPrefix}-tim`} className="t-label">
-          Bệnh nhân đã có hồ sơ
-        </label>
-        <input id={`${idPrefix}-tim`} type="search" className="t-input" autoComplete="off" value={q} onChange={(e) => setQ(e.target.value)} />
-        <p className="t-muted">Gõ họ tên, số điện thoại hoặc mã bệnh nhân, ví dụ CT-BN-26-0004.</p>
-      </div>
-      {search.items?.length > 0 && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          {search.items.map((p) =>
-            p.isLocked ? (
-              <button key={p.id} type="button" className="t-pick locked" disabled aria-describedby={`${idPrefix}-khoa-${p.id}`}>
-                <span className="t-pick-main">
-                  <span>{p.fullName}</span>
-                  <span>{patientLine(p)}</span>
-                  <span id={`${idPrefix}-khoa-${p.id}`} className="t-pick-lock">
-                    Hồ sơ đã khoá, không đặt lịch được. Liên hệ Admin để mở khoá, không tạo hồ sơ mới.
-                  </span>
-                </span>
-                <span className="t-pick-go locked">
-                  <Icon name="lock" size={20} />
-                  Đã khoá
-                </span>
-              </button>
-            ) : (
-              <button key={p.id} type="button" className="t-pick" onClick={() => onChoose(p, false)}>
-                <span className="t-pick-main">
-                  <span>{p.fullName}</span>
-                  <span>{patientLine(p)}</span>
-                </span>
-                <span className="t-pick-go">
-                  Chọn
-                  <Icon name="chevronRight" size={22} />
-                </span>
-              </button>
-            ),
+      <div>
+        <div className="t-field">
+          <label htmlFor={`${idPrefix}-tim`} className="t-label">
+            Tìm hồ sơ theo họ tên, số điện thoại hoặc mã bệnh nhân
+          </label>
+          <div className="t-search">
+            <Icon name="search" size={22} />
+            <input id={`${idPrefix}-tim`} type="search" className="t-input t-input-tall" autoComplete="off" value={q} onChange={(e) => setQ(e.target.value)} />
+          </div>
+        </div>
+        <SmoothHeight>
+          {search.items?.length > 0 && (
+            <div className="t-results" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              {search.items.map((p) =>
+                p.isLocked ? (
+                  <button key={p.id} type="button" className="t-pick locked" disabled aria-describedby={`${idPrefix}-khoa-${p.id}`}>
+                    <span className="t-pick-main">
+                      <span>{p.fullName}</span>
+                      <span>{patientLine(p)}</span>
+                      <span id={`${idPrefix}-khoa-${p.id}`} className="t-pick-lock">
+                        Hồ sơ đã khoá, không đặt lịch được. Liên hệ Admin để mở khoá, không tạo hồ sơ mới.
+                      </span>
+                    </span>
+                    <span className="t-pick-go locked">
+                      <Icon name="lock" size={20} />
+                      Đã khoá
+                    </span>
+                  </button>
+                ) : (
+                  <button key={p.id} type="button" className="t-pick" onClick={() => onChoose(p, false)}>
+                    <span className="t-pick-main">
+                      <span>{p.fullName}</span>
+                      <span>{patientLine(p)}</span>
+                    </span>
+                    <span className="t-pick-go">
+                      Chọn
+                      <Icon name="chevronRight" size={22} />
+                    </span>
+                  </button>
+                ),
+              )}
+            </div>
           )}
-        </div>
-      )}
-      {search.items?.length === 0 && !search.loading && (
-        <div role="status" className="t-tint-gold">
-          <p className="t-text">
-            <strong className="t-strong">Chưa có hồ sơ nào khớp.</strong> Nếu bệnh nhân đến lần đầu, bấm tạo hồ sơ mới ở bên dưới.
-          </p>
-        </div>
-      )}
-      <div className="t-split">
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <p className="t-text">Bệnh nhân đến khám lần đầu thì tạo hồ sơ trước, chỉ cần họ tên, năm sinh và số điện thoại.</p>
-          <button type="button" className="t-btn t-btn-ghost" style={{ alignSelf: 'flex-start' }} onClick={() => setCreating(true)}>
-            <Icon name="plus" strokeWidth={1.75} />
-            Bệnh nhân đến lần đầu — tạo hồ sơ mới
-          </button>
-        </div>
+          {search.items?.length === 0 && !search.loading && (
+            <div role="status" className="t-tint-gold t-results">
+              <p className="t-text">
+                <strong className="t-strong">Chưa có hồ sơ nào khớp.</strong> Nếu bệnh nhân đến lần đầu, bấm tạo hồ sơ mới ở bên dưới.
+              </p>
+            </div>
+          )}
+        </SmoothHeight>
       </div>
+      <div className="t-or" aria-hidden="true">
+        <span>hoặc</span>
+      </div>
+      <button type="button" className="t-newpt" onClick={() => setCreating(true)}>
+        <span className="t-newpt-icon">
+          <Icon name="userPlus" size={26} strokeWidth={1.75} />
+        </span>
+        <span className="t-newpt-main">
+          <span className="t-newpt-title">Bệnh nhân đến lần đầu — tạo hồ sơ mới</span>
+          <span className="t-newpt-desc">Chỉ cần họ tên, năm sinh và số điện thoại.</span>
+        </span>
+        <Icon name="chevronRight" size={22} />
+      </button>
     </>
   );
 }
@@ -248,9 +288,9 @@ export function AddAppointmentDialog({ patient: initialPatient, onClose, onBooke
     ve: 'Hoàn tất · Phiếu khám',
   }[step];
   const backButton = !initialPatient && (
-    <button type="button" className="t-btn t-btn-ghost" style={{ alignSelf: 'flex-start' }} onClick={() => goTo('chon')}>
+    <button type="button" className="t-back" onClick={() => goTo('chon')}>
       <Icon name="chevronLeft" size={20} />
-      Quay lại
+      Chọn cách tiếp nhận khác
     </button>
   );
   const serviceLabel = services.find((s) => s.value === service)?.label;

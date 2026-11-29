@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Icon } from '../../../shared/ui/Icon.jsx';
 import { ErrorAlert } from '../../../shared/ui/ui.jsx';
 import { api } from '../../../shared/lib/api.js';
-import { todayVN } from '../../../shared/lib/format.js';
+import { GENDERS, todayVN } from '../../../shared/lib/format.js';
 import { FieldError, PhoneField, normalizePhone, phoneError } from '../fields.jsx';
 
 /** Kiểm tra 3 trường bắt buộc khi tạo hồ sơ tại quầy (BR.25). */
@@ -18,12 +18,15 @@ export function validateNewPatient({ fullName, birthYear, phone }) {
   };
 }
 
+/** Giới tính chọn được khi tạo hồ sơ tại quầy (không bắt buộc). */
+const GENDER_CHOICES = ['NAM', 'NU'];
+
 /**
- * Biểu mẫu hồ sơ mới: họ tên, năm sinh, số điện thoại. Mỗi số điện thoại chỉ có một hồ sơ;
+ * Biểu mẫu hồ sơ mới: họ tên, năm sinh, số điện thoại, giới tính. Mỗi số điện thoại chỉ có một hồ sơ;
  * trùng thì báo hồ sơ đã có để chọn lại.
  */
 export function NewPatientFields({ idPrefix, onCreated, onCancel, submitLabel, onPickExisting, intro }) {
-  const [form, setForm] = useState({ fullName: '', birthYear: '', phone: '' });
+  const [form, setForm] = useState({ fullName: '', birthYear: '', phone: '', gender: '' });
   const [tried, setTried] = useState(false);
   const [dup, setDup] = useState(null);
   const [pending, setPending] = useState(false);
@@ -41,7 +44,7 @@ export function NewPatientFields({ idPrefix, onCreated, onCancel, submitLabel, o
     setPending(true);
     setError(null);
     try {
-      const res = await api.post('/staff/patients', { fullName: form.fullName.trim(), birthYear: form.birthYear, phone: normalizePhone(form.phone) });
+      const res = await api.post('/staff/patients', { fullName: form.fullName.trim(), birthYear: form.birthYear, phone: normalizePhone(form.phone), ...(form.gender && { gender: form.gender }) });
       onCreated(res.patient);
     } catch (err) {
       if (err.code === 'DUPLICATE_PHONE') setDup(err.data.duplicates[0]);
@@ -61,20 +64,34 @@ export function NewPatientFields({ idPrefix, onCreated, onCancel, submitLabel, o
       }}
     >
       {intro}
-      <div className="t-field">
-        <label htmlFor={`${idPrefix}-ten`} className="t-label">
-          Họ và tên <span className="t-req">*</span>
-        </label>
-        <input
-          id={`${idPrefix}-ten`}
-          className="t-input"
-          autoComplete="off"
-          value={form.fullName}
-          onChange={(e) => set('fullName', e.target.value)}
-          aria-invalid={show('fullName') ? 'true' : 'false'}
-          aria-describedby={`${idPrefix}-ten-loi`}
-        />
-        <FieldError id={`${idPrefix}-ten-loi`}>{show('fullName')}</FieldError>
+      <div className="t-row" style={{ gap: 20, alignItems: 'flex-start' }}>
+        <div className="t-field" style={{ flex: '999 1 300px' }}>
+          <label htmlFor={`${idPrefix}-ten`} className="t-label">
+            Họ và tên <span className="t-req">*</span>
+          </label>
+          <input
+            id={`${idPrefix}-ten`}
+            className="t-input"
+            autoComplete="off"
+            value={form.fullName}
+            onChange={(e) => set('fullName', e.target.value)}
+            aria-invalid={show('fullName') ? 'true' : 'false'}
+            aria-describedby={`${idPrefix}-ten-loi`}
+          />
+          <FieldError id={`${idPrefix}-ten-loi`}>{show('fullName')}</FieldError>
+        </div>
+        <div className="t-field" style={{ flex: '1 1 200px' }}>
+          <span id={`${idPrefix}-gt`} className="t-label">
+            Giới tính
+          </span>
+          <div role="radiogroup" aria-labelledby={`${idPrefix}-gt`} className="t-seg">
+            {GENDER_CHOICES.map((v) => (
+              <button key={v} type="button" role="radio" aria-checked={form.gender === v} onClick={() => set('gender', form.gender === v ? '' : v)}>
+                {GENDERS[v]}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
       <div className="t-row" style={{ gap: 20 }}>
         <div className="t-field" style={{ flex: '1 1 180px' }}>
