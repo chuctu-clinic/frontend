@@ -91,7 +91,7 @@ export function Ticket({ appt, meta }) {
         {/* Mã vạch chứa mã phiếu: quầy tiếp nhận quét bằng máy quét để mở thẳng bước check-in */}
         {waiting && (
           <div className="bk-barcode">
-            <Barcode value={appt.ticketCode} label={`Mã vạch phiếu khám ${appt.ticketCode}`} />
+            <Barcode value={appt.ticketCode} />
             <p>{appt.ticketCode}</p>
             <p className="bk-barcode-note">Cô chú đưa mã vạch này cho quầy tiếp nhận quét để check-in.</p>
           </div>

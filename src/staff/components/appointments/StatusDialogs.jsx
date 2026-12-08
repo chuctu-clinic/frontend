@@ -55,10 +55,16 @@ export function CheckinDialog({ appt, onClose, onDone }) {
   useEffect(() => {
     document.getElementById('ci-doctor')?.focus();
   }, []);
-  // Nút xác nhận bị tắt khi đang gửi nên mất focus: lỗi trả về thì đưa focus lại để Esc/Enter vẫn dùng được trong hộp
   useEffect(() => {
-    if (doctorId || error) confirmRef.current?.focus();
-  }, [doctorId, error]);
+    if (doctorId) confirmRef.current?.focus();
+  }, [doctorId]);
+  // Nút xác nhận bị tắt khi đang gửi nên mất focus: lỗi trả về thì đưa focus lại để Esc/Enter vẫn dùng được trong hộp.
+  // Lỗi do chưa chọn bác sĩ thì đưa về ô chọn bác sĩ (trình đọc màn hình đọc luôn lỗi của ô)
+  useEffect(() => {
+    if (!error) return;
+    if (error.fields?.doctorId) document.getElementById('ci-doctor')?.focus();
+    else confirmRef.current?.focus();
+  }, [error]);
   const submit = async () => {
     setPending(true);
     setError(null);

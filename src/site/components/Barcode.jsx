@@ -1,8 +1,11 @@
 import { useEffect, useRef } from 'react';
 import JsBarcode from 'jsbarcode';
 
-/** Mã vạch Code 128 (SVG) của một chuỗi, dùng cho mã phiếu khám để quầy tiếp nhận quét check-in. */
-export function Barcode({ value, label }) {
+/**
+ * Mã vạch Code 128 (SVG) của một chuỗi, dùng cho mã phiếu khám để quầy tiếp nhận quét check-in.
+ * Chỉ để máy đọc: trình đọc màn hình bỏ qua, nơi dùng phải in mã dạng chữ ngay bên cạnh.
+ */
+export function Barcode({ value }) {
   const ref = useRef(null);
   useEffect(() => {
     if (ref.current && value) {
@@ -11,5 +14,5 @@ export function Barcode({ value, label }) {
       ref.current.setAttribute('preserveAspectRatio', 'none');
     }
   }, [value]);
-  return <svg ref={ref} role="img" aria-label={label ?? `Mã vạch ${value}`} />;
+  return <svg ref={ref} aria-hidden="true" focusable="false" />;
 }

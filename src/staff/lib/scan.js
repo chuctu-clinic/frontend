@@ -18,9 +18,14 @@ export function scanAction(appt, today) {
     return { kind: 'message', text: `Bệnh nhân ${appt.patient?.fullName} (phiếu ${code}) đã check-in rồi.` };
   }
   if (appt.slotDate !== today) {
-    return { kind: 'message', text: `Phiếu ${code} là lịch khám ngày ${fmtDate(appt.slotDate)}, không phải hôm nay. Đã chuyển sang ngày đó.` };
+    return { kind: 'message', text: `Phiếu ${code} là lịch khám ngày ${fmtDate(appt.slotDate)}, không phải hôm nay.` };
   }
   return { kind: 'checkin' };
+}
+
+/** Câu nối thêm vào câu báo khi trang chuyển từ ngày đang xem (viewing) sang ngày của phiếu (slotDate). */
+export function movedNote(slotDate, viewing) {
+  return slotDate === viewing ? '' : ` Đã chuyển sang ngày ${fmtDate(slotDate)}.`;
 }
 
 /**

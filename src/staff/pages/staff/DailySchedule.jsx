@@ -13,7 +13,7 @@ import { CancelDialog, CheckinDialog, UndoCheckinDialog } from '../../components
 import { RescheduleDialog } from '../../components/appointments/RescheduleDialog.jsx';
 import { StatusChip, stateNote, RowMenu } from './scheduleParts.jsx';
 import { sortSchedule, SORT_NEWEST, SORT_TIME } from '../../lib/scheduleSort.js';
-import { isTicketCode, scanAction } from '../../lib/scan.js';
+import { isTicketCode, movedNote, scanAction } from '../../lib/scan.js';
 
 const PER_PAGE = 10;
 
@@ -206,8 +206,10 @@ export default function DailySchedule() {
         setDialog({ type: 'checkin', appt: found, fromScan: true });
         return;
       }
-      setLookupMsg(action.text);
+      // Báo kèm việc đã chuyển ngày (nếu có) và đưa người dùng tới dòng của phiếu trong bảng; con trỏ vẫn ở ô tra cứu
+      setLookupMsg(action.text + movedNote(found.slotDate, date));
       lookupRef.current?.select();
+      showResults();
     } catch (err) {
       setError(err);
     } finally {
