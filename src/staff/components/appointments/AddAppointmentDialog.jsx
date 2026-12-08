@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { flushSync } from 'react-dom';
 import { Icon } from '../../../shared/ui/Icon.jsx';
 import { ErrorAlert } from '../../../shared/ui/ui.jsx';
 import { api, qs } from '../../../shared/lib/api.js';
@@ -8,9 +7,10 @@ import { useSession } from '../../../shared/lib/session.jsx';
 import { TDialog } from '../dialogs.jsx';
 import { RECEIVING_CLOSED, isReceivingNow, nowMinutesVN, minutesOf, longDay, patientLine } from './time.js';
 import { DayCards, SlotChoices } from './RescheduleDialog.jsx';
-import { NewPatientFields } from './NewPatientFields.jsx';
+import { NewPatientFields, accountCreatedText } from './NewPatientFields.jsx';
 import { TPicker } from '../fields.jsx';
 import { SmoothHeight } from '../SmoothHeight.jsx';
+import { smoothly } from '../smoothly.js';
 
 /** Tìm hồ sơ có sẵn theo họ tên, số điện thoại hoặc mã bệnh nhân. Hồ sơ đã khoá vẫn hiện (không chọn được) để tiếp tân biết mà không tạo trùng. */
 function usePatientSearch(q) {
@@ -35,26 +35,6 @@ function usePatientSearch(q) {
     };
   }, [q]);
   return state;
-}
-
-/**
- * Đổi nội dung hộp thoại một cách mượt: khung hộp thoại co giãn theo chiều cao mới, nội dung mờ dần (View Transitions,
- * staff.css). Trình duyệt không hỗ trợ hoặc người dùng bật giảm chuyển động thì đổi ngay.
- */
-function smoothly(update) {
-  const dialog = document.querySelector('.t-dialog[aria-modal="true"]');
-  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  if (!dialog || !document.startViewTransition || reduce) {
-    update();
-    return;
-  }
-  const root = document.documentElement;
-  dialog.classList.add('t-vt');
-  root.classList.add('t-vt-active');
-  document.startViewTransition(() => flushSync(update)).finished.finally(() => {
-    dialog.classList.remove('t-vt');
-    root.classList.remove('t-vt-active');
-  });
 }
 
 /** Tìm hồ sơ có sẵn hoặc tạo hồ sơ mới; onChoose(hồ sơ, vừaTạo). Dùng chung cho tiếp nhận tại quầy và đặt lịch hẹn trước. */
@@ -139,7 +119,7 @@ function PatientPicker({ idPrefix, createLabel, onChoose }) {
         </span>
         <span className="t-newpt-main">
           <span className="t-newpt-title">Bệnh nhân đến lần đầu — tạo hồ sơ mới</span>
-          <span className="t-newpt-desc">Chỉ cần họ tên, năm sinh và số điện thoại.</span>
+          <span className="t-newpt-desc">Họ tên, số điện thoại, ngày sinh, giới tính, địa chỉ. Tạo luôn tài khoản website.</span>
         </span>
         <Icon name="chevronRight" size={22} />
       </button>
@@ -160,9 +140,9 @@ function ChosenPatient({ patient, isNew, onChange }) {
             Hồ sơ vừa tạo xong
           </p>
         )}
-        {isNew && patient.userId && (
+        {isNew && accountCreatedText(patient) && (
           <p className="t-text" style={{ marginTop: 2 }}>
-            Số điện thoại này đã có tài khoản website nên hồ sơ được nối vào tài khoản đó. Bệnh nhân sẽ thấy phiếu khám khi đăng nhập.
+            {accountCreatedText(patient)}
           </p>
         )}
       </div>

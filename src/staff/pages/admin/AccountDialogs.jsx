@@ -1,7 +1,8 @@
 import { useId, useState } from 'react';
 import { ErrorAlert } from '../../../shared/ui/ui.jsx';
 import { api } from '../../../shared/lib/api.js';
-import { ROLE_LABELS } from '../../../shared/lib/format.js';
+import { GENDERS, ROLE_LABELS } from '../../../shared/lib/format.js';
+import { AddressFields, DobField, PROVINCES, dobError, joinAddress, joinDob } from '../../../site/components/fields.jsx';
 import { FieldError, normalizePhone, phoneError, PhoneField, TPicker } from '../../components/fields.jsx';
 import { PlainDialog } from '../../components/dialogs.jsx';
 import { SmoothHeight } from '../../components/SmoothHeight.jsx';
@@ -49,6 +50,9 @@ export function AccountDialog({ account, self, onClose, onSaved }) {
     email: account?.email || '',
     role: 'USER',
     tempPassword: '',
+    dob: { day: '', month: '', year: '' },
+    gender: '',
+    address: { province: PROVINCES[0], ward: '', street: '' },
   });
   const [version, setVersion] = useState(account?.infoUpdatedAt);
   const [tried, setTried] = useState(false);
@@ -57,13 +61,20 @@ export function AccountDialog({ account, self, onClose, onSaved }) {
   const needsPassword = isAdd && STAFF.includes(form.role);
   // Email của chính mình đổi ở trang Tài khoản, có xác minh bằng mã
   const needsEmail = isAdd ? needsPassword : STAFF.includes(account.role) && !self;
+  // Tạo tài khoản Người dùng là tạo luôn hồ sơ chính chủ: cần đủ các ô như lúc đăng ký trên website
+  const needsProfile = isAdd && form.role === 'USER';
   const errs = {
     fullName: form.fullName.trim() ? null : 'Vui lòng nhập họ và tên.',
     phone: phoneError(form.phone),
     email: needsEmail ? emailError(form.email) : null,
     tempPassword: !needsPassword || form.tempPassword.length >= 8 ? null : form.tempPassword ? 'Mật khẩu tạm cần ít nhất 8 ký tự.' : 'Vui lòng nhập mật khẩu tạm.',
+    dob: needsProfile ? dobError(form.dob) : null,
+    gender: needsProfile && !form.gender ? 'Vui lòng chọn giới tính.' : null,
+    province: needsProfile && !form.address.province ? 'Vui lòng chọn tỉnh / thành phố.' : null,
+    ward: needsProfile && !form.address.ward.trim() ? 'Vui lòng chọn phường / xã.' : null,
   };
-  const fe = { ...(tried ? errs : {}), ...(error?.fields || {}) };
+  const server = error?.fields || {};
+  const fe = { ...(tried ? errs : {}), ...server, ...(server.address ? { ward: server.address } : {}) };
 
   const submit = async () => {
     setTried(true);
@@ -73,7 +84,12 @@ export function AccountDialog({ account, self, onClose, onSaved }) {
     try {
       const body = { fullName: form.fullName.trim(), phone: normalizePhone(form.phone), ...(needsEmail ? { email: form.email.trim().toLowerCase() } : {}) };
       const res = isAdd
-        ? await api.post('/admin/accounts', { ...body, role: form.role, tempPassword: needsPassword ? form.tempPassword : undefined })
+        ? await api.post('/admin/accounts', {
+            ...body,
+            role: form.role,
+            tempPassword: needsPassword ? form.tempPassword : undefined,
+            ...(needsProfile && { dob: joinDob(form.dob), gender: form.gender, address: joinAddress(form.address) }),
+          })
         : await api.patch(`/admin/accounts/${account.id}`, { ...body, expectedUpdatedAt: version });
       onSaved(res.account, isAdd);
     } catch (err) {
@@ -90,7 +106,7 @@ export function AccountDialog({ account, self, onClose, onSaved }) {
   };
 
   return (
-    <PlainDialog labelledBy={titleId} onClose={onClose} onSubmit={submit}>
+    <PlainDialog labelledBy={titleId} width={needsProfile ? 680 : 560} onClose={onClose} onSubmit={submit}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         <h2 id={titleId} className="t-h2">
           {isAdd ? 'Thêm tài khoản' : 'Sửa thông tin tài khoản'}
@@ -151,7 +167,24 @@ export function AccountDialog({ account, self, onClose, onSaved }) {
                   <FieldError id="tk-f-mk-loi">{fe.tempPassword}</FieldError>
                 </div>
               ) : (
-                <p className="t-muted">Người dùng đăng nhập bằng số điện thoại và mã xác nhận gửi qua tin nhắn, không cần mật khẩu.</p>
+                <div className="a-vars" style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
+                  <DobField id="tk-f-ns" required value={form.dob} onChange={(dob) => setForm((f) => ({ ...f, dob }))} error={fe.dob} />
+                  <div className="t-field">
+                    <span id="tk-f-gt" className="t-label">
+                      Giới tính <span className="t-req">*</span>
+                    </span>
+                    <div role="radiogroup" aria-labelledby="tk-f-gt" aria-describedby="tk-f-gt-loi" className="t-seg">
+                      {['NAM', 'NU'].map((v) => (
+                        <button key={v} type="button" role="radio" aria-checked={form.gender === v} onClick={() => setForm((f) => ({ ...f, gender: v }))}>
+                          {GENDERS[v]}
+                        </button>
+                      ))}
+                    </div>
+                    <FieldError id="tk-f-gt-loi">{fe.gender}</FieldError>
+                  </div>
+                  <AddressFields id="tk-f" required value={form.address} onChange={(address) => setForm((f) => ({ ...f, address }))} errors={fe} />
+                  <p className="t-muted">Tài khoản có sẵn hồ sơ khám chính chủ với các thông tin này. Người dùng đăng nhập bằng số điện thoại và mã xác nhận, không cần mật khẩu.</p>
+                </div>
               )}
             </div>
           </SmoothHeight>

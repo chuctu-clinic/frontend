@@ -8,7 +8,7 @@ import { useAsync, useDismiss, useDocumentTitle, useMenuPlacement } from '../../
 import { can, isAdmin, useSession } from '../../../shared/lib/session.jsx';
 import { Pager } from '../../components/Pager.jsx';
 import { NoticeDialog, TDialog } from '../../components/dialogs.jsx';
-import { NewPatientFields } from '../../components/appointments/NewPatientFields.jsx';
+import { NewPatientFields, accountCreatedText } from '../../components/appointments/NewPatientFields.jsx';
 import { TPicker } from '../../components/fields.jsx';
 import { LockPatientDialog } from '../../components/patients/LockPatientDialog.jsx';
 
@@ -89,7 +89,7 @@ export default function Patients() {
         <div>
           <h1 className="t-h1">Hồ sơ bệnh nhân</h1>
           <p className="t-lead">
-            Hồ sơ tồn tại độc lập với tài khoản website. Bệnh nhân đến lần đầu chỉ cần cho biết họ tên, năm sinh và số điện thoại là tạo được hồ sơ, dù chưa có tài khoản.
+            Tạo hồ sơ cho bệnh nhân đến lần đầu là tạo luôn tài khoản website theo số điện thoại, để bệnh nhân đăng nhập xem phiếu khám và kết quả khám.
           </p>
         </div>
         {/* Bác sĩ chỉ xem danh sách; thêm hồ sơ là việc của Tiếp tân */}
@@ -121,9 +121,7 @@ export default function Patients() {
           <p>
             Đã tạo hồ sơ cho <strong className="t-strong">{created.fullName}</strong> — mã bệnh nhân <strong className="t-strong">{created.patientCode}</strong>.
           </p>
-          {created.userId && (
-            <p style={{ marginTop: 8 }}>Số điện thoại này đã có tài khoản website nên hồ sơ được nối vào tài khoản đó. Bệnh nhân sẽ thấy phiếu khám khi đăng nhập.</p>
-          )}
+          {accountCreatedText(created) && <p style={{ marginTop: 8 }}>{accountCreatedText(created)}</p>}
           <p style={{ marginTop: 8 }}>Bước tiếp theo: đặt lịch khám cho bệnh nhân này để có mã phiếu khám và giờ khám dự kiến.</p>
         </NoticeDialog>
       )}
@@ -238,12 +236,16 @@ export default function Patients() {
       {notice && <NoticeDialog onClose={() => setNotice(null)}>{notice}</NoticeDialog>}
 
       {creating && (
-        <TDialog title="Thêm hồ sơ mới" width={600} onClose={() => setCreating(false)}>
+        <TDialog title="Thêm hồ sơ mới" width={760} onClose={() => setCreating(false)}>
           <div className="t-dialog-body">
             <NewPatientFields
               idPrefix="tm"
               submitLabel="Tạo hồ sơ"
-              intro={<p className="t-text">Hỏi bệnh nhân 3 thông tin dưới đây. Mã bệnh nhân được cấp tự động khi tạo hồ sơ.</p>}
+              intro={
+                <p className="t-text">
+                  Tạo hồ sơ là tạo luôn tài khoản website cho số điện thoại của bệnh nhân. Ô có dấu <span className="t-req">*</span> là bắt buộc. Mã bệnh nhân được cấp tự động.
+                </p>
+              }
               onCreated={(p) => {
                 setCreating(false);
                 setCreated(p);

@@ -6,8 +6,10 @@ import { api } from '../../../shared/lib/api.js';
 import { GENDERS, ageFrom, fmtDate, shortTime, todayVN } from '../../../shared/lib/format.js';
 import { can, isAdmin, useSession } from '../../../shared/lib/session.jsx';
 import { useAsync, useDocumentTitle } from '../../../shared/lib/hooks.js';
+import { RELATIONSHIPS } from '../../../shared/domain/constants.js';
 import { PatientFields, focusFirstError, patientBody, patientForm, validatePatient } from '../../../site/components/PatientFields.jsx';
 import { NoticeDialog, TDialog } from '../../components/dialogs.jsx';
+import { TPicker } from '../../components/fields.jsx';
 import { EditRecordDialog } from '../../components/records/EditRecordDialog.jsx';
 import { HistoryTable } from '../../components/records/HistoryTable.jsx';
 import { ResultDialog } from '../../components/records/ResultSheet.jsx';
@@ -92,6 +94,81 @@ function EditPatientDialog({ patient, onClose, onSaved }) {
   );
 }
 
+/** Quan hệ người nhà khi gắn hồ sơ vào tài khoản của người khác (mọi quan hệ trừ Bản thân). */
+const FAMILY = Object.entries(RELATIONSHIPS)
+  .filter(([value]) => value !== 'BAN_THAN')
+  .map(([value, label]) => ({ value, label }));
+
+/** Câu báo sau khi tạo hoặc gắn tài khoản website cho hồ sơ. */
+function accountNotice(account, phone) {
+  return account === 'CREATED'
+    ? `Đã tạo tài khoản website cho số ${phone}. Dặn bệnh nhân: vào website, đăng nhập bằng số điện thoại này để xem phiếu khám và kết quả khám.`
+    : `Đã gắn hồ sơ vào tài khoản của số ${phone}. Bệnh nhân thấy hồ sơ và kết quả khám khi đăng nhập.`;
+}
+
+/**
+ * Tạo hoặc gắn tài khoản website cho hồ sơ chưa thuộc tài khoản nào: số trong hồ sơ là của chính bệnh nhân (tạo tài khoản nếu
+ * chưa có) hay của người nhà (gắn vào tài khoản có sẵn của người đó).
+ */
+function LinkAccountDialog({ patient, onClose, onLinked }) {
+  const [relationship, setRelationship] = useState('BAN_THAN');
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState(null);
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setPending(true);
+    setError(null);
+    try {
+      const res = await api.post(`/staff/patients/${patient.id}/account`, { relationship });
+      onLinked(res.patient, res.account);
+    } catch (err) {
+      setError(err);
+      setPending(false);
+    }
+  };
+
+  return (
+    <TDialog title="Tài khoản website" width={640} onClose={onClose}>
+      <form className="t-dialog-body" style={{ padding: '24px 28px 28px', gap: 22 }} onSubmit={submit} noValidate>
+        <p className="t-text">
+          Số điện thoại: <strong className="t-strong">{patient.phone}</strong>
+        </p>
+        <div className="t-field">
+          <span id="tk-qh" className="t-label">
+            Số này là của
+          </span>
+          <div role="radiogroup" aria-labelledby="tk-qh" className="t-seg">
+            <button type="button" role="radio" aria-checked={relationship === 'BAN_THAN'} onClick={() => setRelationship('BAN_THAN')}>
+              Chính bệnh nhân
+            </button>
+            <button type="button" role="radio" aria-checked={relationship !== 'BAN_THAN'} onClick={() => relationship === 'BAN_THAN' && setRelationship('CON')}>
+              Người nhà
+            </button>
+          </div>
+        </div>
+        {relationship !== 'BAN_THAN' && (
+          <div className="t-field">
+            <label htmlFor="tk-quanhe" className="t-label">
+              Bệnh nhân là gì của chủ tài khoản
+            </label>
+            <TPicker id="tk-quanhe" value={relationship} onChange={setRelationship} items={FAMILY} />
+          </div>
+        )}
+        <ErrorAlert error={error} />
+        <div className="t-actions" style={{ paddingTop: 8, borderTop: '1px solid var(--line-soft)' }}>
+          <button type="submit" className="t-btn t-btn-primary" style={{ padding: '0 26px' }} disabled={pending}>
+            Xác nhận
+          </button>
+          <button type="button" className="t-btn t-btn-ghost" onClick={onClose}>
+            Huỷ
+          </button>
+        </div>
+      </form>
+    </TDialog>
+  );
+}
+
 /** Hồ sơ chi tiết, phiếu khám đang chờ, lịch sử khám, khoá/mở khoá (UC.9.3, UC.9.5, UC.9.6, UC.9.8). */
 export default function PatientDetail() {
   const { id } = useParams();
@@ -122,6 +199,7 @@ export default function PatientDetail() {
     ],
     ['Giới tính', GENDERS[p.gender] || 'Chưa cập nhật'],
     ['Số điện thoại', p.phone || '—'],
+    ['Tài khoản website', p.userId ? `Có${p.relationship ? ` — ${RELATIONSHIPS[p.relationship] || p.relationship}` : ''}` : 'Chưa có'],
     ['Địa chỉ', p.address || 'Chưa cập nhật'],
     ['Hồ sơ tạo ngày', fmtDate(p.createdAt)],
     ['Lần khám gần nhất', last ? fmtDate(last) : 'Chưa khám'],
@@ -161,6 +239,12 @@ export default function PatientDetail() {
           )}
         </div>
         <div className="t-actions" style={{ flex: '0 1 auto', gap: 12, alignItems: 'center' }}>
+          {!p.isLocked && !p.userId && p.phone && can(user, 'RECEPTIONIST') && (
+            <button type="button" className="t-btn t-btn-ghost" style={{ padding: '0 18px' }} onClick={() => setDialog({ type: 'account' })}>
+              <Icon name="userPlus" size={20} />
+              Tạo / gắn tài khoản
+            </button>
+          )}
           {!p.isLocked && (
             <button type="button" className="t-btn t-btn-ghost" style={{ padding: '0 18px' }} onClick={() => setDialog({ type: 'edit' })}>
               <Icon name="edit" size={20} />
@@ -299,6 +383,17 @@ export default function PatientDetail() {
             setData((d) => ({ ...d, patient }));
             setDialog(null);
             setNotice('Đã lưu thông tin hồ sơ.');
+          }}
+        />
+      )}
+      {dialog?.type === 'account' && (
+        <LinkAccountDialog
+          patient={p}
+          onClose={() => setDialog(null)}
+          onLinked={(patient, account) => {
+            setData((d) => ({ ...d, patient }));
+            setDialog(null);
+            setNotice(accountNotice(account, patient.phone));
           }}
         />
       )}

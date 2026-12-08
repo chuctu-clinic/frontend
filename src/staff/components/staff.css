@@ -460,6 +460,20 @@
 .t-summary p:first-child { color: var(--ink-500); }
 .t-summary .t-v { font-weight: 700; color: var(--ink-900); }
 .t-summary .t-v2 { font-weight: 600; color: var(--ink-900); }
+.t-cf-step { display: flex; flex-direction: column; gap: 22px; }
+/* Bước xác nhận hồ sơ mới: họ tên + số điện thoại nổi bật, còn lại là danh sách nhãn – giá trị theo hàng */
+.t-cf { background: var(--t-white); border: 2px solid var(--line-soft); border-radius: 18px; overflow: hidden; }
+.t-cf-who { background: var(--green-100); padding: 16px 22px; display: flex; flex-wrap: wrap; gap: 6px 20px; align-items: baseline; justify-content: space-between; }
+.t-cf-name { font-family: var(--font-serif); font-size: 22px; line-height: 30px; font-weight: 700; color: var(--ink-900); overflow-wrap: anywhere; }
+.t-cf-phone { display: inline-flex; gap: 8px; align-items: center; font-size: 22px; line-height: 30px; font-weight: 700; color: var(--green-700); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.t-cf-list { margin: 0; padding: 4px 22px; }
+.t-cf-list > div { display: grid; grid-template-columns: 110px 1fr; gap: 16px; padding: 12px 0; font-size: 16px; line-height: 24px; }
+.t-cf-list > div + div { border-top: 1px solid var(--line-soft); }
+.t-cf-list dt { color: var(--ink-500); }
+.t-cf-list dd { margin: 0; min-width: 0; font-weight: 700; color: var(--ink-900); overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  .t-cf-list > div { grid-template-columns: 1fr; gap: 2px; }
+}
 
 /* Hộp thoại có thân cuộn (phiếu kết quả) */
 .t-sheet { margin: auto; width: 100%; max-width: 860px; max-height: calc(100vh - 64px); background: var(--surface-card); border-radius: 28px; overflow: hidden; display: flex; flex-direction: column; }
@@ -574,7 +588,7 @@ button.t-check { cursor: pointer; }
 .t-pick-main span:last-child { color: var(--ink-700); }
 .t-pick-go { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--green-700); white-space: nowrap; }
 .t-pick:disabled { cursor: not-allowed; background: var(--surface-200); }
-/* Đổi nội dung hộp thoại (smoothly trong AddAppointmentDialog): khung co giãn, nội dung giữ sát mép trên và mờ dần */
+/* Đổi nội dung hộp thoại (smoothly.js): khung co giãn, nội dung giữ sát mép trên và mờ dần */
 .t-dialog.t-vt { view-transition-name: t-dialog; }
 ::view-transition-group(t-dialog) { overflow: clip; border-radius: 28px; animation-duration: 280ms; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
 ::view-transition-old(t-dialog),
