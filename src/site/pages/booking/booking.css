@@ -248,7 +248,8 @@
 .bk-details .a-dl dt { flex-basis: 168px; font-size: 17px; line-height: 27px; }
 .bk-details .a-dl dd { flex-basis: 200px; line-height: 27px; font-weight: 700; }
 /* Mã vạch phiếu khám: nền trắng, lề trắng có sẵn trong SVG để máy quét đọc được cả trên màn hình điện thoại.
-   SVG có viewBox nên co theo khung phiếu ở màn hẹp mà giữ nguyên tỉ lệ vạch, không phải cuộn ngang. */
+   SVG co ngang theo khung phiếu ở màn hẹp (giữ chiều cao, tỉ lệ giữa các vạch không đổi), không phải cuộn ngang.
+   Lề trắng 22px ở mỗi bên (hơn 10 lần bề rộng vạch mảnh nhất) nằm sẵn trong SVG. */
 .bk-barcode { margin: 8px 0 12px; padding: 16px 8px 14px; display: flex; flex-direction: column; align-items: center; gap: 4px; background: #fff; border: 1px solid var(--line-soft); border-radius: 12px; }
 .bk-barcode svg { display: block; width: 100%; max-width: 468px; height: 96px; }
 .bk-barcode p { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: 1px; color: #000; }

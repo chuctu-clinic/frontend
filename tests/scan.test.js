@@ -37,3 +37,19 @@ test('phiếu ngày khác báo không phải hôm nay', () => {
     text: 'Phiếu CT-PK-26-0812-004 là lịch khám ngày 10/12/2026, không phải hôm nay. Đã chuyển sang ngày đó.',
   });
 });
+
+test('Enter đến ngay sau chuỗi phím gõ dồn (máy quét) bị chặn, Enter người bấm thì không', async () => {
+  const { createScanGuard } = await import('../src/staff/lib/scan.js');
+  const guard = createScanGuard();
+  // Người bấm Enter riêng lẻ
+  assert.equal(guard({ key: 'Enter', timeStamp: 1000 }), false);
+  // Máy quét: các ký tự cách nhau vài ms rồi Enter
+  let t = 2000;
+  for (const ch of 'CT-PK-26') assert.equal(guard({ key: ch, timeStamp: (t += 5) }), false);
+  assert.equal(guard({ key: 'Enter', timeStamp: t + 5 }), true);
+  // Một lúc sau người bấm Enter thì vẫn được
+  assert.equal(guard({ key: 'Enter', timeStamp: t + 2000 }), false);
+  // Phím không phải ký tự (mũi tên) không tính là gõ dồn
+  assert.equal(guard({ key: 'ArrowDown', timeStamp: 5000 }), false);
+  assert.equal(guard({ key: 'Enter', timeStamp: 5010 }), false);
+});

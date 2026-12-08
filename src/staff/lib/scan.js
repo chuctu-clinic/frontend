@@ -22,3 +22,27 @@ export function scanAction(appt, today) {
   }
   return { kind: 'checkin' };
 }
+
+/**
+ * Nhận ra phím Enter do máy quét gửi (đi liền sau một chuỗi ký tự gõ dồn, mỗi phím cách nhau dưới gapMs).
+ * Trả về hàm nhận sự kiện keydown ({ key, timeStamp }); true nghĩa là Enter này của máy quét, nên chặn
+ * để quét người tiếp theo khi hộp check-in còn mở không vô tình xác nhận người đang hiện trong hộp.
+ */
+export function createScanGuard({ gapMs = 50, minChars = 3 } = {}) {
+  let last = -Infinity;
+  let run = 0;
+  return ({ key, timeStamp }) => {
+    if (key === 'Enter') {
+      const fromScanner = run >= minChars && timeStamp - last < gapMs;
+      run = 0;
+      return fromScanner;
+    }
+    if (key.length !== 1) {
+      run = 0;
+      return false;
+    }
+    run = timeStamp - last < gapMs ? run + 1 : 1;
+    last = timeStamp;
+    return false;
+  };
+}

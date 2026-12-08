@@ -8,6 +8,7 @@ import { Summary, TDialog } from '../dialogs.jsx';
 import { nowMinutesVN, minutesOf, longDay } from './time.js';
 import { TPicker } from '../fields.jsx';
 import { StaffSelect } from '../StaffSelect.jsx';
+import { createScanGuard } from '../../lib/scan.js';
 
 // Check-in, hoàn tác check-in, huỷ phiếu khám
 
@@ -41,6 +42,14 @@ export function CheckinDialog({ appt, onClose, onDone }) {
   const [error, setError] = useState(null);
   const [doctorId, setDoctorId] = useState('');
   const confirmRef = useRef(null);
+  // Máy quét gõ mã người kế tiếp khi hộp còn mở: chặn phím Enter của nó để không xác nhận nhầm người đang hiện trong hộp
+  const scanGuard = useRef(createScanGuard()).current;
+  const blockScannerEnter = (e) => {
+    if (scanGuard(e)) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  };
   const hint = queueHint(appt, meta?.priorityEarlyMinutes ?? 0);
   // Mở hộp (kể cả khi vừa quét mã) thì con trỏ ở ô chọn bác sĩ; chọn xong chuyển sang nút xác nhận để nhấn Enter là check-in
   useEffect(() => {
@@ -67,7 +76,7 @@ export function CheckinDialog({ appt, onClose, onDone }) {
   };
   return (
     <TDialog title="Xác nhận check-in" onClose={onClose}>
-      <div className="t-dialog-body">
+      <div className="t-dialog-body" onKeyDownCapture={blockScannerEnter}>
         <Summary items={apptSummary(appt)} />
         <p className="t-text">
           Xác nhận bệnh nhân <strong className="t-strong">đã có mặt</strong> tại phòng khám. Hệ thống sẽ ghi nhận thời điểm tiếp nhận là{' '}

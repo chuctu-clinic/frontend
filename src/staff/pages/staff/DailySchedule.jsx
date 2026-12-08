@@ -107,17 +107,18 @@ export default function DailySchedule() {
     setMenu(null);
   };
 
-  // Máy quét mã vạch gõ thẳng vào ô tra cứu: đóng hết hộp thoại (kể cả hộp báo kết quả) thì đưa con trỏ về ô đó,
-  // chọn sẵn chữ cũ để lần quét sau thay thế
-  const hadDialog = useRef(false);
+  // Máy quét mã vạch gõ thẳng vào ô tra cứu: đóng hộp check-in mở từ lần quét thì đưa con trỏ về ô đó,
+  // chọn sẵn chữ cũ để lần quét sau thay thế. Hộp mở từ menu trong bảng thì không kéo trang lên đầu.
+  const scanDialogOpen = useRef(false);
   useEffect(() => {
-    if (dialog || notice) hadDialog.current = true;
-    else if (hadDialog.current) {
-      hadDialog.current = false;
+    if (dialog?.fromScan) scanDialogOpen.current = true;
+    else if (!dialog && scanDialogOpen.current) {
+      scanDialogOpen.current = false;
       lookupRef.current?.focus();
       lookupRef.current?.select();
     }
-  }, [dialog, notice]);
+  }, [dialog]);
+  const scanning = useRef(false);
 
   const onMonth = useCallback((ym) => {
     api
@@ -184,6 +185,11 @@ export default function DailySchedule() {
   };
 
   const scan = async (code) => {
+    // Máy quét đọc trùng hoặc quét dồn khi lượt trước chưa có kết quả: bỏ qua, chọn sẵn chữ để lần sau thay thế
+    lookupRef.current?.select();
+    if (scanning.current) return;
+    scanning.current = true;
+    setError(null);
     try {
       const found = (await api.get(`/staff/appointments/lookup${qs({ code })}`)).appointment;
       if (!found) {
@@ -197,14 +203,23 @@ export default function DailySchedule() {
       const action = scanAction(found, today);
       if (action.kind === 'checkin') {
         setQ('');
-        setDialog({ type: 'checkin', appt: found });
+        setDialog({ type: 'checkin', appt: found, fromScan: true });
         return;
       }
       setLookupMsg(action.text);
       lookupRef.current?.select();
     } catch (err) {
       setError(err);
+    } finally {
+      scanning.current = false;
     }
+  };
+
+  // Check-in mở từ lần quét: báo kết quả ngay dưới ô tra cứu thay cho hộp thông báo, để quét người kế tiếp không phải đóng hộp
+  const doneFromScan = (message) => {
+    setDialog(null);
+    setLookupMsg(message);
+    reload({ silent: true });
   };
 
   const done = (message) => {
@@ -496,7 +511,7 @@ export default function DailySchedule() {
           }}
         />
       )}
-      {dialog?.type === 'checkin' && <CheckinDialog appt={dialog.appt} onClose={() => setDialog(null)} onDone={done} />}
+      {dialog?.type === 'checkin' && <CheckinDialog appt={dialog.appt} onClose={() => setDialog(null)} onDone={dialog.fromScan ? doneFromScan : done} />}
       {dialog?.type === 'undo' && <UndoCheckinDialog appt={dialog.appt} onClose={() => setDialog(null)} onDone={done} />}
       {dialog?.type === 'reschedule' && <RescheduleDialog appt={dialog.appt} onClose={() => setDialog(null)} onDone={done} />}
       {dialog?.type === 'cancel' && <CancelDialog appt={dialog.appt} onClose={() => setDialog(null)} onDone={done} />}
