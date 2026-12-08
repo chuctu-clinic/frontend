@@ -116,8 +116,12 @@ export default function DoctorQueue() {
           role="TECHNICIAN"
           field="technicianId"
           url={`/staff/exam/${transferring.id}/technician`}
-          patientName={transferring.patient?.fullName}
+          summary={[
+            ['Bệnh nhân', transferring.patient?.fullName, transferring.patient?.patientCode],
+            ['Mã phiếu khám', transferring.ticketCode],
+          ]}
           current={transferring.technicianId}
+          currentName={transferring.technicianName}
           onClose={() => setTransferring(null)}
           onDone={(state) => {
             setTransferring(null);

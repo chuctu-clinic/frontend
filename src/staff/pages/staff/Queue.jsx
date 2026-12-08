@@ -4,7 +4,7 @@ import { Icon } from '../../../shared/ui/Icon.jsx';
 import { ErrorAlert, Loading } from '../../../shared/ui/ui.jsx';
 import { api } from '../../../shared/lib/api.js';
 import { shortTime } from '../../../shared/lib/format.js';
-import { useAsync, useDocumentTitle } from '../../../shared/lib/hooks.js';
+import { useAsync, useDismiss, useDocumentTitle, useMenuPlacement } from '../../../shared/lib/hooks.js';
 import { clock } from '../../components/visit/VisitSummary.jsx';
 import { arrival, waitingGroups } from '../../lib/arrival.js';
 import { SlotMap } from '../../components/SlotMap.jsx';
@@ -15,9 +15,40 @@ import { TransferDialog } from '../../components/StaffSelect.jsx';
 
 const ageOf = (birthYear) => (birthYear ? `${new Date().getFullYear() - birthYear} tuổi` : null);
 
+/** Nút ⋮ ở cột Thao tác: Đổi bác sĩ, Huỷ phiếu. */
+function RowMenu({ w, open, onToggle, onTransfer, onCancel }) {
+  const ref = useDismiss(open, onToggle);
+  const { menuRef, up } = useMenuPlacement(open, ref);
+  const name = w.patient?.fullName;
+  return (
+    <div className="t-menu-wrap" ref={ref}>
+      <button type="button" className="t-kebab" aria-haspopup="menu" aria-expanded={open} aria-label={`Thao tác cho ${name}`} onClick={onToggle}>
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <circle cx="12" cy="5" r="2" />
+          <circle cx="12" cy="12" r="2" />
+          <circle cx="12" cy="19" r="2" />
+        </svg>
+      </button>
+      {open && (
+        <div ref={menuRef} role="menu" aria-label={`Thao tác cho ${name}`} className={`t-menu ${up ? 'up' : 'down'}`} style={{ width: 220 }}>
+          <button type="button" role="menuitem" className="t-menu-item" onClick={onTransfer}>
+            <Icon name="refresh" size={22} />
+            Đổi bác sĩ
+          </button>
+          <button type="button" role="menuitem" className="t-menu-item danger" onClick={onCancel}>
+            <Icon name="x" size={22} />
+            Huỷ phiếu
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 /** Bảng chờ khám: nhóm có hẹn đúng giờ đứng trước, trong mỗi nhóm ai check-in trước đứng trước. */
 function WaitingTable({ waiting, onCancel, onTransfer }) {
   const groups = waitingGroups(waiting);
+  const [menu, setMenu] = useState(null);
 
   if (waiting.length === 0) return <p className="t-dashed">Chưa có ai đang chờ khám.</p>;
 
@@ -42,9 +73,6 @@ function WaitingTable({ waiting, onCancel, onTransfer }) {
               Check-in
             </div>
             <div role="columnheader" className="t-th t-c">
-              Đã chờ
-            </div>
-            <div role="columnheader" className="t-th t-c">
               Loại
             </div>
             <div role="columnheader" className="t-th">
@@ -66,15 +94,18 @@ function WaitingTable({ waiting, onCancel, onTransfer }) {
               {list.map((w, i) => {
                 const no = offset + i + 1;
                 const [kind, kindTone] = arrival(w);
-                const sub = [w.patient?.patientCode, ageOf(w.patient?.birthYear)].filter(Boolean).join(' · ');
+                const age = ageOf(w.patient?.birthYear);
                 return (
                   <div role="row" key={w.id} className={`t-tr ${no === 1 ? 'hd-next' : ''}`}>
                     <div role="cell" className="t-td t-c">
                       <span className={`hd-no ${tone}`}>{no}</span>
                     </div>
                     <div role="cell" className="t-td">
-                      <span className="t-td-name">{w.patient?.fullName}</span>
-                      {sub && <span className="t-td-sub">{sub}</span>}
+                      <span className="t-td-name">
+                        {w.patient?.fullName}
+                        {age && <span className="hd-age"> · {age}</span>}
+                      </span>
+                      {w.patient?.patientCode && <span className="t-td-sub">{w.patient.patientCode}</span>}
                     </div>
                     <div role="cell" className="t-td">
                       <span className="t-td-code">{w.ticketCode}</span>
@@ -85,25 +116,27 @@ function WaitingTable({ waiting, onCancel, onTransfer }) {
                     <div role="cell" className="t-td t-c hd-num">
                       {clock(w.checkInTime)}
                     </div>
-                    <div role="cell" className="t-td t-c hd-num">
-                      {w.waitedMinutes != null ? `${w.waitedMinutes} phút` : '—'}
-                    </div>
                     <div role="cell" className="t-td t-c">
                       <span className={`hd-kind ${kindTone}`}>{kind}</span>
                     </div>
-                    <div role="cell" className="t-td hd-doctor">
+                    <div role="cell" className="t-td">
                       {w.doctorName ? <span className="t-td-name">{w.doctorName}</span> : <span className="t-td-sub">Chưa giao bác sĩ</span>}
-                      {onCancel && (
-                        <button type="button" className="t-btn t-btn-ghost hd-move" aria-label={`Chuyển bác sĩ cho ${w.patient?.fullName}`} onClick={() => onTransfer(w)}>
-                          Chuyển
-                        </button>
-                      )}
                     </div>
                     {onCancel && (
-                      <div role="cell" className="t-td t-c">
-                        <button type="button" className="t-btn t-btn-ghost hd-cancel" aria-label={`Huỷ phiếu khám của ${w.patient?.fullName}`} onClick={() => onCancel(w)}>
-                          Huỷ phiếu
-                        </button>
+                      <div role="cell" className="t-td t-c" style={menu === w.id ? { position: 'relative', zIndex: 30 } : undefined}>
+                        <RowMenu
+                          w={w}
+                          open={menu === w.id}
+                          onToggle={() => setMenu((m) => (m === w.id ? null : w.id))}
+                          onTransfer={() => {
+                            setMenu(null);
+                            onTransfer(w);
+                          }}
+                          onCancel={() => {
+                            setMenu(null);
+                            onCancel(w);
+                          }}
+                        />
                       </div>
                     )}
                   </div>
@@ -175,12 +208,16 @@ export default function Queue() {
       {data && <SlotMap slots={data.slotMap} headingId="hd-slotmap" />}
       {transferring && (
         <TransferDialog
-          title="Chuyển bác sĩ"
+          title="Đổi bác sĩ"
           role="DOCTOR"
           field="doctorId"
           url={`/staff/checkins/${transferring.id}/doctor`}
-          patientName={transferring.patient?.fullName}
+          summary={[
+            ['Bệnh nhân', transferring.patient?.fullName, transferring.patient?.patientCode],
+            ['Mã phiếu khám', transferring.ticketCode],
+          ]}
           current={transferring.doctorId}
+          currentName={transferring.doctorName}
           onClose={() => setTransferring(null)}
           onDone={(state) => {
             setTransferring(null);
