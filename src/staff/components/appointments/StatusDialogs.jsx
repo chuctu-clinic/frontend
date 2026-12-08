@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Icon } from '../../../shared/ui/Icon.jsx';
 import { ErrorAlert } from '../../../shared/ui/ui.jsx';
 import { api } from '../../../shared/lib/api.js';
@@ -40,7 +40,15 @@ export function CheckinDialog({ appt, onClose, onDone }) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState(null);
   const [doctorId, setDoctorId] = useState('');
+  const confirmRef = useRef(null);
   const hint = queueHint(appt, meta?.priorityEarlyMinutes ?? 0);
+  // Mở hộp (kể cả khi vừa quét mã) thì con trỏ ở ô chọn bác sĩ; chọn xong chuyển sang nút xác nhận để nhấn Enter là check-in
+  useEffect(() => {
+    document.getElementById('ci-doctor')?.focus();
+  }, []);
+  useEffect(() => {
+    if (doctorId) confirmRef.current?.focus();
+  }, [doctorId]);
   const submit = async () => {
     setPending(true);
     setError(null);
@@ -70,7 +78,7 @@ export function CheckinDialog({ appt, onClose, onDone }) {
         <StaffSelect id="ci-doctor" role="DOCTOR" value={doctorId} onChange={setDoctorId} error={error?.fields?.doctorId} />
         {!error?.fields?.doctorId && <ErrorAlert error={error} />}
         <div className="t-actions">
-          <button type="button" className="t-btn t-btn-primary t-btn-bold t-btn-grow" disabled={pending} onClick={submit}>
+          <button ref={confirmRef} type="button" className="t-btn t-btn-primary t-btn-bold t-btn-grow" disabled={pending} onClick={submit}>
             <Icon name="check" strokeWidth={2.25} />
             Xác nhận check-in
           </button>

@@ -13,6 +13,7 @@ import { CancelDialog, CheckinDialog, UndoCheckinDialog } from '../../components
 import { RescheduleDialog } from '../../components/appointments/RescheduleDialog.jsx';
 import { StatusChip, stateNote, RowMenu } from './scheduleParts.jsx';
 import { sortSchedule, SORT_NEWEST, SORT_TIME } from '../../lib/scheduleSort.js';
+import { isTicketCode, scanAction } from '../../lib/scan.js';
 
 const PER_PAGE = 10;
 
@@ -66,6 +67,7 @@ export default function DailySchedule() {
   const [lookupMsg, setLookupMsg] = useState(null);
   const [calOpen, setCalOpen] = useState(false);
   const [marked, setMarked] = useState(() => new Set());
+  const lookupRef = useRef(null);
   const calRef = useDismiss(calOpen, () => setCalOpen(false));
 
   const { data, loading, error: loadError, reload } = useAsync(() => api.get(`/staff/appointments${qs({ date })}`), [date]);
@@ -105,6 +107,18 @@ export default function DailySchedule() {
     setMenu(null);
   };
 
+  // Máy quét mã vạch gõ thẳng vào ô tra cứu: đóng hết hộp thoại (kể cả hộp báo kết quả) thì đưa con trỏ về ô đó,
+  // chọn sẵn chữ cũ để lần quét sau thay thế
+  const hadDialog = useRef(false);
+  useEffect(() => {
+    if (dialog || notice) hadDialog.current = true;
+    else if (hadDialog.current) {
+      hadDialog.current = false;
+      lookupRef.current?.focus();
+      lookupRef.current?.select();
+    }
+  }, [dialog, notice]);
+
   const onMonth = useCallback((ym) => {
     api
       .get(`/staff/appointments/dates${qs({ month: ym })}`)
@@ -136,6 +150,8 @@ export default function DailySchedule() {
       document.getElementById('lt-ma')?.focus();
       return;
     }
+    // Mã phiếu đầy đủ (thường do máy quét gõ vào): tra ngay, trước khi xét bảng đang lọc
+    if (isTicketCode(text)) return scan(text.trim().toUpperCase());
     // Danh sách đã lọc ngay khi gõ: có kết quả thì chỉ cần đưa người dùng tới bảng
     if (rows.length > 0) return showResults();
     // Có trong ngày nhưng bị bộ lọc trạng thái che: chuyển về Tất cả
@@ -162,6 +178,30 @@ export default function DailySchedule() {
       setPage(1);
       setLookupMsg(found.slotDate === date ? null : `Phiếu ${found.ticketCode} thuộc ngày ${fmtDate(found.slotDate)}, đã chuyển sang ngày đó.`);
       showResults();
+    } catch (err) {
+      setError(err);
+    }
+  };
+
+  const scan = async (code) => {
+    try {
+      const found = (await api.get(`/staff/appointments/lookup${qs({ code })}`)).appointment;
+      if (!found) {
+        setLookupMsg(`Không tìm thấy phiếu khám mã “${code}”. Kiểm tra lại mã trên phiếu của bệnh nhân.`);
+        lookupRef.current?.select();
+        return;
+      }
+      if (found.slotDate !== date) setParams(found.slotDate === today ? {} : { ngay: found.slotDate });
+      setFilter('all');
+      setPage(1);
+      const action = scanAction(found, today);
+      if (action.kind === 'checkin') {
+        setQ('');
+        setDialog({ type: 'checkin', appt: found });
+        return;
+      }
+      setLookupMsg(action.text);
+      lookupRef.current?.select();
     } catch (err) {
       setError(err);
     }
@@ -256,6 +296,8 @@ export default function DailySchedule() {
           </label>
           <input
             autoComplete="off"
+            autoFocus
+            ref={lookupRef}
             id="lt-ma"
             type="search"
             className="t-input"
