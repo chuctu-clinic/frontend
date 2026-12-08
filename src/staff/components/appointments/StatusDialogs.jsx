@@ -46,9 +46,10 @@ export function CheckinDialog({ appt, onClose, onDone }) {
   useEffect(() => {
     document.getElementById('ci-doctor')?.focus();
   }, []);
+  // Nút xác nhận bị tắt khi đang gửi nên mất focus: lỗi trả về thì đưa focus lại để Esc/Enter vẫn dùng được trong hộp
   useEffect(() => {
-    if (doctorId) confirmRef.current?.focus();
-  }, [doctorId]);
+    if (doctorId || error) confirmRef.current?.focus();
+  }, [doctorId, error]);
   const submit = async () => {
     setPending(true);
     setError(null);
