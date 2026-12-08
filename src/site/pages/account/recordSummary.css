@@ -1,0 +1,77 @@
+/* Chi tiết hồ sơ khám bệnh (/ho-so/:id), mở từ trang Hồ sơ khám bệnh hoặc mã QR — tiền tố hs- */
+
+.k-head-row > .hs-actions { flex: 0 1 auto; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.hs-actions .a-btn-primary { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
+.hs-actions .a-btn-danger-ghost { width: auto; }
+.hs-h {
+  font-family: inherit;
+  margin: 0 0 6px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--gold-500);
+  font-size: 17px;
+  line-height: 26px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--green-700);
+}
+.hs-info { display: flex; flex-wrap: wrap; gap: 24px 32px; align-items: flex-start; }
+.hs-info-main { flex: 999 1 420px; min-width: 0; }
+.hs-qr { flex: 0 0 auto; margin: 0 auto; padding-top: 8px; }
+.k-page .r-muted { color: var(--ink-500); font-style: italic; margin: 0; }
+
+.hs-history { display: flex; flex-direction: column; gap: 16px; }
+.hs-history h2 { margin: 0; font-size: 24px; line-height: 34px; color: var(--ink-900); }
+
+.hs-visit { background: var(--surface-card); border: 1px solid var(--line-soft); border-radius: var(--radius-xl); overflow: hidden; }
+.hs-visit summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  align-items: baseline;
+  padding: 18px 24px;
+  min-height: 56px;
+  cursor: pointer;
+  font-size: 19px;
+  background: var(--surface-200);
+}
+.hs-visit summary::-webkit-details-marker { display: none; }
+/* Dấu mở/thu gọn: display:flex làm mất dấu ▸ mặc định của trình duyệt */
+.hs-visit summary::before {
+  content: '';
+  flex: 0 0 auto;
+  width: 10px;
+  height: 10px;
+  margin-right: 4px;
+  border-right: 3px solid var(--green-700);
+  border-bottom: 3px solid var(--green-700);
+  transform: rotate(-45deg);
+  transition: transform 0.15s;
+  align-self: center;
+}
+.hs-visit[open] summary::before { transform: rotate(45deg); }
+.hs-visit[open] summary { border-bottom: 1px solid var(--line-soft); }
+.hs-other { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; font-size: 19px; line-height: 30px; color: var(--ink-700); }
+.hs-other p { margin: 0; max-width: 60ch; }
+.hs-visit-date { font-weight: 700; color: var(--green-700); }
+.hs-visit-dx { color: var(--ink-900); }
+.hs-visit-body { padding: 8px 24px 24px; display: flex; flex-direction: column; gap: 20px; }
+
+.hs-block h4 {
+  margin: 16px 0 4px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--gold-500);
+  font-size: 17px;
+  line-height: 26px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--green-700);
+}
+
+@media (max-width: 600px) {
+  .hs-visit summary { padding: 16px; }
+  .hs-visit-body { padding: 4px 16px 16px; }
+  .r-sheet-body:has(.hs-info) { padding: 20px 16px; }
+}
+.hs-other .a-btn-primary { width: auto; padding: 0 28px; }

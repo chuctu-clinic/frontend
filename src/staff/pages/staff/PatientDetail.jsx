@@ -2,8 +2,10 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Icon } from '../../../shared/ui/Icon.jsx';
 import { ErrorAlert, Loading } from '../../../shared/ui/ui.jsx';
+import { RecordQr } from '../../../shared/ui/RecordQr.jsx';
+import './patientDetail.css';
 import { api } from '../../../shared/lib/api.js';
-import { GENDERS, ageFrom, fmtDate, shortTime, todayVN } from '../../../shared/lib/format.js';
+import { GENDERS, ageFrom, fmtDate } from '../../../shared/lib/format.js';
 import { can, isAdmin, useSession } from '../../../shared/lib/session.jsx';
 import { useAsync, useDocumentTitle } from '../../../shared/lib/hooks.js';
 import { RELATIONSHIPS } from '../../../shared/domain/constants.js';
@@ -12,7 +14,7 @@ import { NoticeDialog, TDialog } from '../../components/dialogs.jsx';
 import { TPicker } from '../../components/fields.jsx';
 import { EditRecordDialog } from '../../components/records/EditRecordDialog.jsx';
 import { HistoryTable } from '../../components/records/HistoryTable.jsx';
-import { ResultDialog } from '../../components/records/ResultSheet.jsx';
+import { PrintResult, ResultDialog } from '../../components/records/ResultSheet.jsx';
 
 /** Hồ sơ chưa có ngày sinh đủ (tạo tại quầy chỉ có năm sinh): điền sẵn năm để tiếp tân chọn thêm ngày, tháng. */
 function editForm(patient) {
@@ -175,6 +177,7 @@ export default function PatientDetail() {
   const { user } = useSession();
   const { data, loading, error, setData } = useAsync(() => api.get(`/staff/patients/${id}`), [id]);
   const [dialog, setDialog] = useState(null);
+  const [printing, setPrinting] = useState(null);
   const [notice, setNotice] = useState(null);
   useDocumentTitle(data?.patient?.fullName || 'Hồ sơ bệnh nhân');
 
@@ -182,10 +185,6 @@ export default function PatientDetail() {
   if (error) return <ErrorAlert error={error} />;
 
   const p = data.patient;
-  const today = todayVN();
-  const upcoming = data.appointments
-    .filter((a) => ['BOOKED', 'CHECKED_IN', 'IN_PROGRESS'].includes(a.status) && a.slotDate >= today)
-    .sort((a, b) => (a.slotDate + a.slotStart).localeCompare(b.slotDate + b.slotStart));
   const last = data.records[0]?.visitDate;
   const age = ageFrom(p.birthYear);
   const info = [
@@ -215,44 +214,53 @@ export default function PatientDetail() {
       </Link>
       {notice && <NoticeDialog onClose={() => setNotice(null)}>{notice}</NoticeDialog>}
 
-      <div className="t-panel" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: '20px 24px', alignItems: 'center' }}>
-        <span className="t-avatar">
-          <Icon name="user" size={36} strokeWidth={1.75} />
+      <section className="t-panel t-pd-hero" aria-labelledby="pd-ten">
+        <span className="t-avatar t-pd-avatar">
+          <Icon name="user" size={40} strokeWidth={1.75} />
         </span>
-        <div style={{ flex: '999 1 280px', minWidth: 0 }}>
-          <p className="t-muted" style={{ marginBottom: 2, fontWeight: 600 }}>
-            Hồ sơ bệnh nhân {p.patientCode}
-          </p>
-          <h1 className="t-h1" style={{ marginBottom: 10 }}>
+        <div className="t-pd-id">
+          <p className="t-pd-code">Hồ sơ bệnh nhân · {p.patientCode}</p>
+          <h1 id="pd-ten" className="t-pd-name">
             {p.fullName}
           </h1>
-          {p.isLocked ? (
-            <span className="t-chip t-chip-done t-chip-sm" style={{ padding: '2px 12px' }}>
-              <Icon name="lock" size={18} strokeWidth={2.25} />
-              Hồ sơ đã khoá
+          <div className="t-pd-chips">
+            {p.isLocked ? (
+              <span className="t-chip t-chip-done t-chip-sm">
+                <Icon name="lock" size={18} strokeWidth={2.25} />
+                Hồ sơ đã khoá
+              </span>
+            ) : (
+              <span className="t-chip t-chip-green t-chip-sm">
+                <Icon name="check" size={18} strokeWidth={2.25} />
+                Đang hoạt động
+              </span>
+            )}
+            <span className={`t-chip t-chip-sm ${p.userId ? 't-chip-green' : 't-chip-done'}`}>
+              <Icon name="user" size={18} strokeWidth={2.25} />
+              {p.userId ? `Có tài khoản${p.relationship ? ` · ${RELATIONSHIPS[p.relationship] || p.relationship}` : ''}` : 'Chưa có tài khoản'}
             </span>
-          ) : (
-            <span className="t-chip t-chip-green" style={{ padding: '4px 12px' }}>
-              <Icon name="check" size={18} strokeWidth={2.25} />
-              Hồ sơ đang hoạt động
-            </span>
-          )}
+            {(p.birthYear || p.gender) && (
+              <span className="t-chip t-chip-done t-chip-sm">
+                {[GENDERS[p.gender], p.birthYear && `${p.birthYear}${age > 0 ? ` · ${age} tuổi` : ''}`].filter(Boolean).join(' · ')}
+              </span>
+            )}
+          </div>
         </div>
-        <div className="t-actions" style={{ flex: '0 1 auto', gap: 12, alignItems: 'center' }}>
+        <div className="t-pd-actions">
           {!p.isLocked && !p.userId && p.phone && can(user, 'RECEPTIONIST') && (
-            <button type="button" className="t-btn t-btn-ghost" style={{ padding: '0 18px' }} onClick={() => setDialog({ type: 'account' })}>
+            <button type="button" className="t-btn t-btn-ghost" onClick={() => setDialog({ type: 'account' })}>
               <Icon name="userPlus" size={20} />
               Tạo / gắn tài khoản
             </button>
           )}
           {!p.isLocked && (
-            <button type="button" className="t-btn t-btn-ghost" style={{ padding: '0 18px' }} onClick={() => setDialog({ type: 'edit' })}>
+            <button type="button" className="t-btn t-btn-primary" onClick={() => setDialog({ type: 'edit' })}>
               <Icon name="edit" size={20} />
               Sửa thông tin
             </button>
           )}
         </div>
-      </div>
+      </section>
 
       {p.isLocked && (
         <div role="note" className="t-iconrow" style={{ background: 'var(--surface-200)', border: '2px solid var(--line-strong)', borderRadius: 20, padding: '18px 22px' }}>
@@ -275,85 +283,34 @@ export default function PatientDetail() {
         </div>
       )}
 
-      <section aria-labelledby="tt-tieude" className="t-panel" style={{ gap: 14 }}>
-        <h2 id="tt-tieude" className="t-h2">
-          Thông tin hồ sơ
-        </h2>
-        <dl className="t-dl">
-          {info.map(([label, value]) => (
-            <div key={label} className="t-dl-row">
-              <dt>{label}</dt>
-              <dd>{value}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
-
-      {!p.isLocked && (
-        <section aria-labelledby="ve-tieude" className="t-panel">
-          <h2 id="ve-tieude" className="t-h2">
-            Phiếu khám hôm nay và sắp tới
+      <div className="t-pd-grid">
+        <section aria-labelledby="tt-tieude" className="t-panel" style={{ gap: 14 }}>
+          <h2 id="tt-tieude" className="t-h2">
+            Thông tin hồ sơ
           </h2>
-          {upcoming.length > 0 ? (
-            <div className="t-boxed t-scroll">
-              <div role="table" aria-label="Phiếu khám chưa hoàn thành" className="t-table">
-                <div role="row" className="t-tr t-thead" style={{ gridTemplateColumns: 'minmax(0, 1fr) 170px 210px' }}>
-                  <div role="columnheader" className="t-th">
-                    Mã phiếu khám
-                  </div>
-                  <div role="columnheader" className="t-th">
-                    Trạng thái
-                  </div>
-                  <div role="columnheader" className="t-th">
-                    Thao tác
-                  </div>
-                </div>
-                <div role="rowgroup" className="t-tbody">
-                  {upcoming.map((a) => (
-                    <div key={a.id} role="row" className="t-tr" style={{ gridTemplateColumns: 'minmax(0, 1fr) 170px 210px' }}>
-                      <div role="cell" className="t-td">
-                        <span className="t-td-code">{a.ticketCode}</span>
-                        <span className="t-td-sub">
-                          {a.slotDate === today ? 'Hôm nay ' : ''}
-                          {fmtDate(a.slotDate)}, {shortTime(a.slotStart)}
-                        </span>
-                      </div>
-                      <div role="cell" className="t-td">
-                        {a.status === 'BOOKED' ? (
-                          <span className="t-chip t-chip-done t-chip-sm">Chưa đến</span>
-                        ) : a.status === 'CHECKED_IN' ? (
-                          <span className="t-chip t-chip-green" style={{ padding: '4px 12px' }}>
-                            Đã check-in
-                          </span>
-                        ) : (
-                          <span className="t-chip t-chip-solid" style={{ padding: '4px 12px' }}>
-                            Đang khám
-                          </span>
-                        )}
-                      </div>
-                      <div role="cell" className="t-td" style={{ padding: '10px 16px' }}>
-                        {a.status === 'IN_PROGRESS' ? (
-                          <Link to={`/noi-bo/phieu-kham/${a.id}/ket-qua`} state={{ back: `/noi-bo/benh-nhan/${p.id}` }} className="t-btn t-btn-primary" style={{ padding: '0 14px' }}>
-                            Xem lượt khám
-                          </Link>
-                        ) : (
-                          <span className="t-muted">{a.status === 'CHECKED_IN' ? 'Đang chờ bác sĩ gọi khám' : 'Chờ bệnh nhân đến'}</span>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
+          <dl className="t-dl t-pd-dl">
+            {info.map(([label, value]) => (
+              <div key={label} className="t-dl-row">
+                <dt>{label}</dt>
+                <dd>{value}</dd>
               </div>
-            </div>
-          ) : (
-            <p className="t-text">Hồ sơ này chưa có phiếu khám nào đang chờ.</p>
-          )}
-          <Link to={`/noi-bo/lich-trong-ngay?dat=${p.id}`} className="t-btn t-btn-ghost" style={{ alignSelf: 'flex-start' }}>
-            <Icon name="calendarPlus" strokeWidth={1.75} />
-            Đặt lịch khám cho bệnh nhân này
-          </Link>
+            ))}
+          </dl>
         </section>
-      )}
+
+        <section aria-labelledby="qr-tieude" className="t-panel t-pd-qr">
+          <h2 id="qr-tieude" className="t-h2">
+            Mã QR hồ sơ
+          </h2>
+          {p.userId ? (
+            <>
+              <RecordQr patientId={p.id} className="t-record-qr" />
+            </>
+          ) : (
+            <p className="t-muted">Hồ sơ chưa gắn tài khoản website nên chưa có mã QR. Tạo hoặc gắn tài khoản trước để bệnh nhân xem hồ sơ trên điện thoại.</p>
+          )}
+        </section>
+      </div>
 
       <section aria-labelledby="ls-tieude" className="t-panel">
         <h2 id="ls-tieude" className="t-h2">
@@ -364,6 +321,7 @@ export default function PatientDetail() {
             records={data.records}
             locked={p.isLocked}
             onView={(r) => setDialog({ type: 'view', record: r })}
+            onPrint={(r) => setPrinting(r)}
             onEdit={p.isLocked || !can(user, 'DOCTOR') ? null : (r) => setDialog({ type: 'editRecord', record: r })}
           />
         ) : (
@@ -397,6 +355,7 @@ export default function PatientDetail() {
           }}
         />
       )}
+      {printing && <PrintResult key={printing.id} record={printing} patient={p} onDone={() => setPrinting(null)} />}
       {dialog?.type === 'view' && (
         <ResultDialog
           record={dialog.record}

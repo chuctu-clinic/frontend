@@ -1,8 +1,10 @@
-import { useId } from 'react';
+import { useEffect, useId } from 'react';
+import { createPortal } from 'react-dom';
 import { Icon } from '../../../shared/ui/Icon.jsx';
 import { CLINIC, fmtDate, weekday } from '../../../shared/lib/format.js';
 import { HISTORY_ITEMS, parseHistory } from '../../../shared/domain/medicalHistory.js';
 import { TSheet } from '../dialogs.jsx';
+import { RecordQr } from '../../../shared/ui/RecordQr.jsx';
 import { fmtLeft, fmtStamp } from '../../lib/format.js';
 import { editState } from './recordForm.js';
 
@@ -54,12 +56,8 @@ export function ResultSheet({ r, patient, preview }) {
           <h4>Thông tin bệnh nhân</h4>
           <dl className="t-dl">
             {rows([
-              [
-                'Họ và tên',
-                <>
-                  {patient.fullName} <span style={{ color: 'var(--ink-500)' }}>· Mã bệnh nhân {patient.patientCode}</span>
-                </>,
-              ],
+              ['Họ và tên', patient.fullName],
+              ['Mã bệnh nhân', patient.patientCode],
               ['Năm sinh', patient.birthYear || '—'],
               ['Số điện thoại', patient.phone || '—'],
             ])}
@@ -126,10 +124,9 @@ export function ResultSheet({ r, patient, preview }) {
             </ul>
           </div>
         </section>
+        {/* Mã QR hồ sơ: in kèm phiếu kết quả để bệnh nhân quét xem toàn bộ hồ sơ khám bệnh */}
+        <RecordQr patientId={patient?.id || r.patientId} className="t-result-qr" steps />
         <div className="t-sign">
-          <p className="t-sign-date">
-            Ngày {Number(d)} tháng {Number(m)} năm {y}
-          </p>
           {/* Kỹ thuật viên bên trái, bác sĩ bên phải; chỉ có bác sĩ thì cột bác sĩ vẫn nằm bên phải */}
           <div className="t-sign-cols">
             {r.technicianName && (
@@ -143,6 +140,9 @@ export function ResultSheet({ r, patient, preview }) {
               {r.doctorName ? <p className="t-sign-name">{r.doctorName}</p> : <p className="t-sign-name none">Chưa ghi tên</p>}
             </div>
           </div>
+          <p className="t-sign-date">
+            Ngày {Number(d)} tháng {Number(m)} năm {y}
+          </p>
         </div>
       </div>
     </article>
@@ -237,5 +237,46 @@ export function ResultDialog({ record, patient, locked, draft, onEdit, onClose, 
         </div>
       )}
     </TSheet>
+  );
+}
+
+/**
+ * In riêng một phiếu kết quả: dựng phiếu ngoài giao diện (chỉ hiện khi in), chờ mã QR vẽ xong rồi mở hộp thoại in.
+ * CSS `body.t-printing` ẩn mọi phần khác của trang trong lúc in.
+ */
+export function PrintResult({ record, patient, onDone }) {
+  useEffect(() => {
+    const cleanup = () => {
+      document.body.classList.remove('t-printing');
+      window.removeEventListener('afterprint', finish);
+    };
+    // In xong hoặc bấm Huỷ trong hộp thoại in: gỡ phiếu khỏi trang
+    function finish() {
+      cleanup();
+      onDone();
+    }
+    document.body.classList.add('t-printing');
+    window.addEventListener('afterprint', finish);
+    // Mã QR tạo bất đồng bộ: đợi có hình (tối đa ~1 giây) rồi mới in
+    let tries = 0;
+    const timer = setInterval(() => {
+      tries += 1;
+      if (document.querySelector('.t-print-area .record-qr-img svg') || tries > 20) {
+        clearInterval(timer);
+        window.print();
+      }
+    }, 50);
+    // Gỡ khi rời trang; không gọi onDone ở đây (StrictMode chạy effect hai lần lúc phát triển)
+    return () => {
+      clearInterval(timer);
+      cleanup();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return createPortal(
+    <div className="t-print-area">
+      <ResultSheet r={record} patient={patient} />
+    </div>,
+    document.body,
   );
 }

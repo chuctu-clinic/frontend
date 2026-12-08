@@ -531,3 +531,36 @@ a[href^='tel:'] { white-space: nowrap; }
   cursor: pointer;
 }
 .session-switched button:hover { background: rgba(0, 0, 0, 0.06); }
+
+/* Mã QR mở trang tổng hợp hồ sơ khám bệnh (shared/ui/RecordQr.jsx) */
+.record-qr { margin: 0; display: inline-flex; flex-direction: column; align-items: center; gap: 6px; }
+.record-qr-img { width: 168px; height: 168px; background: #fff; }
+.record-qr-img svg { display: block; width: 100%; height: 100%; }
+.record-qr figcaption { font-size: 16px; line-height: 22px; color: var(--ink-700); text-align: center; }
+.record-qr-guide {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 16px 20px;
+  background: #fff;
+  border: 1px dashed var(--line-strong);
+  border-radius: 16px;
+}
+.record-qr-guide .record-qr-img { flex: 0 0 auto; width: 128px; height: 128px; }
+.record-qr-guide figcaption { flex: 1 1 auto; min-width: 0; text-align: left; }
+.record-qr-guide .record-qr-title { margin: 0 0 6px; font-size: 15px; line-height: 22px; font-weight: 700; color: var(--green-700); }
+.record-qr-guide ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+.record-qr-guide li { font-size: 14px; line-height: 20px; color: var(--ink-700); }
+@media (max-width: 520px) {
+  .record-qr-guide { flex-direction: column; align-items: center; }
+}
+@media print {
+  .record-qr-img { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .record-qr-guide { break-inside: avoid; }
+  .record-qr-guide li, .record-qr-guide .record-qr-title { color: #000; }
+}

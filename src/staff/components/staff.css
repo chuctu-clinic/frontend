@@ -506,6 +506,8 @@
 .t-result .t-dl-row { grid-template-columns: 190px minmax(0, 1fr); }
 .t-result .t-dl-row dd { white-space: pre-line; }
 .t-result-sub { padding: 10px 0 2px; font-weight: 700; color: var(--ink-900); }
+/* Mã QR hồ sơ trên phiếu kết quả (shared/ui/RecordQr.jsx) */
+.t-result-qr { margin-top: 8px; }
 .t-sign { display: flex; flex-direction: column; gap: 14px; padding-top: 8px; }
 .t-sign-date { text-align: right; font-style: italic; color: var(--ink-700); }
 .t-sign-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 32px; }
@@ -1023,4 +1025,14 @@ html.t-vt-active::view-transition-new(root) { animation: none; }
   .t-done { padding: 18px; gap: 14px; }
   .t-done-badge { width: 40px; height: 40px; }
   .t-done-home { margin-left: 0; }
+}
+
+/* In riêng phiếu kết quả (PrintResult): trên màn hình ẩn, khi in chỉ hiện phiếu */
+.t-print-area { display: none; }
+@media print {
+  body.t-printing > *:not(.t-print-area) { display: none !important; }
+  body.t-printing { background: #fff; }
+  body.t-printing .t-print-area { display: block; font-size: 16px; line-height: 24px; color: var(--ink-700); }
+  body.t-printing .t-print-area .t-result { border: 0; border-radius: 0; }
+  body.t-printing .t-print-area .t-result-head { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }

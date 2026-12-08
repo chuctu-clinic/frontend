@@ -57,7 +57,8 @@ export function VisitSummary({ visit }) {
           </p>
           <dl className="t-dl">
             <Row label="Triệu chứng">{visit.symptoms}</Row>
-            <Row label="Tiền sử bệnh">{visit.medicalHistory}</Row>
+            {/* Luôn hiện để bác sĩ kết luận biết đã hỏi tiền sử, kể cả khi không có mục nào */}
+            <Row label="Tiền sử bệnh">{visit.medicalHistory || 'Không có'}</Row>
             <Row label="Chẩn đoán ban đầu">{visit.prelimDiagnosis}</Row>
             <Row label="Mạch">{visit.pulse && `${visit.pulse} lần/phút`}</Row>
             <Row label="Huyết áp">{visit.bloodPressure && `${visit.bloodPressure} mmHg`}</Row>

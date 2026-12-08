@@ -29,32 +29,45 @@
 
 /* Thẻ phiếu khám trong danh sách */
 .r-list { display: flex; flex-direction: column; gap: 20px; }
-.r-ticket { position: relative; background: var(--surface-card); border: 1px solid var(--line-soft); border-radius: var(--radius-lg); padding: 26px 28px; display: flex; flex-direction: column; gap: 18px; transition: box-shadow 0.2s ease, border-color 0.2s ease; }
+/* Thẻ phiếu khám dạng vé: cuống ngày giờ bên trái, thông tin bên phải */
+.r-ticket { position: relative; display: grid; grid-template-columns: 148px minmax(0, 1fr); background: var(--surface-card); border: 1px solid var(--line-soft); border-radius: var(--radius-lg); overflow: hidden; transition: box-shadow 0.2s ease, border-color 0.2s ease; }
 .r-ticket:hover { border-color: var(--line-strong); box-shadow: var(--shadow-md); }
-.r-ticket-head { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; }
-.r-ticket-head > div { flex: 999 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.r-code { font-size: 16px; color: var(--ink-500); }
-.r-code strong { color: var(--ink-900); letter-spacing: 0.04em; }
+.r-stub { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 22px 12px; background: var(--green-600); color: var(--on-brand); text-align: center; }
+/* Đường răng cưa giữa cuống và thân vé */
+.r-stub::after { content: ""; position: absolute; top: 10px; bottom: 10px; right: -1px; border-right: 2px dashed var(--surface-card); }
+.r-stub-wd { font-size: 15px; line-height: 22px; font-weight: 600; opacity: 0.9; }
+.r-stub-day { font-family: var(--font-serif); font-size: 48px; line-height: 54px; font-weight: 700; }
+.r-stub-month { font-size: 15px; line-height: 22px; font-weight: 600; opacity: 0.9; }
+.r-stub-time { margin-top: 8px; display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.16); font-size: 17px; font-weight: 700; }
+.r-ticket-off .r-stub { background: var(--surface-200); color: var(--ink-500); }
+.r-ticket-off .r-stub::after { border-color: var(--line-soft); }
+.r-ticket-off .r-stub-time { background: var(--surface-card); }
+.r-ticket-body { min-width: 0; padding: 22px 26px; display: flex; flex-direction: column; gap: 16px; }
+.r-ticket-head { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: flex-start; padding-bottom: 14px; border-bottom: 1px solid var(--line-soft); }
+.r-ticket-head > div { flex: 999 1 240px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .r-name { font-size: 23px; line-height: 32px; font-weight: 700; color: var(--ink-900); }
-.r-status { display: inline-flex; align-items: center; gap: 8px; padding: 8px 18px; border-radius: 999px; font-size: 17px; font-weight: 700; white-space: nowrap; background: var(--green-100); color: var(--green-700); }
+.r-code { font-size: 16px; line-height: 24px; color: var(--ink-500); }
+.r-code strong { color: var(--ink-700); letter-spacing: 0.04em; }
+.r-status { display: inline-flex; align-items: center; gap: 8px; padding: 6px 16px; border-radius: 999px; font-size: 16px; font-weight: 700; white-space: nowrap; background: var(--green-100); color: var(--green-700); }
 .r-status-done { background: var(--green-600); color: var(--on-brand); }
 .r-status-off { background: var(--surface-200); color: var(--ink-500); }
-.r-dash { height: 0; border-top: 2px dashed var(--line-soft); }
-.r-rows { display: flex; flex-direction: column; gap: 12px; }
-.r-clinic { display: flex; gap: 12px; align-items: center; font-size: 18px; line-height: 28px; font-weight: 700; color: var(--green-700); text-transform: uppercase; }
-.r-clinic svg { flex-shrink: 0; }
-.r-row { display: flex; flex-wrap: wrap; gap: 4px 16px; }
-.r-row > span:first-child { flex: 0 0 150px; font-size: 17px; line-height: 28px; color: var(--ink-500); }
-.r-row > span:last-child { flex: 999 1 220px; min-width: 0; font-size: 18px; line-height: 28px; font-weight: 600; color: var(--ink-900); }
+.r-facts { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.r-facts > div { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 2px 12px; align-items: baseline; }
+.r-facts dt { display: inline-flex; align-items: center; gap: 8px; font-size: 17px; line-height: 26px; color: var(--ink-500); white-space: nowrap; }
+.r-facts dt svg { flex-shrink: 0; color: var(--green-600); align-self: center; }
+.r-facts dd { margin: 0; font-size: 18px; line-height: 26px; font-weight: 600; color: var(--ink-900); }
 .r-ticket-foot { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: flex-end; }
 /* Cả thẻ bấm được: liên kết "Xem chi tiết" phủ lên toàn thẻ, nút "Đặt lại" nằm trên lớp đó */
-.r-more { display: inline-flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 600; color: var(--green-700); text-decoration: underline; }
+.r-more { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 18px; border: 2px solid var(--green-600); border-radius: 999px; font-size: 17px; font-weight: 700; color: var(--green-700); text-decoration: none; }
+/* Hover: tông vàng để khác màu xanh của cuống vé và nhãn trạng thái */
+.r-more { transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease; }
+.r-ticket:hover .r-more { background: var(--gold-100); border-color: var(--gold-700); color: var(--gold-700); }
 .r-more::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
 .r-more:focus-visible { outline: none; }
 .r-more:focus-visible::after { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
 .r-rebook { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 20px; background: var(--green-600); border-radius: var(--radius-md); font-size: 17px; font-weight: 600; color: var(--on-brand); text-decoration: none; }
 .r-rebook:hover { background: var(--green-700); color: var(--on-brand); }
-.r-result-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 16px; font-weight: 600; color: var(--info-700); }
+.r-result-tag { display: inline-flex; align-items: center; gap: 6px; margin-right: auto; padding: 6px 12px; border-radius: 999px; background: var(--green-100); font-size: 16px; font-weight: 600; color: var(--green-700); }
 
 .r-empty { background: var(--surface-card); border: 1px solid var(--line-soft); border-radius: var(--radius-lg); padding: 56px 32px; display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; }
 .r-empty-icon { display: inline-flex; align-items: center; justify-content: center; width: 96px; height: 96px; background: var(--green-100); border-radius: var(--radius-xl); color: var(--green-700); }
@@ -101,11 +114,13 @@
 .r-grid dd { margin: 4px 0 0; font-size: 20px; font-weight: 700; color: var(--ink-900); }
 .r-grid dd.r-text { margin-top: 6px; font-size: 19px; line-height: 31px; font-weight: 400; white-space: pre-line; }
 .r-grid dd small { font-size: 17px; font-weight: 500; color: var(--ink-500); }
-.r-grid > .r-sub { padding: 16px 0 6px; border-bottom: 0; }
-.r-grid > .r-note-row { display: flex; flex-wrap: wrap; gap: 4px 20px; padding: 12px 0; }
+.r-grid > .r-sub { padding: 20px 0 4px; border-bottom: 0; }
+.r-grid > .r-sub dt { font-size: 17px; font-weight: 700; letter-spacing: 0.02em; color: var(--green-700); }
+/* Kết quả điều trị: cột nhãn cố định đủ rộng cho nhãn dài nhất ("Lời khuyên của bác sĩ") để nhãn không xuống hàng */
+.r-grid > .r-note-row { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 4px 24px; align-items: baseline; padding: 12px 0; }
 .r-grid > .r-note-row:last-child { border-bottom: 0; padding-bottom: 0; }
-.r-note-row dt { flex: 0 0 120px; font-size: 19px; line-height: 31px; font-weight: 700; color: var(--ink-900); }
-.r-note-row dd { flex: 1 1 320px; margin: 0; font-size: 19px; line-height: 31px; font-weight: 400; color: var(--ink-700); white-space: pre-line; }
+.r-note-row dt { font-size: 19px; line-height: 31px; font-weight: 700; color: var(--ink-900); white-space: nowrap; }
+.r-note-row dd { margin: 0; font-size: 19px; line-height: 31px; font-weight: 400; color: var(--ink-700); white-space: pre-line; }
 .r-note-row dd.r-muted { color: var(--ink-500); font-style: italic; }
 /* Tiền sử bệnh: 8 mục có ô đánh dấu, 2 cột (điền theo cột) như phiếu giấy */
 .r-ts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(4, auto); grid-auto-flow: column; gap: 0 40px; }
@@ -142,11 +157,17 @@
 }
 @media (max-width: 600px) {
   .r-ts { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-auto-flow: row; }
+  .r-grid > .r-note-row { grid-template-columns: minmax(0, 1fr); gap: 2px; }
 }
 @media (max-width: 700px) {
-  .r-ticket { padding: 20px; }
+  .r-ticket { grid-template-columns: minmax(0, 1fr); }
+  .r-stub { flex-direction: row; flex-wrap: wrap; justify-content: flex-start; gap: 4px 10px; padding: 12px 20px; text-align: left; }
+  .r-stub::after { top: auto; left: 10px; right: 10px; bottom: -1px; border-right: 0; border-bottom: 2px dashed var(--surface-card); }
+  .r-stub-day { font-size: 26px; line-height: 32px; }
+  .r-stub-time { margin: 0 0 0 auto; }
+  .r-ticket-body { padding: 18px 20px; }
+  .r-facts > div { grid-template-columns: minmax(0, 1fr); }
   .r-name { font-size: 20px; line-height: 28px; }
-  .r-row > span:first-child { flex-basis: 100%; }
   .r-ticket-foot { justify-content: flex-start; }
   .r-sheet-top, .r-sheet-body { padding: 22px 18px; }
   .r-sign-date { text-align: center; }

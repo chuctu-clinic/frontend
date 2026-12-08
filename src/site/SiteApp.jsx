@@ -23,6 +23,7 @@ import MyTickets from './pages/account/MyTickets.jsx';
 import TicketDetail from './pages/account/TicketDetail.jsx';
 import TicketResult from './pages/account/TicketResult.jsx';
 import History from './pages/account/History.jsx';
+import RecordSummary from './pages/account/RecordSummary.jsx';
 
 import Booking from './pages/booking/Booking.jsx';
 // Chuyển động nạp sau cùng để ghi đè transition trong CSS của từng trang
@@ -85,6 +86,8 @@ export default function SiteApp() {
         <Route path="tai-khoan/ho-so" element={<RequireUser><Profiles /></RequireUser>} />
         {/* /tai-khoan/ho-so/moi và /tai-khoan/ho-so/:id mở sẵn hộp thoại thêm / sửa hồ sơ */}
         <Route path="tai-khoan/ho-so/:id" element={<RequireUser><Profiles /></RequireUser>} />
+        {/* Chi tiết hồ sơ khám bệnh: từ nút Chi tiết ở trang Hồ sơ khám bệnh, cũng là đường dẫn trong mã QR của hồ sơ */}
+        <Route path="ho-so/:id" element={<RequireUser><RecordSummary /></RequireUser>} />
         <Route path="phieu-kham" element={<RequireUser><MyTickets /></RequireUser>} />
         <Route path="phieu-kham/:id" element={<RequireUser><TicketDetail /></RequireUser>} />
         <Route path="phieu-kham/:id/ket-qua" element={<RequireUser><TicketResult /></RequireUser>} />

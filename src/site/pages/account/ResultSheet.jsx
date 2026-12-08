@@ -1,4 +1,5 @@
 import { Icon } from '../../../shared/ui/Icon.jsx';
+import { RecordQr } from '../../../shared/ui/RecordQr.jsx';
 import { CLINIC, fmtDate, weekday } from '../../../shared/lib/format.js';
 import { HISTORY_ITEMS, parseHistory } from '../../../shared/domain/medicalHistory.js';
 
@@ -22,10 +23,39 @@ function NoteRow({ label, value }) {
   );
 }
 
+/** Tiền sử bệnh dạng ô đánh dấu như phiếu giấy (dùng chung với trang tổng hợp hồ sơ). */
+export function HistoryList({ text }) {
+  const history = parseHistory(text);
+  return (
+    <>
+      <ul className="r-ts">
+        {HISTORY_ITEMS.map((it, i) => {
+          const line = history.lines[i];
+          const detail = line && line.includes(':') ? line.slice(line.indexOf(':') + 1).trim() : '';
+          return (
+            <li key={it.label}>
+              <span aria-hidden="true" className={`r-box ${line ? 'on' : ''}`}>
+                {line && <Icon name="check" size={22} strokeWidth={3} />}
+              </span>
+              <span>
+                <span className="r-ts-name">
+                  {i + 1}. {it.label}
+                  <span className="sr-only">{line ? ': có' : ': không'}</span>
+                </span>
+                {detail && <span className="r-ts-detail">{detail}</span>}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+      {history.extra.length > 0 && <p className="r-history">{history.extra.join('\n')}</p>}
+    </>
+  );
+}
+
 export function ResultSheet({ record }) {
   const p = record.patient;
   const notes = record.treatmentNotes || {};
-  const history = parseHistory(record.medicalHistory);
   return (
     <article className="r-sheet" aria-label={`Kết quả khám ngày ${fmtDate(record.visitDate)}`}>
       <div className="r-sheet-top">
@@ -55,11 +85,13 @@ export function ResultSheet({ record }) {
         <section aria-labelledby="kq-bn">
           <h4 id="kq-bn">Thông tin bệnh nhân</h4>
           <dl className="r-grid">
-            <div className="r-full">
+            <div>
               <dt>Họ và tên</dt>
-              <dd>
-                {p?.fullName} <small>· Mã bệnh nhân {p?.patientCode}</small>
-              </dd>
+              <dd>{p?.fullName}</dd>
+            </div>
+            <div>
+              <dt>Mã bệnh nhân</dt>
+              <dd>{p?.patientCode}</dd>
             </div>
             <div>
               <dt>Ngày sinh</dt>
@@ -74,27 +106,7 @@ export function ResultSheet({ record }) {
 
         <section aria-labelledby="kq-ts">
           <h4 id="kq-ts">Tiền sử bệnh</h4>
-          <ul className="r-ts">
-            {HISTORY_ITEMS.map((it, i) => {
-              const line = history.lines[i];
-              const detail = line && line.includes(':') ? line.slice(line.indexOf(':') + 1).trim() : '';
-              return (
-                <li key={it.label}>
-                  <span aria-hidden="true" className={`r-box ${line ? 'on' : ''}`}>
-                    {line && <Icon name="check" size={22} strokeWidth={3} />}
-                  </span>
-                  <span>
-                    <span className="r-ts-name">
-                      {i + 1}. {it.label}
-                      <span className="sr-only">{line ? ': có' : ': không'}</span>
-                    </span>
-                    {detail && <span className="r-ts-detail">{detail}</span>}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-          {history.extra.length > 0 && <p className="r-history">{history.extra.join('\n')}</p>}
+          <HistoryList text={record.medicalHistory} />
         </section>
 
         <section aria-labelledby="kq-nd">
@@ -149,8 +161,9 @@ export function ResultSheet({ record }) {
           </div>
         </section>
 
+        <RecordQr patientId={record.patientId} className="r-qr" steps />
+
         <div className="r-sign">
-          <p className="r-sign-date">{dateInWords(record.visitDate)}</p>
           {/* Kỹ thuật viên bên trái, bác sĩ bên phải; chỉ có bác sĩ thì cột bác sĩ vẫn nằm bên phải */}
           <div className="r-sign-cols">
             {record.technicianName && (
@@ -164,6 +177,7 @@ export function ResultSheet({ record }) {
               {record.doctorName ? <p className="r-sign-name">{record.doctorName}</p> : <p className="r-sign-name none">Chưa ghi tên</p>}
             </div>
           </div>
+          <p className="r-sign-date">{dateInWords(record.visitDate)}</p>
         </div>
       </div>
     </article>

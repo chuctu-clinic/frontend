@@ -293,7 +293,7 @@ export default function RecordForm() {
               </p>
             </div>
           )}
-          <RecordFields form={current} setForm={setCurrent} errors={tried ? errs : {}} visitDate={visitDate} withHistory={!(creating && visit)} />
+          <RecordFields form={current} setForm={setCurrent} errors={tried ? errs : {}} visitDate={visitDate} />
           <ErrorAlert error={error} />
           <div className="t-actions" style={{ alignItems: 'center', paddingTop: 8, borderTop: '1px solid var(--line-soft)' }}>
             <button type="submit" className="t-btn t-btn-primary">

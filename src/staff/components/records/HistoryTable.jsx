@@ -4,8 +4,8 @@ import { fmtStamp } from '../../lib/format.js';
 import { editState } from './recordForm.js';
 
 /** Lịch sử khám: ngày, chẩn đoán, bác sĩ và kỹ thuật viên điều trị, xem / sửa phiếu. */
-export function HistoryTable({ records, locked, onView, onEdit, withVitals }) {
-  const grid = { gridTemplateColumns: withVitals ? '210px minmax(0, 1fr) 150px 200px 190px' : '210px minmax(0, 1fr) 200px 190px', alignItems: 'start' };
+export function HistoryTable({ records, locked, onView, onEdit, onPrint, withVitals }) {
+  const grid = { gridTemplateColumns: withVitals ? '210px minmax(0, 1fr) 150px 200px 190px' : `210px minmax(0, 1fr) 200px ${onPrint ? 230 : 190}px`, alignItems: 'start' };
   return (
     <div className="t-boxed t-scroll">
       <div role="table" aria-label="Lịch sử khám của hồ sơ" className="t-table">
@@ -52,10 +52,23 @@ export function HistoryTable({ records, locked, onView, onEdit, withVitals }) {
                   <span style={{ display: 'block' }}>KTV: {r.technicianName || 'Không điều trị'}</span>
                 </div>
                 <div role="cell" className="t-td" style={{ padding: '10px 16px', display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 8 }}>
-                  <button type="button" className="t-btn t-btn-ghost t-btn-sm" aria-haspopup="dialog" onClick={() => onView(r)}>
-                    <Icon name="eye" size={20} />
-                    {withVitals ? 'Xem' : 'Xem phiếu'}
-                  </button>
+                  <div style={{ display: 'flex', gap: 8 }}>
+                    <button type="button" className="t-btn t-btn-ghost t-btn-sm" aria-haspopup="dialog" onClick={() => onView(r)}>
+                      <Icon name="eye" size={20} />
+                      {withVitals ? 'Xem' : 'Xem phiếu'}
+                    </button>
+                    {onPrint && (
+                      <button
+                        type="button"
+                        className="t-btn t-btn-ghost t-btn-icon"
+                        title="In phiếu kết quả"
+                        aria-label={`In phiếu kết quả ngày ${fmtDate(r.visitDate)}`}
+                        onClick={() => onPrint(r)}
+                      >
+                        <Icon name="printer" size={20} />
+                      </button>
+                    )}
+                  </div>
                   {st.editable && onEdit && (
                     <>
                       <button type="button" className="t-btn t-btn-gold t-btn-sm" aria-haspopup="dialog" onClick={() => onEdit(r)}>

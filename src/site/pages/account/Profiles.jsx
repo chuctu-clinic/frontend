@@ -5,7 +5,7 @@ import { Loading } from '../../../shared/ui/ui.jsx';
 import { api } from '../../../shared/lib/api.js';
 import { GENDERS } from '../../../shared/lib/format.js';
 import { useAsync, useDocumentTitle } from '../../../shared/lib/hooks.js';
-import { EMPTY_TEXT, ProfileDeleteDialog, ProfileDetailDialog, ProfileFormDialog, dobText, maskPhone, relationLabel } from './ProfileDialogs.jsx';
+import { EMPTY_TEXT, ProfileDeleteDialog, ProfileFormDialog, dobText, maskPhone, relationLabel } from './ProfileDialogs.jsx';
 import './account.css';
 
 // Theo màn "Tài khoản · Hồ sơ khám bệnh" của prototype (HoSoKhamBenh.dc.html)
@@ -45,7 +45,7 @@ export default function Profiles() {
   const [params] = useSearchParams();
   const { data, loading, reload } = useAsync(() => api.get('/me/patients'), []);
   const [notice, setNotice] = useState(params.get('moi') ? 'Tạo tài khoản thành công. Hồ sơ khám của cô chú đã có sẵn, cô chú có thể thêm hồ sơ cho người thân để đặt lịch giúp.' : null);
-  // Hộp thoại đang mở: { type: 'form' | 'detail' | 'delete', profile }
+  // Hộp thoại đang mở: { type: 'form' | 'delete', profile }. Chi tiết hồ sơ là trang riêng /ho-so/:id
   // /tai-khoan/ho-so/moi và /tai-khoan/ho-so/:id mở sẵn hộp thoại thêm / sửa
   const [dialog, setDialog] = useState(() => (id ? { type: 'form', id } : null));
   const items = data?.items || [];
@@ -117,7 +117,7 @@ export default function Profiles() {
           <div className="k-grid2">
             {items.map((p) => (
               <div key={p.id} className="k-pcard">
-                <button type="button" className="k-pcard-main" onClick={() => open('detail', p)} aria-label={`Xem chi tiết hồ sơ ${p.fullName}`}>
+                <button type="button" className="k-pcard-main" onClick={() => navigate(`/ho-so/${p.id}`)} aria-label={`Xem chi tiết hồ sơ ${p.fullName}`}>
                   <span className="k-pcard-title">
                     <span className="k-avatar">
                       <Icon name="user" strokeWidth={1.75} />
@@ -150,7 +150,7 @@ export default function Profiles() {
                       Sửa hồ sơ
                     </button>
                   )}
-                  <button type="button" onClick={() => open('detail', p)}>
+                  <button type="button" onClick={() => navigate(`/ho-so/${p.id}`)}>
                     <Icon name="eye" size={22} strokeWidth={1.75} />
                     Chi tiết
                   </button>
@@ -162,9 +162,6 @@ export default function Profiles() {
       </section>
 
       {dialog?.type === 'form' && (dialog.id === 'moi' || !dialog.id || current) && <ProfileFormDialog profile={current} onClose={close} onSaved={saved} />}
-      {dialog?.type === 'detail' && (
-        <ProfileDetailDialog profile={current} onClose={close} onEdit={() => open('form', current)} onDelete={() => open('delete', current)} />
-      )}
       {dialog?.type === 'delete' && <ProfileDeleteDialog profile={current} onClose={close} onDeleted={deleted} />}
     </div>
   );

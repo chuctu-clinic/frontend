@@ -93,7 +93,6 @@ export function Ticket({ appt, meta }) {
           <div className="bk-barcode">
             <Barcode value={appt.ticketCode} />
             <p>{appt.ticketCode}</p>
-            <p className="bk-barcode-note">Cô chú đưa mã vạch này cho quầy tiếp nhận quét để check-in.</p>
           </div>
         )}
         <dl className="a-dl">

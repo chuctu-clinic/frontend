@@ -26,57 +26,83 @@ export const TICKET_STATUS = {
 
 function TicketCard({ a }) {
   const [label, cls] = TICKET_STATUS[a.status] || TICKET_STATUS.BOOKED;
+  const [y, m, d] = a.slotDate.split('-');
   return (
-    <article className="r-ticket">
-      <div className="r-ticket-head">
-        <div>
-          <span className="r-code">
-            Mã phiếu khám: <strong>{a.ticketCode}</strong>
-          </span>
-          <span className="r-name">{a.patient?.fullName}</span>
+    <article className={`r-ticket ${a.status === 'CANCELLED' ? 'r-ticket-off' : ''}`}>
+      {/* Cuống vé: ngày và giờ khám dự kiến, đọc được ngay khi lướt danh sách */}
+      <div className="r-stub" aria-hidden="true">
+        <span className="r-stub-wd">{weekday(a.slotDate)}</span>
+        <span className="r-stub-day">{d}</span>
+        <span className="r-stub-month">
+          Tháng {Number(m)}/{y}
+        </span>
+        <span className="r-stub-time">
+          <Icon name="clock" size={18} strokeWidth={2} />
+          {shortTime(a.slotStart)}
+        </span>
+      </div>
+
+      <div className="r-ticket-body">
+        <div className="r-ticket-head">
+          <div>
+            <span className="r-name">{a.patient?.fullName}</span>
+            <span className="r-code">
+              Mã phiếu khám <strong>{a.ticketCode}</strong>
+            </span>
+          </div>
+          <span className={`r-status ${cls}`}>{label}</span>
         </div>
-        <span className={`r-status ${cls}`}>{label}</span>
-      </div>
-      <span className="r-dash" aria-hidden="true" />
-      <div className="r-rows">
-        <span className="r-clinic">
-          <Icon name="pin" size={22} strokeWidth={1.75} />
-          Phòng khám {CLINIC.short}
-        </span>
-        <span className="r-row">
-          <span>Khám về:</span>
-          <span>{a.serviceLabel}</span>
-        </span>
-        <span className="r-row">
-          <span>Giờ khám dự kiến:</span>
-          <span>
-            {weekday(a.slotDate)}, {fmtDate(a.slotDate)} · {shortTime(a.slotStart)}
-          </span>
-        </span>
-      </div>
-      <div className="r-ticket-foot">
-        {a.status === 'BOOKED' && a.checkedInAt && (
-          <span className="r-result-tag">
-            <Icon name="checkCircle" size={20} strokeWidth={1.75} />
-            Đã được tiếp nhận lúc {fmtTime(a.checkedInAt).replace(/^0/, '')}
-          </span>
-        )}
-        {a.hasResult && (
-          <span className="r-result-tag">
-            <Icon name="clipboard" size={20} strokeWidth={1.75} />
-            Đã có kết quả khám
-          </span>
-        )}
-        {a.status === 'CANCELLED' && (
-          <Link to={`/dat-lich?dat-lai=${a.id}`} className="r-rebook">
-            <Icon name="refresh" size={20} strokeWidth={1.75} />
-            Đặt lại
+
+        <dl className="r-facts">
+          <div>
+            <dt>
+              <Icon name="clipboard" size={20} strokeWidth={1.75} />
+              Khám về
+            </dt>
+            <dd>{a.serviceLabel}</dd>
+          </div>
+          <div>
+            <dt>
+              <Icon name="calendar" size={20} strokeWidth={1.75} />
+              Giờ khám dự kiến
+            </dt>
+            <dd>
+              {weekday(a.slotDate)}, {fmtDate(a.slotDate)} · {shortTime(a.slotStart)}
+            </dd>
+          </div>
+          <div>
+            <dt>
+              <Icon name="pin" size={20} strokeWidth={1.75} />
+              Nơi khám
+            </dt>
+            <dd>Phòng khám {CLINIC.short}</dd>
+          </div>
+        </dl>
+
+        <div className="r-ticket-foot">
+          {a.status === 'BOOKED' && a.checkedInAt && (
+            <span className="r-result-tag">
+              <Icon name="checkCircle" size={20} strokeWidth={1.75} />
+              Đã được tiếp nhận lúc {fmtTime(a.checkedInAt).replace(/^0/, '')}
+            </span>
+          )}
+          {a.hasResult && (
+            <span className="r-result-tag">
+              <Icon name="checkCircle" size={20} strokeWidth={1.75} />
+              Đã có kết quả khám
+            </span>
+          )}
+          {a.status === 'CANCELLED' && (
+            <Link to={`/dat-lich?dat-lai=${a.id}`} className="r-rebook">
+              <Icon name="refresh" size={20} strokeWidth={1.75} />
+              Đặt lại
+            </Link>
+          )}
+          <Link to={`/phieu-kham/${a.id}`} className="r-more" aria-label={`Xem chi tiết phiếu khám ${a.ticketCode} của ${a.patient?.fullName}, trạng thái ${label}`}>
+            Xem chi tiết
+            <Icon name="arrowRight" size={20} strokeWidth={2} />
           </Link>
-        )}
-        <Link to={`/phieu-kham/${a.id}`} className="r-more" aria-label={`Xem chi tiết phiếu khám ${a.ticketCode} của ${a.patient?.fullName}, trạng thái ${label}`}>
-          Xem chi tiết phiếu khám
-          <Icon name="arrowRight" size={22} strokeWidth={1.75} />
-        </Link>
+        </div>
       </div>
     </article>
   );
