@@ -12,8 +12,14 @@ import { AddAppointmentDialog } from '../../components/appointments/AddAppointme
 import { CancelDialog, CheckinDialog, UndoCheckinDialog } from '../../components/appointments/StatusDialogs.jsx';
 import { RescheduleDialog } from '../../components/appointments/RescheduleDialog.jsx';
 import { StatusChip, stateNote, RowMenu } from './scheduleParts.jsx';
+import { sortSchedule, SORT_NEWEST, SORT_TIME } from '../../lib/scheduleSort.js';
 
 const PER_PAGE = 10;
+
+const SORTS = [
+  [SORT_NEWEST, 'Mới nhất'],
+  [SORT_TIME, 'Theo giờ khám'],
+];
 
 const FILTERS = [
   ['all', 'Tất cả'],
@@ -50,6 +56,7 @@ export default function DailySchedule() {
   const isPast = date < today;
   // ?loc=<trạng thái>: mở sẵn bộ lọc (bấm từ ô số liệu ở Tổng quan)
   const [filter, setFilter] = useState(() => (FILTERS.some(([k]) => k === params.get('loc')) ? params.get('loc') : 'all'));
+  const [sort, setSort] = useState(SORT_NEWEST);
   const [q, setQ] = useState('');
   const [page, setPage] = useState(1);
   const [menu, setMenu] = useState(null);
@@ -110,12 +117,10 @@ export default function DailySchedule() {
   const count = (s) => all.filter((a) => a.status === s).length;
   const qn = norm(q);
   const rows = useMemo(() => {
-    // Tất cả: gồm cả phiếu đã huỷ, xếp xuống cuối để phiếu còn hiệu lực luôn ở trên
-    let list = filter === 'all' ? [...all.filter((a) => a.status !== 'CANCELLED'), ...all.filter((a) => a.status === 'CANCELLED')] : all.filter((a) => a.status === filter);
-    if (qn) list = list.filter((a) => norm(`${a.ticketCode}${a.patient?.fullName}${a.patient?.patientCode}${a.patient?.phone}`).includes(qn));
-    if (filter === 'CHECKED_IN') list = [...list].sort((x, y) => (x.checkin?.queueNo ?? 999) - (y.checkin?.queueNo ?? 999));
-    return list;
-  }, [all, filter, qn]);
+    // Lọc trạng thái và sắp xếp (nhóm trạng thái, đã huỷ cuối cùng) nằm trong sortSchedule
+    const list = sortSchedule(all, { filter, sort });
+    return qn ? list.filter((a) => norm(`${a.ticketCode}${a.patient?.fullName}${a.patient?.patientCode}${a.patient?.phone}`).includes(qn)) : list;
+  }, [all, filter, sort, qn]);
   const pages = Math.max(1, Math.ceil(rows.length / PER_PAGE));
   const current = Math.min(page, pages);
   const shown = rows.slice((current - 1) * PER_PAGE, current * PER_PAGE);
@@ -297,9 +302,31 @@ export default function DailySchedule() {
       <ErrorAlert error={error || loadError} />
 
       <div className="t-card" id="lt-ketqua" style={{ scrollMarginTop: 24 }}>
-        <p className="t-label" style={{ padding: '20px 24px 12px' }}>
-          Lịch khám {dayLabel} — {rows.length} lượt
-        </p>
+        <div className="t-sorthead">
+          <p className="t-label">
+            Lịch khám {dayLabel} — {rows.length} lượt
+          </p>
+          {/* Tab Đã check-in luôn theo thứ tự hàng chờ nên không có nút xếp */}
+          {filter !== 'CHECKED_IN' && (
+            <div role="group" aria-label="Cách sắp xếp" className="t-sort">
+              <span className="t-label">Xếp:</span>
+              {SORTS.map(([key, label]) => (
+                <button
+                  key={key}
+                  type="button"
+                  className="t-filter"
+                  aria-pressed={sort === key}
+                  onClick={() => {
+                    setSort(key);
+                    setPage(1);
+                  }}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
         <div role="group" aria-label="Lọc theo trạng thái" className="t-filters t-filters-row" style={{ padding: '0 24px 18px' }}>
           {FILTERS.map(([key, label]) => (
             <button

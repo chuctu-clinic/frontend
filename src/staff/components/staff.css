@@ -741,6 +741,10 @@ html.t-vt-active::view-transition-new(root) { animation: none; }
 @media (max-width: 900px) {
   .t-filters-row .t-filter { flex: 0 0 auto; }
 }
+/* Dòng nhãn bảng kèm nút chọn cách xếp (Mới nhất / Theo giờ khám) ở bên phải */
+.t-sorthead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; padding: 20px 24px 12px; }
+.t-sort { display: flex; align-items: center; gap: 8px; }
+.t-sort .t-filter { min-height: 40px; padding: 0 14px; font-size: 15px; }
 .t-sched .t-c { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
 .t-sched .t-td-act.t-c { padding: 14px 12px; }
 
