@@ -11,11 +11,12 @@ import { SlotMap } from '../../components/SlotMap.jsx';
 import { CancelDialog } from '../../components/appointments/StatusDialogs.jsx';
 import { NoticeDialog } from '../../components/dialogs.jsx';
 import { can, useSession } from '../../../shared/lib/session.jsx';
+import { TransferDialog } from '../../components/StaffSelect.jsx';
 
 const ageOf = (birthYear) => (birthYear ? `${new Date().getFullYear() - birthYear} tuổi` : null);
 
 /** Bảng chờ khám: nhóm có hẹn đúng giờ đứng trước, trong mỗi nhóm ai check-in trước đứng trước. */
-function WaitingTable({ waiting, onCancel }) {
+function WaitingTable({ waiting, onCancel, onTransfer }) {
   const groups = waitingGroups(waiting);
 
   if (waiting.length === 0) return <p className="t-dashed">Chưa có ai đang chờ khám.</p>;
@@ -45,6 +46,9 @@ function WaitingTable({ waiting, onCancel }) {
             </div>
             <div role="columnheader" className="t-th t-c">
               Loại
+            </div>
+            <div role="columnheader" className="t-th">
+              Bác sĩ
             </div>
             {onCancel && (
               <div role="columnheader" className="t-th t-c">
@@ -87,6 +91,14 @@ function WaitingTable({ waiting, onCancel }) {
                     <div role="cell" className="t-td t-c">
                       <span className={`hd-kind ${kindTone}`}>{kind}</span>
                     </div>
+                    <div role="cell" className="t-td hd-doctor">
+                      {w.doctorName ? <span className="t-td-name">{w.doctorName}</span> : <span className="t-td-sub">Chưa giao bác sĩ</span>}
+                      {onCancel && (
+                        <button type="button" className="t-btn t-btn-ghost hd-move" aria-label={`Chuyển bác sĩ cho ${w.patient?.fullName}`} onClick={() => onTransfer(w)}>
+                          Chuyển
+                        </button>
+                      )}
+                    </div>
                     {onCancel && (
                       <div role="cell" className="t-td t-c">
                         <button type="button" className="t-btn t-btn-ghost hd-cancel" aria-label={`Huỷ phiếu khám của ${w.patient?.fullName}`} onClick={() => onCancel(w)}>
@@ -111,9 +123,10 @@ export default function Queue() {
   const { meta, user } = useSession();
   // Chỉ Tiếp tân (và Admin) huỷ được phiếu; bác sĩ, kỹ thuật viên xem hàng đợi thì không có cột Thao tác
   const canCancel = can(user, 'RECEPTIONIST');
-  const { data, loading, error, reload } = useAsync(() => api.get('/staff/queue'), []);
+  const { data, loading, error, reload, setData } = useAsync(() => api.get('/staff/queue'), []);
   const [cancelling, setCancelling] = useState(null);
   const [notice, setNotice] = useState(null);
+  const [transferring, setTransferring] = useState(null);
 
   // Hộp huỷ phiếu dùng dạng phiếu khám: dựng từ lượt check-in đang chờ
   const openCancel = (w) =>
@@ -158,8 +171,23 @@ export default function Queue() {
       {notice && <NoticeDialog onClose={() => setNotice(null)}>{notice}</NoticeDialog>}
       <ErrorAlert error={error} />
       {loading && !data && <Loading />}
-      {data && <WaitingTable waiting={data.waiting} onCancel={canCancel ? openCancel : null} />}
+      {data && <WaitingTable waiting={data.waiting} onCancel={canCancel ? openCancel : null} onTransfer={setTransferring} />}
       {data && <SlotMap slots={data.slotMap} headingId="hd-slotmap" />}
+      {transferring && (
+        <TransferDialog
+          title="Chuyển bác sĩ"
+          role="DOCTOR"
+          field="doctorId"
+          url={`/staff/checkins/${transferring.id}/doctor`}
+          patientName={transferring.patient?.fullName}
+          current={transferring.doctorId}
+          onClose={() => setTransferring(null)}
+          onDone={(state) => {
+            setTransferring(null);
+            setData(state);
+          }}
+        />
+      )}
       {cancelling && (
         <CancelDialog
           appt={cancelling}

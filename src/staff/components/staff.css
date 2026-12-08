@@ -854,10 +854,12 @@ html.t-vt-active::view-transition-new(root) { animation: none; }
 }
 
 /* ---------- Hàng đợi: bảng chờ khám ---------- */
-.hd-table { min-width: 890px; }
-.hd-table .t-tr { grid-template-columns: 76px minmax(0, 1fr) 210px 110px 110px 110px 140px; }
-.hd-table.hd-actions { min-width: 1020px; }
-.hd-table.hd-actions .t-tr { grid-template-columns: 76px minmax(0, 1fr) 210px 110px 110px 110px 140px 130px; }
+.hd-table { min-width: 900px; }
+.hd-table .t-tr { grid-template-columns: 76px minmax(0, 1fr) 150px 90px 90px 90px 120px 160px; }
+.hd-table.hd-actions { min-width: 1040px; }
+.hd-table.hd-actions .t-tr { grid-template-columns: 76px minmax(0, 1fr) 150px 90px 90px 90px 120px 160px 130px; }
+.hd-doctor { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.hd-move { padding: 0 12px; min-height: 34px; font-size: 15px; }
 .hd-cancel { padding: 0 14px; min-height: 40px; }
 .hd-table .t-td { padding: 14px 16px; }
 .hd-table .t-c { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }

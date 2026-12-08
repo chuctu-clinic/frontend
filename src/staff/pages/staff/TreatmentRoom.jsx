@@ -6,10 +6,14 @@ import { useAsync, useDocumentTitle } from '../../../shared/lib/hooks.js';
 import { FieldError } from '../../components/fields.jsx';
 import { NoticeDialog, Summary, TDialog } from '../../components/dialogs.jsx';
 import { clock, kindLabels } from '../../components/visit/VisitSummary.jsx';
+import { isAdmin, useSession } from '../../../shared/lib/session.jsx';
 
 /** Trang của kỹ thuật viên: 5 chỗ điều trị, hàng chờ điều trị, báo cáo điều trị gửi bác sĩ. */
 export default function TreatmentRoom() {
   useDocumentTitle('Điều trị');
+  const { user } = useSession();
+  // Kỹ thuật viên thao tác trên bệnh nhân bác sĩ giao cho mình (và lượt cũ chưa giao ai); Quản trị viên thao tác được tất cả
+  const mine = (v) => isAdmin(user) || !v.technicianId || v.technicianId === user.id;
   const { data, loading, error, reload, setData } = useAsync(() => api.get('/staff/queue'), []);
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState(null);
@@ -39,7 +43,7 @@ export default function TreatmentRoom() {
   if (loading && !data) return <Loading />;
 
   const freeSeats = data ? data.capacity - data.inRoomCount : 0;
-  const waiting = data?.treatmentWaiting || [];
+  const waiting = (data?.treatmentWaiting || []).filter(mine);
   const now = Date.now();
   const minutesSince = (t) => (t ? Math.max(0, Math.floor((now - new Date(t).getTime()) / 60000)) : null);
   const seatPatient = (w) => act(async () => setData(await api.post(`/staff/treatment/${w.id}/seat`)));
@@ -91,8 +95,9 @@ export default function TreatmentRoom() {
                   );
                 }
                 const mins = minutesSince(s.enteredAt);
+                const own = mine(s);
                 return (
-                  <li key={s.seatNo} className="dt-seat">
+                  <li key={s.seatNo} className="dt-seat" style={own ? undefined : { opacity: 0.55 }}>
                     <span className="dt-seat-no">{s.seatNo}</span>
                     <div className="dt-who">
                       <p className="dt-name">
@@ -100,21 +105,23 @@ export default function TreatmentRoom() {
                         {mins !== null && <span className="dt-mins">{mins} phút</span>}
                       </p>
                       <p className="dt-sub">
-                        {s.ticketCode} · vào lúc {clock(s.enteredAt)}
+                        {s.ticketCode} · vào lúc {clock(s.enteredAt)} · KTV {s.technicianName || '—'}
                       </p>
                     </div>
                     <div className="dt-order">
                       <p className="dt-kinds">{kindLabels(s.treatmentKinds, s.treatmentOther) || '—'}</p>
                       {s.treatmentOrder && <p className="dt-note">{s.treatmentOrder}</p>}
                     </div>
-                    <div className="dt-acts">
-                      <button type="button" className="t-btn t-btn-primary t-btn-bold dt-btn" onClick={() => setReportFor(s)}>
-                        Báo cáo điều trị
-                      </button>
-                      <button type="button" className="t-btn t-btn-ghost t-btn-icon" aria-label={`Hoàn tác vào chỗ của ${s.patient?.fullName}`} title="Hoàn tác" onClick={() => setUndoTarget(s)}>
-                        <Icon name="undo" size={20} strokeWidth={1.75} />
-                      </button>
-                    </div>
+                    {own && (
+                      <div className="dt-acts">
+                        <button type="button" className="t-btn t-btn-primary t-btn-bold dt-btn" onClick={() => setReportFor(s)}>
+                          Báo cáo điều trị
+                        </button>
+                        <button type="button" className="t-btn t-btn-ghost t-btn-icon" aria-label={`Hoàn tác vào chỗ của ${s.patient?.fullName}`} title="Hoàn tác" onClick={() => setUndoTarget(s)}>
+                          <Icon name="undo" size={20} strokeWidth={1.75} />
+                        </button>
+                      </div>
+                    )}
                   </li>
                 );
               })}

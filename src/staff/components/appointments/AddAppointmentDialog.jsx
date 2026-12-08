@@ -9,6 +9,7 @@ import { RECEIVING_CLOSED, isReceivingNow, nowMinutesVN, minutesOf, longDay, pat
 import { DayCards, SlotChoices } from './RescheduleDialog.jsx';
 import { NewPatientFields, accountCreatedText } from './NewPatientFields.jsx';
 import { TPicker } from '../fields.jsx';
+import { StaffSelect } from '../StaffSelect.jsx';
 import { SmoothHeight } from '../SmoothHeight.jsx';
 import { smoothly } from '../smoothly.js';
 
@@ -181,6 +182,7 @@ export function AddAppointmentDialog({ patient: initialPatient, onClose, onBooke
   const [ticket, setTicket] = useState(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState(null);
+  const [doctorId, setDoctorId] = useState('');
   const receiving = isReceivingNow();
 
   useEffect(() => {
@@ -207,7 +209,7 @@ export function AddAppointmentDialog({ patient: initialPatient, onClose, onBooke
     setPending(true);
     setError(null);
     try {
-      const res = await api.post('/staff/appointments/walk-in', { patientId: patient.id, serviceType: service });
+      const res = await api.post('/staff/appointments/walk-in', { patientId: patient.id, serviceType: service, doctorId: doctorId || null });
       onBooked(checkedInNotice(patient, res.appointment), res.appointment, true);
     } catch (err) {
       setError(err);
@@ -281,7 +283,8 @@ export function AddAppointmentDialog({ patient: initialPatient, onClose, onBooke
                 </label>
                 <TPicker id="tq-dv" value={service} onChange={setService} items={services} />
               </div>
-              <ErrorAlert error={error} />
+              <StaffSelect id="tq-doctor" role="DOCTOR" value={doctorId} onChange={setDoctorId} error={error?.fields?.doctorId} />
+              {!error?.fields?.doctorId && <ErrorAlert error={error} />}
               <div className="t-actions">
                 <button type="button" className="t-btn t-btn-primary t-btn-bold" style={{ flex: '1 1 260px' }} disabled={pending} onClick={walkIn}>
                   <Icon name="check" strokeWidth={2.25} />
@@ -412,7 +415,10 @@ export function AddAppointmentDialog({ patient: initialPatient, onClose, onBooke
                 ? 'Bệnh nhân đang có mặt thì check-in ngay.'
                 : `${RECEIVING_CLOSED}.`}
           </p>
-          <ErrorAlert error={error} />
+          {ticket.slotDate === todayVN() && isReceivingNow() && (
+            <StaffSelect id="tv-doctor" role="DOCTOR" value={doctorId} onChange={setDoctorId} error={error?.fields?.doctorId} />
+          )}
+          {!error?.fields?.doctorId && <ErrorAlert error={error} />}
           <div className="t-actions">
             {ticket.slotDate === todayVN() && isReceivingNow() && (
               <button
@@ -421,8 +427,9 @@ export function AddAppointmentDialog({ patient: initialPatient, onClose, onBooke
                 disabled={pending}
                 onClick={async () => {
                   setPending(true);
+                  setError(null);
                   try {
-                    await api.post(`/staff/appointments/${ticket.id}/checkin`);
+                    await api.post(`/staff/appointments/${ticket.id}/checkin`, { doctorId: doctorId || null });
                     onBooked(checkedInNotice(patient, ticket), ticket, true);
                   } catch (err) {
                     setError(err);

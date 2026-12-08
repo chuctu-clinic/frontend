@@ -5,6 +5,7 @@ import { ErrorAlert, Loading } from '../../../shared/ui/ui.jsx';
 import { api } from '../../../shared/lib/api.js';
 import { useAsync, useDocumentTitle } from '../../../shared/lib/hooks.js';
 import { isAdmin, useSession } from '../../../shared/lib/session.jsx';
+import { TransferDialog } from '../../components/StaffSelect.jsx';
 import { NoticeDialog } from '../../components/dialogs.jsx';
 import { StageChip, clock, kindLabels } from '../../components/visit/VisitSummary.jsx';
 import { arrival, waitingGroups } from '../../lib/arrival.js';
@@ -40,6 +41,7 @@ export default function DoctorQueue() {
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState(null);
   const [notice, setNotice] = useState(location.state?.notice || null);
+  const [transferring, setTransferring] = useState(null);
   const admin = isAdmin(user);
 
   // Tự làm mới để thấy người vừa check-in và báo cáo mới của kỹ thuật viên
@@ -93,7 +95,8 @@ export default function DoctorQueue() {
   const conclusion = data ? data.awaitingConclusion.filter(mine) : [];
   const examining = data ? data.examining.filter(mine) : [];
   const treating = data ? [...data.treatmentWaiting, ...data.seats.filter((s) => !s.empty)].filter(mine) : [];
-  const waiting = data ? data.waiting : [];
+  // Hàng chờ khám: bác sĩ chỉ thấy người lễ tân giao cho mình; Quản trị viên thấy cả hàng (kể cả lượt chưa giao bác sĩ)
+  const waiting = data ? data.waiting.filter((v) => admin || v.doctorId === user.id) : [];
   const first = waiting[0];
   const current = examining[0];
   const doctorTag = (v) => (admin && v.doctorName ? ` · BS ${v.doctorName}` : '');
@@ -107,12 +110,27 @@ export default function DoctorQueue() {
       </div>
 
       {notice && <NoticeDialog onClose={() => setNotice(null)}>{notice}</NoticeDialog>}
+      {transferring && (
+        <TransferDialog
+          title="Chuyển kỹ thuật viên"
+          role="TECHNICIAN"
+          field="technicianId"
+          url={`/staff/exam/${transferring.id}/technician`}
+          patientName={transferring.patient?.fullName}
+          current={transferring.technicianId}
+          onClose={() => setTransferring(null)}
+          onDone={(state) => {
+            setTransferring(null);
+            setData(state);
+          }}
+        />
+      )}
       <ErrorAlert error={error || actionError} />
 
       {data && (
         <>
           <nav className="dk-stats" aria-label="Tóm tắt">
-            <Stat href="#bs-cho" tone="wait" count={data.waitingCount} label="Chờ khám" />
+            <Stat href="#bs-cho" tone="wait" count={waiting.length} label="Chờ khám" />
             <Stat href="#bs-dangkham" tone="exam" count={examining.length} label="Đang khám" />
             <Stat href="#bs-dieutri" tone="treat" count={treating.length} label="Đang điều trị" />
             <Stat href="#bs-ketluan" tone="concl" count={conclusion.length} label="Chờ kết luận" hot />
@@ -235,16 +253,16 @@ export default function DoctorQueue() {
                     <h2 id="bs-cho-h" className="t-h2">
                       Hàng chờ khám
                     </h2>
-                    <span className="t-count sand">{data.waitingCount} người</span>
+                    <span className="t-count sand">{waiting.length} người</span>
                   </div>
-                  {current && data.waitingCount > 0 && (
+                  {current && waiting.length > 0 && (
                     <button type="button" className="t-btn t-btn-ghost t-btn-bold" style={smallBtn} disabled={busy} onClick={callNext}>
                       <Icon name="arrowRight" size={20} />
                       Gọi người kế tiếp
                     </button>
                   )}
                 </div>
-                {data.waitingCount === 0 ? (
+                {waiting.length === 0 ? (
                   <p className="t-dashed">Chưa có ai đang chờ khám.</p>
                 ) : (
                   <div className="dq-list">
@@ -266,6 +284,7 @@ export default function DoctorQueue() {
                                   <p className="dq-name">{w.patient?.fullName}</p>
                                   <p className="dq-sub">
                                     {w.ticketCode} · <span className="dq-nw">check-in {clock(w.checkInTime)}</span>
+                                    {admin && ` · ${w.doctorName ? `BS ${w.doctorName}` : 'chưa giao bác sĩ'}`}
                                   </p>
                                 </div>
                                 <span className={`hd-kind ${kindTone}`}>{kind}</span>
@@ -306,18 +325,23 @@ export default function DoctorQueue() {
                             <p className="t-wait-name">{v.patient?.fullName}</p>
                             <p className="t-wait-sub">
                               {v.ticketCode} · {kindLabels(v.treatmentKinds, v.treatmentOther)}
-                              {v.status === 'IN_ROOM' ? ` · chỗ ${v.seatNo}` : ''}
+                              {v.status === 'IN_ROOM' ? ` · chỗ ${v.seatNo}` : ''} · KTV {v.technicianName || '—'}
                             </p>
                             <div style={{ marginTop: 6 }}>
                               <StageChip status={v.status} />
                             </div>
                           </div>
-                          {v.status === 'WAITING_TREATMENT' && (
-                            <button type="button" className="t-btn t-btn-ghost" style={smallBtn} disabled={busy} onClick={() => undoOrder(v)}>
-                              <Icon name="edit" size={20} />
-                              Sửa chỉ định
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                            {v.status === 'WAITING_TREATMENT' && (
+                              <button type="button" className="t-btn t-btn-ghost" style={smallBtn} disabled={busy} onClick={() => undoOrder(v)}>
+                                <Icon name="edit" size={20} />
+                                Sửa chỉ định
+                              </button>
+                            )}
+                            <button type="button" className="t-btn t-btn-ghost" style={smallBtn} disabled={busy} onClick={() => setTransferring(v)}>
+                              Chuyển KTV
                             </button>
-                          )}
+                          </div>
                         </div>
                       </li>
                     ))}

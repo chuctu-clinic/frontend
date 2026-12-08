@@ -7,6 +7,7 @@ import { useSession } from '../../../shared/lib/session.jsx';
 import { Summary, TDialog } from '../dialogs.jsx';
 import { nowMinutesVN, minutesOf, longDay } from './time.js';
 import { TPicker } from '../fields.jsx';
+import { StaffSelect } from '../StaffSelect.jsx';
 
 // Check-in, hoàn tác check-in, huỷ phiếu khám
 
@@ -38,12 +39,13 @@ export function CheckinDialog({ appt, onClose, onDone }) {
   const { meta } = useSession();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState(null);
+  const [doctorId, setDoctorId] = useState('');
   const hint = queueHint(appt, meta?.priorityEarlyMinutes ?? 0);
   const submit = async () => {
     setPending(true);
     setError(null);
     try {
-      await api.post(`/staff/appointments/${appt.id}/checkin`);
+      await api.post(`/staff/appointments/${appt.id}/checkin`, { doctorId: doctorId || null });
       onDone(
         <>
           Đã check-in <span className="t-notice-name">{appt.patient?.fullName}</span> lúc {fmtTime(new Date()).replace(/^0/, '')} và ghi nhận thời điểm tiếp nhận. {hint}
@@ -65,7 +67,8 @@ export function CheckinDialog({ appt, onClose, onDone }) {
         <div className="t-tint-gold" style={{ padding: '14px 20px', fontWeight: 600 }}>
           {hint}
         </div>
-        <ErrorAlert error={error} />
+        <StaffSelect id="ci-doctor" role="DOCTOR" value={doctorId} onChange={setDoctorId} error={error?.fields?.doctorId} />
+        {!error?.fields?.doctorId && <ErrorAlert error={error} />}
         <div className="t-actions">
           <button type="button" className="t-btn t-btn-primary t-btn-bold t-btn-grow" disabled={pending} onClick={submit}>
             <Icon name="check" strokeWidth={2.25} />

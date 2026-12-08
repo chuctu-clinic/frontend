@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { StaffSelect } from '../../components/StaffSelect.jsx';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Icon } from '../../../shared/ui/Icon.jsx';
 import { ErrorAlert, Loading } from '../../../shared/ui/ui.jsx';
@@ -13,7 +14,7 @@ import { ResultDialog } from '../../components/records/ResultSheet.jsx';
 import { clock, kindLabels } from '../../components/visit/VisitSummary.jsx';
 
 const NO_HISTORY = { lines: HISTORY_ITEMS.map(() => null), extra: [] };
-const EMPTY = { symptoms: '', prelimDiagnosis: '', pulse: '', bpTop: '', bpBottom: '', history: NO_HISTORY, treatmentKinds: [], treatmentOther: '', treatmentOrder: '' };
+const EMPTY = { symptoms: '', prelimDiagnosis: '', pulse: '', bpTop: '', bpBottom: '', history: NO_HISTORY, treatmentKinds: [], treatmentOther: '', treatmentOrder: '', technicianId: '' };
 
 const KIND_ICONS = { CHAM_CUU: 'needleSoft', XOA_BOP_BAM_HUYET: 'handSoft', VAT_LY_TRI_LIEU: 'physio', KHAC: 'plus' };
 
@@ -29,6 +30,8 @@ function fromVisit(v) {
     treatmentKinds: v.treatmentKinds || [],
     treatmentOther: v.treatmentOther || '',
     treatmentOrder: v.treatmentOrder || '',
+    // Sửa chỉ định thì giữ kỹ thuật viên đã giao
+    technicianId: v.technicianId || '',
   };
 }
 
@@ -51,6 +54,7 @@ function validate(f, needOrder) {
     treatmentOrder: needOrder && !f.treatmentOrder.trim() ? 'Vui lòng nhập ghi chú cho kỹ thuật viên.' : null,
     treatmentKinds: needOrder && f.treatmentKinds.length === 0 ? 'Vui lòng chọn ít nhất một kỹ thuật điều trị.' : null,
     treatmentOther: needOrder && f.treatmentKinds.includes('KHAC') && !f.treatmentOther.trim() ? 'Vui lòng ghi rõ kỹ thuật khác.' : null,
+    technicianId: needOrder && !f.technicianId ? 'Vui lòng chọn kỹ thuật viên.' : null,
   };
 }
 
@@ -152,6 +156,7 @@ export default function ExamForm() {
         treatmentKinds: f.treatmentKinds,
         treatmentOther: f.treatmentKinds.includes('KHAC') ? v(f.treatmentOther) : null,
         treatmentOrder: v(f.treatmentOrder),
+        technicianId: f.technicianId || null,
       });
       navigate('/noi-bo/kham-benh', { state: { notice: `Đã chuyển ${visit.patient?.fullName} sang điều trị. Khi kỹ thuật viên lưu báo cáo, bệnh nhân hiện ở mục Chờ kết luận.` } });
     } catch (err) {
@@ -489,6 +494,13 @@ export default function ExamForm() {
               />
               <FieldError id={id('cdinh-loi')}>{shown.treatmentOrder}</FieldError>
             </div>
+            <StaffSelect
+              id={id('ktv')}
+              role="TECHNICIAN"
+              value={f.technicianId}
+              onChange={(val) => setForm((x) => ({ ...(x || EMPTY), technicianId: val }))}
+              error={shown.technicianId || error?.fields?.technicianId}
+            />
           </div>
         </fieldset>
 
