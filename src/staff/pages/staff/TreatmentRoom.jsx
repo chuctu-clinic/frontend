@@ -242,10 +242,10 @@ export default function TreatmentRoom() {
 
 // Mỗi mục báo cáo ứng với một kỹ thuật bác sĩ có thể chỉ định
 const REPORT_ITEMS = [
-  { key: 'acupuncture', kinds: ['CHAM_CUU'], label: 'Châm cứu' },
-  { key: 'acupressure', kinds: ['XOA_BOP_BAM_HUYET'], label: 'Xoa bóp — bấm huyệt' },
-  { key: 'physio', kinds: ['VAT_LY_TRI_LIEU'], label: 'Vật lý trị liệu' },
-  { key: 'other', kinds: ['KHAC'], label: 'Khác' },
+  { key: 'acupuncture', kinds: ['CHAM_CUU'], label: 'Châm cứu', icon: 'needle' },
+  { key: 'acupressure', kinds: ['XOA_BOP_BAM_HUYET'], label: 'Xoa bóp — bấm huyệt', icon: 'hand' },
+  { key: 'physio', kinds: ['VAT_LY_TRI_LIEU'], label: 'Vật lý trị liệu', icon: 'physio' },
+  { key: 'other', kinds: ['KHAC'], label: 'Khác', icon: 'leaf' },
 ];
 
 /** Báo cáo điều trị: tích kỹ thuật đã làm và ghi chú từng kỹ thuật. Tích sẵn các kỹ thuật bác sĩ đã chỉ định. */
@@ -289,7 +289,7 @@ function ReportDialog({ target, onClose, onSaved }) {
   };
 
   return (
-    <TDialog title="Báo cáo điều trị" subtitle={`${target.patient?.fullName} · Chỗ ${target.seatNo} · vào chỗ lúc ${clock(target.enteredAt)}`} width={880} onClose={onClose}>
+    <TDialog title="Báo cáo điều trị" subtitle={`${target.patient?.fullName} · Chỗ ${target.seatNo} · vào chỗ lúc ${clock(target.enteredAt)}`} width={820} onClose={onClose}>
       <form
         className="t-dialog-body bc-body"
         noValidate
@@ -304,89 +304,109 @@ function ReportDialog({ target, onClose, onSaved }) {
           }
         }}
       >
-        <div className="bc-grid">
-          {/* Chỉ định của bác sĩ: chỉ đọc */}
-          <aside className="bc-order" aria-labelledby={id('cd')}>
+        {/* Chỉ định của bác sĩ: chỉ đọc, đặt trên cùng để kỹ thuật viên đối chiếu */}
+        <section className="bc-order" aria-labelledby={id('cd')}>
+          <div className="bc-order-head">
             <h3 className="bc-order-title" id={id('cd')}>
+              <Icon name="clipboard" size={20} />
               Chỉ định của bác sĩ
             </h3>
+            {target.doctorName && <span className="bc-order-doctor">Bác sĩ {target.doctorName}</span>}
+          </div>
+          <div className="bc-order-kinds">
+            {kinds.length > 0 ? (
+              kinds.map((k) => (
+                <span key={k} className="bc-pill">
+                  {kindLabels([k], k === 'KHAC' ? target.treatmentOther : null)}
+                </span>
+              ))
+            ) : (
+              <span className="t-muted">Chưa có chỉ định</span>
+            )}
+          </div>
+          {(target.prelimDiagnosis || target.treatmentOrder) && (
             <dl className="bc-dl">
-              <dt>Kỹ thuật</dt>
-              <dd>{kindLabels(kinds, target.treatmentOther) || '—'}</dd>
-              {target.treatmentOrder && (
-                <>
-                  <dt>Ghi chú</dt>
-                  <dd>{target.treatmentOrder}</dd>
-                </>
-              )}
               {target.prelimDiagnosis && (
-                <>
+                <div>
                   <dt>Chẩn đoán</dt>
                   <dd>{target.prelimDiagnosis}</dd>
-                </>
+                </div>
               )}
-              {target.doctorName && (
-                <>
-                  <dt>Bác sĩ</dt>
-                  <dd>{target.doctorName}</dd>
-                </>
+              {target.treatmentOrder && (
+                <div>
+                  <dt>Ghi chú của bác sĩ</dt>
+                  <dd>{target.treatmentOrder}</dd>
+                </div>
               )}
             </dl>
-          </aside>
+          )}
+        </section>
 
-          {/* Những gì đã làm: tích kỹ thuật, ghi chú hiện bên dưới */}
-          <div className="bc-fields">
-            <fieldset className="bc-kinds" aria-describedby={id('loi')}>
-              <legend className="t-label">Kỹ thuật đã làm</legend>
-              {REPORT_ITEMS.map((it) => {
-                const on = checked.includes(it.key);
-                const err = tried && on && !form[it.key].trim();
-                return (
-                  <div key={it.key} className={`bc-kind ${on ? 'on' : ''}`}>
-                    <button type="button" role="checkbox" aria-checked={on} className="bc-kind-head" onClick={() => toggle(it.key)}>
-                      <span className={`t-check ${on ? 'on' : ''}`} aria-hidden="true">
-                        {on && <Icon name="check" size={18} strokeWidth={3} />}
-                      </span>
-                      {it.label}
-                    </button>
-                    {on && (
-                      <div className="bc-kind-body">
-                        <textarea
-                          id={id(it.key)}
-                          rows={2}
-                          className="t-textarea"
-                          autoComplete="off"
-                          aria-label={`Ghi chú ${it.label}`}
-                          value={form[it.key]}
-                          onChange={set(it.key)}
-                          aria-invalid={err ? 'true' : 'false'}
-                          aria-describedby={id(`${it.key}-loi`)}
-                        />
-                        <FieldError id={id(`${it.key}-loi`)}>{err ? `Ghi lại đã làm gì khi ${it.label.toLowerCase()}.` : null}</FieldError>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </fieldset>
-            <FieldError id={id('loi')}>{tried && noneChecked ? 'Vui lòng tích ít nhất một kỹ thuật đã làm.' : null}</FieldError>
-            <div className="t-field bc-note">
-              <label htmlFor={id('note')} className="t-label">
-                Ghi chú cho bác sĩ
-              </label>
-              <textarea id={id('note')} rows={2} className="t-textarea" autoComplete="off" value={form.note} onChange={set('note')} />
-            </div>
+        {/* Kỹ thuật đã làm: bấm ô để chọn, mỗi ô đã chọn có ô ghi lại đã làm gì */}
+        <fieldset className="bc-kinds" aria-describedby={id('loi')}>
+          <legend className="t-label">Kỹ thuật đã làm</legend>
+          <div className="bc-tiles">
+            {REPORT_ITEMS.map((it) => {
+              const on = checked.includes(it.key);
+              const ordered = it.kinds.some((k) => kinds.includes(k));
+              return (
+                <button key={it.key} type="button" role="checkbox" aria-checked={on} className={`bc-tile ${on ? 'on' : ''}`} onClick={() => toggle(it.key)}>
+                  <span className={`t-check ${on ? 'on' : ''}`} aria-hidden="true">
+                    {on && <Icon name="check" size={18} strokeWidth={3} />}
+                  </span>
+                  <Icon name={it.icon} size={24} className="bc-tile-icon" />
+                  <span className="bc-tile-text">
+                    <span className="bc-tile-label">{it.label}</span>
+                    {ordered && <span className="bc-tile-tag">Bác sĩ chỉ định</span>}
+                  </span>
+                </button>
+              );
+            })}
           </div>
+          <FieldError id={id('loi')}>{tried && noneChecked ? 'Vui lòng chọn ít nhất một kỹ thuật đã làm.' : null}</FieldError>
+        </fieldset>
+
+        {checked.length > 0 && (
+          <div className="bc-notes">
+            {REPORT_ITEMS.filter((it) => checked.includes(it.key)).map((it) => {
+              const err = tried && !form[it.key].trim();
+              return (
+                <div key={it.key} className="t-field">
+                  <label htmlFor={id(it.key)} className="t-label">
+                    {it.label}: đã làm gì <span className="t-req">*</span>
+                  </label>
+                  <textarea
+                    id={id(it.key)}
+                    rows={2}
+                    className="t-textarea"
+                    autoComplete="off"
+                    value={form[it.key]}
+                    onChange={set(it.key)}
+                    aria-invalid={err ? 'true' : 'false'}
+                    aria-describedby={id(`${it.key}-loi`)}
+                  />
+                  <FieldError id={id(`${it.key}-loi`)}>{err ? `Ghi lại đã làm gì khi ${it.label.toLowerCase()}.` : null}</FieldError>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        <div className="t-field bc-note">
+          <label htmlFor={id('note')} className="t-label">
+            Ghi chú cho bác sĩ
+          </label>
+          <textarea id={id('note')} rows={2} className="t-textarea" autoComplete="off" value={form.note} onChange={set('note')} />
         </div>
 
         <ErrorAlert error={error} />
         <div className="bc-actions">
-          <button type="button" className="t-btn t-btn-ghost" style={{ minHeight: 48, padding: '0 22px' }} onClick={onClose}>
+          <button type="button" className="t-btn t-btn-ghost" onClick={onClose}>
             Huỷ
           </button>
-          <button type="submit" className="t-btn t-btn-primary t-btn-bold" style={{ minHeight: 48, padding: '0 24px' }} disabled={busy}>
+          <button type="submit" className="t-btn t-btn-primary t-btn-bold" disabled={busy}>
             <Icon name="check" strokeWidth={2.25} />
-            Gửi báo cáo
+            Gửi báo cáo cho bác sĩ
           </button>
         </div>
       </form>

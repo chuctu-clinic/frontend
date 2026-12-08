@@ -809,20 +809,7 @@ html.t-vt-active::view-transition-new(root) { animation: none; }
 }
 
 /* ---------- Báo cáo điều trị (kỹ thuật viên) ---------- */
-.bc-body { gap: 20px; }
-.bc-grid { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 24px; align-items: start; }
-.bc-order { padding: 16px 18px; border-radius: 16px; background: var(--surface-200); display: flex; flex-direction: column; gap: 12px; }
-.bc-order-title { margin: 0; font-size: 15px; line-height: 22px; font-weight: 700; color: var(--ink-900); }
-.bc-dl { margin: 0; display: flex; flex-direction: column; gap: 10px; }
-.bc-dl dt { font-size: 13px; line-height: 18px; font-weight: 600; color: var(--ink-500); }
-.bc-dl dd { margin: 0; color: var(--ink-900); font-weight: 600; line-height: 22px; white-space: pre-line; overflow-wrap: anywhere; }
-.bc-fields { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
-.bc-note { padding-top: 16px; border-top: 1px solid var(--line-soft); }
-.bc-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; }
 @media (max-width: 720px) {
-  .bc-grid { grid-template-columns: minmax(0, 1fr); gap: 18px; }
-  .bc-actions { flex-direction: column-reverse; }
-  .bc-actions .t-btn { justify-content: center; }
 }
 
 /* ---------- Trang Điều trị (kỹ thuật viên) ---------- */
@@ -881,13 +868,6 @@ html.t-vt-active::view-transition-new(root) { animation: none; }
 .hd-kind.early { background: var(--green-100); color: var(--green-700); }
 .hd-kind.late { background: var(--gold-100); color: var(--gold-700); }
 .hd-kind.walkin { background: var(--surface-200); color: var(--ink-700); }
-.bc-kinds { margin: 0; padding: 0; border: 0; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.bc-kinds > legend { padding: 0; margin-bottom: 8px; }
-.bc-kind { display: flex; flex-direction: column; }
-.bc-kind-head { display: inline-flex; align-self: flex-start; align-items: center; gap: 12px; min-height: 44px; padding: 0 8px 0 0; border: 0; background: none; font: inherit; font-size: 16px; font-weight: 700; color: var(--ink-900); text-align: left; cursor: pointer; border-radius: 10px; }
-.bc-kind-head .t-check { width: 26px; height: 26px; border-radius: 7px; }
-.bc-kind-body { padding: 0 0 10px 38px; display: flex; flex-direction: column; gap: 6px; }
-@media (max-width: 600px) { .bc-kind-body { padding-left: 0; } }
 
 /* Khám bệnh: hàng chờ khám gọn từng dòng, chia nhóm */
 .dq-list { display: flex; flex-direction: column; gap: 18px; }
@@ -1035,4 +1015,35 @@ html.t-vt-active::view-transition-new(root) { animation: none; }
   body.t-printing .t-print-area { display: block; font-size: 16px; line-height: 24px; color: var(--ink-700); }
   body.t-printing .t-print-area .t-result { border: 0; border-radius: 0; }
   body.t-printing .t-print-area .t-result-head { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+/* Báo cáo điều trị (TreatmentRoom.jsx): chỉ định của bác sĩ ở trên, ô chọn kỹ thuật đã làm, ghi chú từng kỹ thuật */
+.bc-body { gap: 20px; }
+.bc-order { padding: 16px 20px; border-left: 4px solid var(--green-600); border-radius: 12px; background: var(--green-100); display: flex; flex-direction: column; gap: 10px; }
+.bc-order-head { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; justify-content: space-between; }
+.bc-order-title { margin: 0; display: inline-flex; align-items: center; gap: 8px; font-size: 16px; line-height: 24px; font-weight: 700; color: var(--green-700); }
+.bc-order-doctor { font-size: 15px; color: var(--ink-700); }
+.bc-order-kinds { display: flex; flex-wrap: wrap; gap: 8px; }
+.bc-pill { display: inline-flex; align-items: center; padding: 4px 12px; border-radius: 999px; background: var(--surface-card); border: 1px solid var(--green-600); font-size: 15px; font-weight: 700; color: var(--green-700); }
+.bc-dl { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 8px 24px; }
+.bc-dl dt { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--ink-500); }
+.bc-dl dd { margin: 2px 0 0; color: var(--ink-900); font-weight: 600; line-height: 22px; white-space: pre-line; overflow-wrap: anywhere; }
+.bc-kinds { margin: 0; padding: 0; border: 0; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.bc-kinds > legend { padding: 0; margin-bottom: 8px; }
+.bc-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.bc-tile { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 10px 14px; border: 2px solid var(--line-strong); border-radius: 14px; background: var(--surface-card); font: inherit; text-align: left; color: var(--ink-900); cursor: pointer; transition: border-color 0.15s ease, background-color 0.15s ease; }
+.bc-tile:hover { border-color: var(--green-600); }
+.bc-tile.on { border-color: var(--green-600); background: var(--green-100); }
+.bc-tile .t-check { flex-shrink: 0; width: 26px; height: 26px; border-radius: 7px; }
+.bc-tile-icon { flex-shrink: 0; color: var(--green-700); }
+.bc-tile-text { min-width: 0; display: flex; flex-direction: column; }
+.bc-tile-label { font-size: 16px; line-height: 22px; font-weight: 700; }
+.bc-tile-tag { font-size: 13px; line-height: 18px; font-weight: 600; color: var(--green-700); }
+.bc-notes { display: flex; flex-direction: column; gap: 14px; }
+.bc-note { padding-top: 16px; border-top: 1px solid var(--line-soft); }
+.bc-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; }
+@media (max-width: 600px) {
+  .bc-tiles { grid-template-columns: minmax(0, 1fr); }
+  .bc-actions { flex-direction: column-reverse; }
+  .bc-actions .t-btn { justify-content: center; }
 }
