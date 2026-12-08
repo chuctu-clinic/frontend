@@ -1,4 +1,5 @@
 import { CLINIC, fmtDate, shortTime, weekday } from '../../../shared/lib/format.js';
+import { Barcode } from '../../components/Barcode.jsx';
 
 // Phiếu khám theo màn "Đặt lịch 4 · Phiếu khám" của prototype (VeKham.dc.html)
 
@@ -87,6 +88,14 @@ export function Ticket({ appt, meta }) {
       </div>
 
       <div className="bk-details">
+        {/* Mã vạch chứa mã phiếu: quầy tiếp nhận quét bằng máy quét để mở thẳng bước check-in */}
+        {waiting && (
+          <div className="bk-barcode">
+            <Barcode value={appt.ticketCode} label={`Mã vạch phiếu khám ${appt.ticketCode}`} />
+            <p>{appt.ticketCode}</p>
+            <p className="bk-barcode-note">Cô chú đưa mã vạch này cho quầy tiếp nhận quét để check-in.</p>
+          </div>
+        )}
         <dl className="a-dl">
           {rows.map(([dt, dd]) => (
             <div key={dt}>

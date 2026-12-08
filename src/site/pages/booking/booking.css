@@ -247,6 +247,12 @@
 .bk-details .a-dl > div { padding: 13px 0; gap: 4px 16px; }
 .bk-details .a-dl dt { flex-basis: 168px; font-size: 17px; line-height: 27px; }
 .bk-details .a-dl dd { flex-basis: 200px; line-height: 27px; font-weight: 700; }
+/* Mã vạch phiếu khám: nền trắng, lề trắng có sẵn trong SVG để máy quét đọc được cả trên màn hình điện thoại.
+   SVG có viewBox nên co theo khung phiếu ở màn hẹp mà giữ nguyên tỉ lệ vạch, không phải cuộn ngang. */
+.bk-barcode { margin: 8px 0 12px; padding: 16px 8px 14px; display: flex; flex-direction: column; align-items: center; gap: 4px; background: #fff; border: 1px solid var(--line-soft); border-radius: 12px; }
+.bk-barcode svg { display: block; width: 100%; max-width: 468px; height: 96px; }
+.bk-barcode p { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: 1px; color: #000; }
+.bk-barcode .bk-barcode-note { font-size: 16px; font-weight: 400; letter-spacing: 0; color: var(--ink-700); text-align: center; }
 .bk-counter { margin-top: 20px !important; display: flex; gap: 12px; align-items: flex-start; font-size: 18px; line-height: 28px; color: var(--ink-900); }
 .bk-counter svg { flex-shrink: 0; margin-top: 2px; color: var(--alert-700); }
 
@@ -277,6 +283,7 @@
 @media (max-width: 700px) {
   .bk-top, .bk-main { padding-left: 20px; padding-right: 20px; }
   .bk-details { padding: 8px 20px 24px; }
+  .bk-barcode { margin-left: -12px; margin-right: -12px; padding-left: 0; padding-right: 0; }
   .bk-time { font-size: 40px; line-height: 52px; }
   .bk-actions > * { flex: 1 1 100%; }
   .bk-actions .a-btn-danger-ghost { margin-left: 0; }
