@@ -12,6 +12,7 @@ import { FieldError } from '../../components/fields.jsx';
 import { TDialog } from '../../components/dialogs.jsx';
 import { ResultDialog } from '../../components/records/ResultSheet.jsx';
 import { clock, kindLabels } from '../../components/visit/VisitSummary.jsx';
+import { isOffShiftError } from '../../lib/duty.js';
 
 const NO_HISTORY = { lines: HISTORY_ITEMS.map(() => null), extra: [] };
 const EMPTY = { symptoms: '', prelimDiagnosis: '', pulse: '', bpTop: '', bpBottom: '', history: NO_HISTORY, treatmentKinds: [], treatmentOther: '', treatmentOrder: '', technicianId: '' };
@@ -499,7 +500,8 @@ export default function ExamForm() {
               role="TECHNICIAN"
               value={f.technicianId}
               onChange={(val) => setForm((x) => ({ ...(x || EMPTY), technicianId: val }))}
-              error={shown.technicianId || error?.fields?.technicianId}
+              // Lỗi hết ca của server đứng trước lỗi "Vui lòng chọn" (ô chọn đã bị bỏ trống sau lỗi này)
+              error={isOffShiftError(error?.fields?.technicianId) ? error.fields.technicianId : shown.technicianId || error?.fields?.technicianId}
             />
           </div>
         </fieldset>
