@@ -18,6 +18,7 @@ import DoctorQueue from './pages/staff/DoctorQueue.jsx';
 import ExamForm from './pages/staff/ExamForm.jsx';
 import TreatmentRoom from './pages/staff/TreatmentRoom.jsx';
 import AccountInfo from './pages/staff/AccountInfo.jsx';
+import DutyRoster from './pages/staff/DutyRoster.jsx';
 
 import Dashboard from './pages/admin/Dashboard.jsx';
 import Accounts from './pages/admin/Accounts.jsx';
@@ -96,6 +97,7 @@ export default function StaffApp() {
         <Route path="benh-nhan" element={only(['RECEPTIONIST', 'DOCTOR'], <Patients />)} />
         <Route path="benh-nhan/:id" element={<PatientDetail />} />
         <Route path="phieu-kham/:appointmentId/ket-qua" element={<RecordForm />} />
+        <Route path="lich-truc" element={<DutyRoster />} />
         <Route path="tai-khoan" element={<AccountInfo />} />
         <Route path="*" element={<Empty title="Không tìm thấy trang">Đường dẫn này không có trong khu vực nội bộ.</Empty>} />
       </Route>

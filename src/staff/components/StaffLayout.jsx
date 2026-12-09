@@ -13,11 +13,12 @@ const QUEUE = { to: '/noi-bo/hang-doi', label: 'Hàng đợi', icon: 'queue' };
 const PATIENTS = { to: '/noi-bo/benh-nhan', label: 'Hồ sơ bệnh nhân', icon: 'users', end: true };
 const EXAM = { to: '/noi-bo/kham-benh', label: 'Khám bệnh', icon: 'file' };
 const TREATMENT = { to: '/noi-bo/dieu-tri', label: 'Điều trị', icon: 'check' };
+const DUTY = { to: '/noi-bo/lich-truc', label: 'Lịch trực', icon: 'clock' };
 
 const NAV = {
-  RECEPTIONIST: [SCHEDULE, QUEUE, PATIENTS],
-  DOCTOR: [EXAM, QUEUE, PATIENTS],
-  TECHNICIAN: [TREATMENT, QUEUE],
+  RECEPTIONIST: [SCHEDULE, QUEUE, PATIENTS, DUTY],
+  DOCTOR: [EXAM, QUEUE, PATIENTS, DUTY],
+  TECHNICIAN: [TREATMENT, QUEUE, DUTY],
   ADMIN: [
     { to: '/noi-bo/quan-tri', label: 'Tổng quan', icon: 'dashboard', end: true },
     SCHEDULE,
@@ -25,6 +26,7 @@ const NAV = {
     EXAM,
     TREATMENT,
     PATIENTS,
+    DUTY,
     { to: '/noi-bo/quan-tri/bai-viet', label: 'Quản lý bài viết', icon: 'news' },
     { to: '/noi-bo/quan-tri/tai-khoan', label: 'Quản lý tài khoản', icon: 'userPlus' },
   ],
