@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../../shared/lib/api.js';
 import { useAsync } from '../../shared/lib/hooks.js';
-import { Alert, ErrorAlert } from '../../shared/ui/ui.jsx';
+import { ErrorAlert } from '../../shared/ui/ui.jsx';
 import { TDialog } from './dialogs.jsx';
 import { FieldError, TPicker } from './fields.jsx';
 import { isOffShiftError, optionsNotice } from '../lib/duty.js';
@@ -39,7 +39,11 @@ export function StaffSelect({ id, role, value, onChange, error, label = LABELS[r
       <label htmlFor={id} className="t-label">
         {label} <span className="t-req">*</span>
       </label>
-      {notice && <Alert type="warning">{notice}</Alert>}
+      {notice && (
+        <div role="status" className="t-tint-gold" style={{ padding: '14px 20px', fontWeight: 600 }}>
+          {notice}
+        </div>
+      )}
       <TPicker id={id} value={value} onChange={onChange} items={items} busy={loading} aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-err` : undefined} />
       <FieldError id={`${id}-err`}>{error}</FieldError>
       <ErrorAlert error={loadError} />
