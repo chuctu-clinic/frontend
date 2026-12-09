@@ -1,34 +1,55 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { api } from '../../shared/lib/api.js';
 import { useAsync } from '../../shared/lib/hooks.js';
 import { ErrorAlert } from '../../shared/ui/ui.jsx';
 import { Summary, TDialog } from './dialogs.jsx';
 import { FieldError, TPicker } from './fields.jsx';
+import { isOffShiftError, optionsNotice } from '../lib/duty.js';
 
 // Chọn người phụ trách bệnh nhân: lễ tân chọn bác sĩ khám, bác sĩ chọn kỹ thuật viên điều trị
 
 const LABELS = { DOCTOR: 'Bác sĩ khám', TECHNICIAN: 'Kỹ thuật viên điều trị' };
 
-/** Danh sách bác sĩ hoặc kỹ thuật viên đang hoạt động, dạng items của TPicker. */
+/** Danh sách bác sĩ hoặc kỹ thuật viên (chỉ người trực ca hiện tại khi ca đã có lịch), dạng items của TPicker. */
 export function useStaffOptions(role) {
-  const { data, error, loading } = useAsync(() => api.get(`/staff/staff-options?role=${role}`), [role]);
+  const { data, error, loading, reload } = useAsync(() => api.get(`/staff/staff-options?role=${role}`), [role]);
   const items = (data?.staff || []).map((s) => ({ value: s.id, label: s.fullName }));
-  return { items, error, loading };
+  return { items, error, loading, scheduled: Boolean(data?.scheduled), shift: data ? (data.shift ?? null) : undefined, reload };
 }
 
-/** Ô chọn bác sĩ / kỹ thuật viên (role: DOCTOR | TECHNICIAN). error: lỗi trường từ server; exclude: id không đưa vào danh sách. */
+/** Ô chọn bác sĩ / kỹ thuật viên (role: DOCTOR | TECHNICIAN). error: câu lỗi trường từ server. exclude: id không cho chọn. */
 export function StaffSelect({ id, role, value, onChange, error, label = LABELS[role], exclude }) {
-  const { items: all, error: loadError, loading } = useStaffOptions(role);
-  const items = exclude ? all.filter((o) => o.value !== exclude) : all;
+  const { items: all, error: loadError, loading, scheduled, shift, reload } = useStaffOptions(role);
+  const items = exclude ? all.filter((i) => i.value !== exclude) : all;
+  const notice = loading || shift === undefined ? null : optionsNotice(role, { scheduled, shift }, { emptyAfterExclude: items.length === 0 });
+  // Người đã hết ca: tải lại danh sách và bỏ lựa chọn, mỗi lỗi một lần
+  const handled = useRef(null);
+  useEffect(() => {
+    if (!isOffShiftError(error)) {
+      handled.current = null;
+      return;
+    }
+    if (handled.current === error) return;
+    handled.current = error;
+    reload();
+    onChange('');
+  }, [error]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="t-field" style={{ gap: 10 }}>
       <label htmlFor={id} className="t-label">
         {label} <span className="t-req">*</span>
       </label>
+      {notice && (
+        <div role="status" className="t-tint-gold" style={{ padding: '14px 20px', fontWeight: 600 }}>
+          {notice}
+        </div>
+      )}
       {!loading && !loadError && items.length === 0 ? (
-        <p id={id} className="t-dashed" style={{ margin: 0 }}>
-          {exclude ? `Chưa có ${role === 'DOCTOR' ? 'bác sĩ' : 'kỹ thuật viên'} nào khác đang hoạt động.` : `Chưa có ${role === 'DOCTOR' ? 'bác sĩ' : 'kỹ thuật viên'} nào đang hoạt động.`}
-        </p>
+        scheduled && shift ? null : (
+          <p id={id} className="t-dashed" style={{ margin: 0 }}>
+            {exclude ? `Chưa có ${role === 'DOCTOR' ? 'bác sĩ' : 'kỹ thuật viên'} nào khác đang hoạt động.` : `Chưa có ${role === 'DOCTOR' ? 'bác sĩ' : 'kỹ thuật viên'} nào đang hoạt động.`}
+          </p>
+        )
       ) : (
         <TPicker id={id} value={value} onChange={onChange} items={items} busy={loading} aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-err` : undefined} />
       )}

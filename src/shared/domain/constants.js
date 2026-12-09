@@ -35,3 +35,9 @@ export const RELATIONSHIPS = {
 // Giờ nhận bệnh (giờ Việt Nam), tất cả các ngày: chỉ check-in trong khoảng này, từ 16:30 là đóng cửa.
 // Từ noShowCancel, phiếu trong ngày còn Chưa đến tự chuyển sang Đã huỷ.
 export const RECEIVING_HOURS = { open: '08:00', close: '16:30', label: '8:00 – 16:30', noShowCancel: '17:00' };
+
+// Ca trực (giờ Việt Nam), bản sao của Shift ở backend.
+export const DUTY_SHIFTS = {
+  MORNING: { label: 'Sáng', start: '08:00', end: '12:00' },
+  AFTERNOON: { label: 'Chiều', start: '12:00', end: '16:30' },
+};
