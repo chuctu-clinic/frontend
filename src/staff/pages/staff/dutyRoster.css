@@ -3,43 +3,103 @@
 /* Thanh tuần: ‹ Tuần … › Tuần này, bên phải nút chép lịch của admin */
 .lt-bar { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; justify-content: space-between; }
 .lt-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.lt-title { margin: 0; min-width: 230px; text-align: center; font-family: var(--font-serif); font-size: 20px; line-height: 24px; font-weight: 700; color: var(--ink-900); }
+/* Dòng báo sau khi chép lịch, có nút Hoàn tác bên phải */
+.lt-notice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 10px 12px 10px 20px; font-weight: 600; }
+.lt-notice > span { padding: 4px 0; }
+.lt-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+/* Tiêu đề tuần là nút mở bộ chọn tuần */
+.lt-picker { position: relative; }
+.lt-title { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 250px; min-height: 44px; margin: 0; padding: 0 12px; border: 2px solid transparent; border-radius: 12px; background: none; font-family: var(--font-serif); font-size: 20px; line-height: 24px; font-weight: 700; color: var(--ink-900); cursor: pointer; }
+.lt-title svg { color: var(--green-700); transition: transform 0.15s ease; }
+.lt-title:hover:not(:disabled) { background: var(--surface-card); border-color: var(--line-strong); }
+.lt-title[aria-expanded='true'] { background: var(--surface-card); border-color: var(--green-600); }
+.lt-title[aria-expanded='true'] svg { transform: rotate(180deg); }
 
-/* Lịch tuần: không bao giờ cuộn ngang. Khung (thẻ) rộng từ 712px: bảng 7 cột ngày; hẹp hơn: mỗi ngày một khối */
-.lt-card { overflow: hidden; container-type: inline-size; }
-.lt-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 13px; line-height: 18px; color: var(--ink-700); }
-.lt-table th,
-.lt-table td { border: 1px solid var(--line-soft); padding: 8px 4px; vertical-align: top; text-align: left; overflow-wrap: break-word; }
-.lt-table tr > :first-child { border-left: 0; padding-left: 8px; }
-.lt-table tr > :last-child { border-right: 0; }
-.lt-table thead th { border-top: 0; background: var(--surface-200); font-weight: 700; color: var(--ink-900); }
-.lt-table tbody tr:last-child > * { border-bottom: 0; }
-.lt-corner { width: 52px; }
-.lt-shift { background: var(--surface-100); font-weight: 700; color: var(--ink-900); }
-.lt-shift small { display: block; font-size: 11px; line-height: 15px; font-weight: 500; color: var(--ink-500); }
+/* Bộ lịch: thẻ nổi dưới tiêu đề tuần, mỗi hàng một tuần (thứ Hai đầu hàng) */
+.lt-cal { position: absolute; top: calc(100% + 8px); left: 50%; z-index: 40; width: 340px; max-width: calc(100vw - 32px); transform: translateX(-50%); padding: 14px; border: 1px solid var(--line-strong); border-radius: 16px; background: var(--surface-card); box-shadow: 0 18px 40px -18px rgba(42, 33, 24, 0.45); }
+.lt-cal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.lt-cal-nav { display: inline-grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--line-soft); border-radius: 10px; background: var(--surface-card); color: var(--green-700); cursor: pointer; }
+.lt-cal-nav:hover { background: var(--green-100); }
+.lt-cal-month { flex: 1; min-height: 36px; border: 0; border-radius: 10px; background: none; font-family: var(--font-serif); font-size: 17px; font-weight: 700; color: var(--ink-900); cursor: pointer; }
+.lt-cal-month:hover { background: var(--surface-200); }
 
-/* Cột hôm nay nền nhạt; ô của ca đang diễn ra viền xanh */
-.lt-table .lt-today { background: var(--green-100); }
-.lt-today-tag { display: block; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--green-700); }
-.lt-table td.lt-now { outline: 3px solid var(--green-600); outline-offset: -3px; }
+.lt-cal-grid { width: 100%; border-collapse: separate; border-spacing: 0 3px; table-layout: fixed; }
+.lt-cal-grid th { padding: 4px 0 6px; font-size: 12px; font-weight: 700; color: var(--ink-500); text-align: center; }
+.lt-cal-grid td { padding: 0; text-align: center; }
+/* Cả hàng tuần tô màu: bo tròn hai đầu hàng */
+.lt-cal-week td:first-child { border-radius: 10px 0 0 10px; }
+.lt-cal-week td:last-child { border-radius: 0 10px 10px 0; }
+.lt-cal-week.is-hover td { background: var(--surface-200); }
+.lt-cal-week.is-selected td { background: var(--green-100); }
+.lt-cal-week.is-selected td:first-child { box-shadow: inset 3px 0 0 var(--green-600); }
+.lt-cal-day { width: 100%; height: 38px; border: 0; border-radius: 10px; background: none; font: inherit; font-size: 14px; font-weight: 600; color: var(--ink-900); cursor: pointer; }
+.lt-cal-day.is-out { color: var(--ink-500); font-weight: 500; opacity: 0.7; }
+.lt-cal-day.is-today { box-shadow: inset 0 0 0 2px var(--green-600); color: var(--green-700); font-weight: 800; }
+.lt-cal-week.is-selected .lt-cal-day { color: var(--green-700); }
 
-/* Trong ô: nhãn vai trò nhỏ, dưới là mỗi người một dòng (tên dài quá cột mới xuống dòng ở dấu cách) */
-.lt-role + .lt-role { margin-top: 6px; }
-.lt-abbr { font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: 0.02em; color: var(--ink-500); }
-.lt-name { display: block; }
-.lt-table .lt-name { letter-spacing: -0.01em; }
-.lt-me { background: var(--gold-100); color: var(--ink-900); font-weight: 700; border-radius: 4px; padding: 0 3px; margin: 0 -3px; }
-.lt-empty { color: var(--ink-500); font-style: italic; }
+.lt-cal-months { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 4px 0; }
+.lt-cal-mo { min-height: 44px; border: 1px solid var(--line-soft); border-radius: 10px; background: none; font: inherit; font-size: 14px; font-weight: 600; color: var(--ink-900); cursor: pointer; }
+.lt-cal-mo:hover { background: var(--surface-200); }
+.lt-cal-mo.is-current { background: var(--green-100); border-color: var(--green-600); color: var(--green-700); }
+
+.lt-cal-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--line-soft); }
+.lt-cal-key { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-500); }
+.lt-cal-swatch { width: 14px; height: 14px; border-radius: 4px; background: var(--green-100); box-shadow: inset 3px 0 0 var(--green-600); }
+.lt-cal-today { min-height: 34px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface-card); font: inherit; font-size: 13px; font-weight: 700; color: var(--green-700); cursor: pointer; }
+.lt-cal-today:hover { background: var(--green-100); }
+
+/* Lịch tuần: mỗi ngày một hàng [ngày | ca sáng | ca chiều]; thẻ hẹp hơn 640px thì hai ca xếp chồng. Không cuộn ngang. */
+.lt-card { overflow: clip; container-type: inline-size; }
+.lt-head,
+.lt-day { display: grid; grid-template-columns: 124px minmax(0, 1fr) minmax(0, 1fr); gap: 12px; padding: 14px 20px; }
+/* Hàng tiêu đề cột: dính trên đầu khi cuộn (overflow: clip của thẻ không chặn sticky) */
+.lt-head { position: sticky; top: 0; z-index: 2; align-items: stretch; padding-top: 12px; padding-bottom: 12px; background: var(--surface-200); border-bottom: 1px solid var(--line-strong); }
+.lt-head-day { align-self: center; font-size: 14px; line-height: 20px; font-weight: 700; color: var(--ink-500); }
+.lt-head-shift { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px 12px 8px; border: 1px solid var(--line-soft); border-top-width: 4px; border-radius: 10px; background: var(--surface-card); text-align: center; }
+.lt-head-shift b { font-size: 16px; line-height: 22px; font-weight: 700; color: var(--ink-900); }
+.lt-head-shift small { font-size: 13px; line-height: 18px; font-weight: 600; color: var(--ink-500); }
+.lt-head-morning { border-top-color: var(--gold-500); }
+.lt-head-afternoon { border-top-color: var(--green-600); }
+.lt-days { list-style: none; margin: 0; padding: 0; }
+.lt-day { border-top: 1px solid var(--line-soft); align-items: start; }
+.lt-day.lt-today { background: var(--green-100); }
+
+.lt-dayhead { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; margin: 0; padding-top: 10px; font-size: 16px; line-height: 22px; font-weight: 700; color: var(--ink-900); }
+.lt-date { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--ink-500); }
+.lt-badge { margin-top: 4px; padding: 0 10px; border-radius: 999px; background: var(--green-700); font-size: 12px; line-height: 22px; font-weight: 600; color: var(--on-brand); }
+
+/* Khối một ca: dòng đầu (tên ca khi xếp chồng, tổng số người, nhãn đang trực, nút Sửa bên phải), dưới là từng vai trò */
+.lt-shift { min-width: 0; min-height: 100%; padding: 10px 14px 14px; border: 1px solid var(--line-soft); border-radius: 12px; background: var(--surface-card); }
+.lt-shift.lt-now { border-color: var(--green-600); box-shadow: inset 0 0 0 2px var(--green-600); }
+.lt-shift-top { display: flex; align-items: center; gap: 10px; min-height: 30px; margin-bottom: 8px; }
+.lt-shift-top .lt-edit { margin-left: auto; }
+/* Khung rộng: tên ca đã ở hàng tiêu đề; đầu khối không còn gì để hiện (ca trống của ngày đã qua) thì ẩn */
+.lt-shift-top:not(:has(.lt-edit, .lt-now-tag, .lt-total)) { display: none; }
+.lt-shift-name { display: none; font-size: 14px; font-weight: 700; color: var(--ink-900); }
+.lt-shift-name small { font-size: 13px; font-weight: 500; color: var(--ink-500); }
+.lt-total { font-size: 13px; line-height: 20px; font-weight: 600; color: var(--ink-500); }
+.lt-now-tag { padding: 0 8px; border-radius: 999px; background: var(--green-700); font-size: 12px; line-height: 20px; font-weight: 600; color: var(--on-brand); white-space: nowrap; }
+
+.lt-roles { margin: 0; display: flex; flex-direction: column; gap: 12px; font-size: 14px; line-height: 20px; color: var(--ink-900); }
+.lt-role { display: flex; flex-direction: column; gap: 6px; }
+.lt-role dt { font-size: 13px; line-height: 20px; font-weight: 600; color: var(--ink-500); }
+.lt-count { display: inline-block; min-width: 20px; margin-left: 2px; padding: 0 6px; border-radius: 999px; background: var(--surface-200); font-size: 12px; line-height: 18px; font-weight: 700; text-align: center; color: var(--ink-700); }
+.lt-role dd { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+/* Thẻ tên: không xuống dòng giữa tên; tên dài hơn cả khối mới được cắt dòng */
+.lt-name { max-width: 100%; padding: 3px 10px; border: 1px solid var(--line-soft); border-radius: 999px; background: var(--surface-100); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Tên bấm được (Admin): rê chuột thì sáng lên, bấm mở chi tiết tài khoản */
+.lt-name-link { color: inherit; text-decoration: none; cursor: pointer; transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease, box-shadow 0.12s ease; }
+.lt-name-link:hover,
+.lt-name-link:focus-visible { border-color: var(--green-600); background: var(--green-100); color: var(--green-700); box-shadow: 0 2px 8px -4px rgba(42, 90, 50, 0.45); outline: none; }
+.lt-me { border-color: var(--gold-500); background: var(--gold-100); font-weight: 700; }
+.lt-empty { margin: 0; font-size: 14px; line-height: 20px; color: var(--ink-500); font-style: italic; }
 
 .lt-edit {
-  display: flex;
-  width: fit-content;
-  max-width: 100%;
+  display: inline-flex;
   align-items: center;
   gap: 4px;
-  margin-top: 8px;
-  min-height: 28px;
-  padding: 0 8px;
+  min-height: 30px;
+  padding: 0 10px;
   border: 1px solid var(--line-strong);
   border-radius: 8px;
   background: var(--surface-card);
@@ -50,23 +110,16 @@
   cursor: pointer;
 }
 .lt-edit:hover { background: var(--green-100); }
+/* Ca trống: viền nét đứt để nhận ra chỗ còn thiếu lịch */
+.lt-add { border-style: dashed; border-color: var(--green-600); }
 
-/* Khung hẹp: danh sách ngày, mỗi ngày hai ca (cạnh nhau nếu đủ chỗ) */
-.lt-stack { display: none; list-style: none; margin: 0; padding: 0; font-size: 15px; line-height: 22px; color: var(--ink-700); }
-.lt-day { padding: 12px 16px; border-top: 1px solid var(--line-soft); }
-.lt-day:first-child { border-top: 0; }
-.lt-day.lt-today { background: var(--green-100); }
-.lt-dayhead { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 16px; line-height: 24px; font-weight: 700; color: var(--ink-900); }
-.lt-badge { padding: 0 8px; border-radius: 999px; background: var(--green-700); font-size: 12px; line-height: 20px; font-weight: 600; color: var(--on-brand); }
-.lt-dayshifts { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; }
-.lt-dayshift { min-width: 0; padding: 8px 10px; border: 1px solid var(--line-soft); border-radius: 10px; background: var(--surface-card); overflow-wrap: break-word; }
-.lt-dayshift.lt-now { outline: 3px solid var(--green-600); outline-offset: -3px; }
-.lt-dayshift-name { margin-bottom: 4px; font-weight: 700; color: var(--ink-900); }
-.lt-dayshift-name small { font-size: 13px; font-weight: 500; color: var(--ink-500); }
-
-@container (max-width: 711px) {
-  .lt-table { display: none; }
-  .lt-stack { display: block; }
+@container (max-width: 639px) {
+  .lt-head { display: none; }
+  .lt-day { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 14px 16px; }
+  .lt-dayhead { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 0; }
+  .lt-badge { margin-top: 0; }
+  .lt-shift-top:not(:has(.lt-edit, .lt-now-tag, .lt-total)) { display: flex; }
+  .lt-shift-name { display: inline; }
 }
 
 /* Hộp thoại sửa ô: ba nhóm ô tích */
