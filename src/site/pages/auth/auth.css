@@ -435,7 +435,9 @@ a.a-btn-primary:hover { color: var(--on-brand); text-decoration: none; }
   inset: 0;
   z-index: 70;
   background: rgba(42, 33, 24, 0.55);
-  overflow-y: auto;
+  /* Lớp nền không cuộn: lăn chuột bên ngoài hộp thoại không làm gì; hộp thoại cao hơn màn hình thì cuộn bên trong */
+  overflow: hidden;
+  overscroll-behavior: contain;
   padding: 24px 20px;
   display: flex;
   align-items: flex-start;
@@ -445,18 +447,20 @@ a.a-btn-primary:hover { color: var(--on-brand); text-decoration: none; }
   margin: auto;
   width: 100%;
   max-width: 560px;
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   background: var(--surface-card);
   border: 1px solid var(--line-soft);
   border-radius: var(--radius-xl);
   box-shadow: 0 24px 60px rgba(42, 33, 24, 0.3);
-  overflow: hidden;
 }
 .a-dialog:focus { outline: none; }
 /* Hộp thoại gắn vào <body> nên không hưởng phần đặt lại lề của trang */
 .a-dialog h2,
 .a-dialog h3,
 .a-dialog p { margin: 0; }
-.a-dialog-head { padding: 24px 28px; background: var(--green-600); display: flex; align-items: center; gap: 16px; }
+.a-dialog-head { position: sticky; top: 0; z-index: 2; padding: 24px 28px; background: var(--green-600); display: flex; align-items: center; gap: 16px; }
 .a-dialog-head h2 { flex-grow: 1; font-family: var(--font-serif); font-size: 25px; line-height: 34px; font-weight: 700; color: var(--on-brand); }
 .a-dialog-close {
   display: inline-flex;

@@ -50,7 +50,7 @@ function ConfirmNewPatient({ idPrefix, body, family, pending, onConfirm, onBack 
   const headRef = useRef(null);
   // Vào bước xác nhận: đưa focus lên tiêu đề để trình đọc màn hình đọc từ đầu và khung cuộn về đầu hộp thoại
   useEffect(() => {
-    headRef.current?.closest('.t-dialog-backdrop')?.scrollTo({ top: 0 });
+    headRef.current?.closest('.t-dialog')?.scrollTo({ top: 0 });
     headRef.current?.focus({ preventScroll: true });
   }, []);
   const phone = spacedPhone(body.phone);

@@ -446,9 +446,10 @@
 .t-menu-item:disabled:hover { background: transparent; }
 
 /* ---------- Hộp thoại ---------- */
-.t-dialog-backdrop { position: fixed; inset: 0; z-index: 90; background: rgba(42, 33, 24, 0.58); overflow-y: auto; padding: 24px 20px; display: flex; align-items: flex-start; justify-content: center; }
-.t-dialog { margin: auto; width: 100%; background: var(--surface-card); border: 1px solid var(--line-soft); border-radius: 28px; box-shadow: 0 24px 60px rgba(42, 33, 24, 0.32); overflow: hidden; }
-.t-dialog-head { padding: 20px 28px; display: flex; align-items: center; gap: 16px; background: var(--green-600); }
+/* Lớp nền không cuộn: lăn chuột bên ngoài hộp thoại không làm gì; hộp thoại cao hơn màn hình thì cuộn bên trong */
+.t-dialog-backdrop { position: fixed; inset: 0; z-index: 90; background: rgba(42, 33, 24, 0.58); overflow: hidden; overscroll-behavior: contain; padding: 24px 20px; display: flex; align-items: flex-start; justify-content: center; }
+.t-dialog { margin: auto; width: 100%; max-height: 100%; overflow-y: auto; overscroll-behavior: contain; background: var(--surface-card); border: 1px solid var(--line-soft); border-radius: 28px; box-shadow: 0 24px 60px rgba(42, 33, 24, 0.32); }
+.t-dialog-head { position: sticky; top: 0; z-index: 2; padding: 20px 28px; display: flex; align-items: center; gap: 16px; background: var(--green-600); }
 .t-dialog-head.gold { background: #8a6012; }
 .t-dialog-head.red { background: #90372a; }
 .t-dialog-head h2 { flex-grow: 1; min-width: 0; font-family: var(--font-serif); font-size: 20px; line-height: 28px; font-weight: 700; color: #fff; }
@@ -671,7 +672,7 @@ html.t-vt-active::view-transition-new(root) { animation: none; }
 .t-role-admin { background: #c9963f; color: #2a2118; }
 
 /* Hộp thoại không có thanh màu: biểu tượng tròn bên trái */
-.a-modal { margin: auto; width: 100%; background: var(--surface-card); border-radius: 28px; box-shadow: var(--shadow-lg); padding: 36px; display: flex; flex-direction: column; gap: 22px; }
+.a-modal { margin: auto; width: 100%; max-height: 100%; overflow-y: auto; overscroll-behavior: contain; background: var(--surface-card); border-radius: 28px; box-shadow: var(--shadow-lg); padding: 36px; display: flex; flex-direction: column; gap: 22px; }
 .a-modal-head { display: flex; gap: 18px; align-items: flex-start; }
 .a-modal-icon { display: inline-flex; align-items: center; justify-content: center; width: 60px; height: 60px; border-radius: 999px; flex-shrink: 0; background: var(--green-100); color: var(--green-700); }
 .a-modal-icon.red { background: var(--alert-100); color: var(--alert-700); }
