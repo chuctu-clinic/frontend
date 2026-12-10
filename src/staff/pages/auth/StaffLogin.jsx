@@ -96,7 +96,7 @@ export default function StaffLogin() {
   };
 
   return (
-    <StaffShell title="Đăng nhập" illustration={<DoctorAvatar />} subtitle="Dùng email của tài khoản, cùng với mật khẩu.">
+    <StaffShell title="Đăng nhập" illustration={<DoctorAvatar />}>
       <form className="s-form" onSubmit={submit} noValidate>
         {user?.role === 'USER' && (
           <Alert>Cô chú đang đăng nhập tài khoản khách {user.fullName}. Đăng nhập nội bộ sẽ đăng xuất tài khoản này.</Alert>
