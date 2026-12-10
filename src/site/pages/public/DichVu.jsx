@@ -15,7 +15,8 @@ const SERVICES = [
     uses: ['Đau vai gáy, đau lưng, đau thần kinh toạ', 'Tê bì chân tay, mất ngủ kéo dài, đau đầu', 'Phục hồi di chứng sau tai biến'],
     duration: '30 phút/buổi',
     course: '2-3 buổi',
-    alt: 'Khu châm cứu của phòng khám',
+    photo: '/dich-vu/cham-cuu.webp',
+    alt: 'Bác sĩ châm kim vào huyệt trên lưng người bệnh',
   },
   {
     id: 'vat-ly-tri-lieu',
@@ -26,7 +27,8 @@ const SERVICES = [
     uses: ['Thoái hoá khớp gối, cứng khớp vai', 'Phục hồi sau chấn thương, sau bó bột', 'Tập đi lại cho người cao tuổi yếu chân'],
     duration: '30 phút/buổi',
     course: '2-3 buổi',
-    alt: 'Khu tập vật lý trị liệu',
+    photo: '/dich-vu/vat-ly-tri-lieu.jpg',
+    alt: 'Kỹ thuật viên tập vận động khớp gối cho người bệnh',
   },
   {
     id: 'xoa-bop',
@@ -37,7 +39,8 @@ const SERVICES = [
     uses: ['Mỏi cổ vai gáy do ngồi lâu', 'Co cứng cơ, chuột rút ban đêm', 'Khó ngủ, căng thẳng kéo dài'],
     duration: '30 phút/buổi',
     course: '3 buổi',
-    alt: 'Phòng xoa bóp bấm huyệt',
+    photo: '/dich-vu/xoa-bop.png',
+    alt: 'Bấm huyệt vùng lưng',
   },
   {
     id: 'boc-thuoc',
@@ -48,7 +51,8 @@ const SERVICES = [
     uses: ['Đau nhức xương khớp kéo dài, hay tái phát', 'Suy nhược cơ thể, ăn ngủ kém', 'Hỗ trợ hồi phục sau tai biến'],
     duration: '15 phút bắt mạch',
     course: '5-7 thang mỗi đợt',
-    alt: 'Quầy bốc thuốc Nam, thuốc Bắc của phòng khám',
+    photo: '/dich-vu/boc-thuoc.jpg',
+    alt: 'Các vị thuốc Nam, thuốc Bắc đựng trong bát gỗ',
   },
 ];
 
@@ -56,7 +60,7 @@ function ServiceBlock({ s, index }) {
   const alt = index % 2 === 1;
   const media = (
     <div className="i-split-media">
-      <img className="i-photo" style={{ height: 380 }} src="/mat-tien.jpg" alt={`${s.alt} (ảnh tạm)`} loading="lazy" />
+      <img className="i-photo" style={{ height: 380 }} src={s.photo} alt={s.alt} loading="lazy" />
     </div>
   );
   return (
