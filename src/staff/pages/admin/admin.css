@@ -245,3 +245,12 @@
 .db-next li { align-items: center; }
 .db-next-no { flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 999px; background: #e3b659; color: #2a2118; font-weight: 700; }
 .db-next-no.prio { background: #2f5f8f; color: #fff; }
+
+/* Chi tiết tài khoản: danh sách ca trực sắp tới */
+.ad-shifts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.ad-shift { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'day badge' 'name name'; align-items: center; column-gap: 8px; row-gap: 2px; padding: 10px 14px; border: 1px solid var(--line-soft); border-radius: 12px; background: var(--surface-card); }
+.ad-shift.is-now { border-color: var(--green-600); box-shadow: inset 0 0 0 1px var(--green-600); }
+.ad-shift-day { grid-area: day; font-weight: 700; color: var(--ink-900); white-space: nowrap; }
+.ad-shift-badge { grid-area: badge; padding: 0 10px; border-radius: 999px; background: var(--green-700); font-size: 12px; line-height: 22px; font-weight: 600; color: var(--on-brand); white-space: nowrap; }
+.ad-shift-name { grid-area: name; font-size: 15px; font-weight: 600; color: var(--green-700); }
+.ad-groups { display: flex; flex-direction: column; gap: 24px; min-width: 0; }

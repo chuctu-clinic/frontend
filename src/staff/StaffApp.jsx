@@ -22,6 +22,7 @@ import DutyRoster from './pages/staff/DutyRoster.jsx';
 
 import Dashboard from './pages/admin/Dashboard.jsx';
 import Accounts from './pages/admin/Accounts.jsx';
+import AccountDetail from './pages/admin/AccountDetail.jsx';
 import Posts from './pages/admin/Posts.jsx';
 import PostEditor from './pages/admin/PostEditor.jsx';
 import PostPreview from './pages/admin/PostPreview.jsx';
@@ -105,6 +106,7 @@ export default function StaffApp() {
       <Route element={<RequireStaff admin><StaffLayout /></RequireStaff>}>
         <Route path="quan-tri" element={<Dashboard />} />
         <Route path="quan-tri/tai-khoan" element={<Accounts />} />
+        <Route path="quan-tri/tai-khoan/:id" element={<AccountDetail />} />
         <Route path="quan-tri/bai-viet" element={<Posts />} />
         <Route path="quan-tri/bai-viet/moi" element={<PostEditor />} />
         <Route path="quan-tri/bai-viet/:id" element={<PostEditor />} />

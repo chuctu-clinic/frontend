@@ -79,7 +79,6 @@ export function PhoneField({ id, label = 'Số điện thoại', value, onChange
           type="tel"
           inputMode="numeric"
           maxLength={12}
-          placeholder="912345678"
           autoComplete="off"
           value={value}
           onChange={(e) => onChange(phoneDigits(e.target.value))}

@@ -65,7 +65,7 @@ function DoctorAvatar() {
   );
 }
 
-/** Tiếp tân và Admin đăng nhập bằng số điện thoại hoặc email và mật khẩu (BR.06). */
+/** Nhân viên nội bộ đăng nhập bằng email và mật khẩu (BR.06); số điện thoại chỉ dùng cho trang Người dùng. */
 export default function StaffLogin() {
   useDocumentTitle('Đăng nhập nội bộ');
   const { user, setUser } = useSession();
@@ -96,7 +96,7 @@ export default function StaffLogin() {
   };
 
   return (
-    <StaffShell title="Đăng nhập" illustration={<DoctorAvatar />} subtitle="Dùng số điện thoại hoặc email của tài khoản, cùng với mật khẩu.">
+    <StaffShell title="Đăng nhập" illustration={<DoctorAvatar />} subtitle="Dùng email của tài khoản, cùng với mật khẩu.">
       <form className="s-form" onSubmit={submit} noValidate>
         {user?.role === 'USER' && (
           <Alert>Cô chú đang đăng nhập tài khoản khách {user.fullName}. Đăng nhập nội bộ sẽ đăng xuất tài khoản này.</Alert>
@@ -105,8 +105,9 @@ export default function StaffLogin() {
           <Alert type="success">Đã đổi mật khẩu. Hãy đăng nhập bằng mật khẩu mới.</Alert>
         )}
         <TextInput
-          label="Số điện thoại hoặc email"
-          autoComplete="off"
+          label="Email"
+          type="email"
+          autoComplete="username"
           value={identifier}
           onChange={(e) => setIdentifier(e.target.value)}
           error={error?.fields?.identifier}
@@ -117,7 +118,7 @@ export default function StaffLogin() {
               <input
                 className="input"
                 type={showPw ? 'text' : 'password'}
-                autoComplete="new-password"
+                autoComplete="current-password"
                 value={password}
                 onChange={(e) => {
                   setPassword(e.target.value);

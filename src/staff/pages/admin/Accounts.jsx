@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Icon } from '../../../shared/ui/Icon.jsx';
 import { ErrorAlert, Loading } from '../../../shared/ui/ui.jsx';
 import { api, qs } from '../../../shared/lib/api.js';
@@ -10,7 +10,7 @@ import { TPicker } from '../../components/fields.jsx';
 import { Pager } from '../../components/Pager.jsx';
 import { NoticeDialog, PlainDialog } from '../../components/dialogs.jsx';
 import './admin.css';
-import { AccountDialog, ResetPasswordDialog, RolePasswordDialog } from './AccountDialogs.jsx';
+import { AccountDialog, ResetPasswordDialog } from './AccountDialogs.jsx';
 import { StatusIcon, StatusLegend } from './StatusIcon.jsx';
 
 const PER_PAGE = 10;
@@ -20,6 +20,8 @@ export const ROLE_ORDER = ['USER', 'RECEPTIONIST', 'DOCTOR', 'TECHNICIAN', 'ADMI
 export const STAFF = ['RECEPTIONIST', 'DOCTOR', 'TECHNICIAN', 'ADMIN'];
 
 const ROLE_ITEMS = ROLE_ORDER.map((r) => ({ value: r, label: ROLE_LABELS[r] }));
+// Người dùng (số điện thoại + mã) và nhân viên (email + mật khẩu) là hai loại tài khoản riêng: chỉ đổi qua lại giữa các vai trò nội bộ
+const STAFF_ROLE_ITEMS = ROLE_ITEMS.filter((i) => i.value !== 'USER');
 
 /** "0919770245" → "0919 770 245" */
 const fmtPhone = (p) => String(p || '').replace(/^(\d{4})(\d{3})(\d+)$/, '$1 $2 $3');
@@ -30,7 +32,7 @@ const ACCOUNT_STATUS = {
   locked: { icon: 'lock', tone: 'red', label: 'Đã khoá', note: 'Đã khoá, không đăng nhập được' },
 };
 
-function RowMenu({ a, self, open, onToggle, onEdit, onResetPassword, onLock, onUnlock }) {
+function RowMenu({ a, self, open, onToggle, onView, onEdit, onResetPassword, onLock, onUnlock }) {
   const ref = useDismiss(open, onToggle);
   const { menuRef, up } = useMenuPlacement(open, ref);
   return (
@@ -44,6 +46,10 @@ function RowMenu({ a, self, open, onToggle, onEdit, onResetPassword, onLock, onU
       </button>
       {open && (
         <div ref={menuRef} role="menu" aria-label={`Thao tác cho ${a.fullName}`} className={`t-menu ${up ? 'up' : 'down'}`} style={{ width: 240 }}>
+          <button type="button" role="menuitem" className="t-menu-item" onClick={onView}>
+            <Icon name="eye" size={22} />
+            Xem chi tiết
+          </button>
           {a.isActive && (
             <button type="button" role="menuitem" className="t-menu-item" onClick={onEdit}>
               <Icon name="edit" size={22} />
@@ -78,6 +84,7 @@ function RowMenu({ a, self, open, onToggle, onEdit, onResetPassword, onLock, onU
 export default function Accounts() {
   useDocumentTitle('Quản lý tài khoản');
   const { user, setUser } = useSession();
+  const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const [q, setQ] = useState('');
   const [query, setQuery] = useState('');
@@ -118,9 +125,7 @@ export default function Accounts() {
       setDialog({ type: 'roleOk', account: res.account });
       reload({ silent: true });
     } catch (err) {
-      if (err.code === 'PASSWORD_REQUIRED' || err.code === 'EMAIL_REQUIRED') {
-        setDialog({ type: 'rolePw', account: a, role: next, needsPassword: err.code === 'PASSWORD_REQUIRED' });
-      } else setError(err);
+      setError(err);
       reload({ silent: true });
     }
   };
@@ -246,7 +251,7 @@ export default function Accounts() {
                         )}
                       </div>
                       <div role="cell" className="t-td">
-                        {self ? (
+                        {self || a.role === 'USER' ? (
                           <span style={{ display: 'flex', alignItems: 'center', minHeight: 44, padding: '0 14px', fontWeight: 600, color: 'var(--ink-900)' }}>
                             {ROLE_LABELS[a.role]}
                           </span>
@@ -258,7 +263,7 @@ export default function Accounts() {
                             value={a.role}
                             // Chọn lại đúng vai trò đang có thì không làm gì (như <select> trước đây)
                             onChange={(r) => r !== a.role && changeRole(a, r)}
-                            items={ROLE_ITEMS}
+                            items={STAFF_ROLE_ITEMS}
                           />
                         )}
                       </div>
@@ -271,6 +276,10 @@ export default function Accounts() {
                           self={self}
                           open={menu === a.id}
                           onToggle={() => setMenu((m) => (m === a.id ? null : a.id))}
+                          onView={() => {
+                            setMenu(null);
+                            navigate(`/noi-bo/quan-tri/tai-khoan/${a.id}`);
+                          }}
                           onEdit={() => {
                             setMenu(null);
                             setDialog({ type: 'form', account: a });
@@ -316,22 +325,10 @@ export default function Accounts() {
             setNotice(
               isAdd
                 ? `Đã thêm tài khoản ${acc.fullName} với vai trò ${ROLE_LABELS[acc.role]}. ${
-                    STAFF.includes(acc.role) ? 'Tài khoản đăng nhập được ngay bằng số điện thoại và mật khẩu tạm.' : 'Người dùng đăng nhập bằng số điện thoại và mã xác nhận.'
+                    STAFF.includes(acc.role) ? 'Tài khoản đăng nhập được ngay bằng email và mật khẩu tạm.' : 'Người dùng đăng nhập bằng số điện thoại và mã xác nhận.'
                   }`
                 : `Đã lưu thông tin tài khoản ${acc.fullName}.`,
             );
-            reload({ silent: true });
-          }}
-        />
-      )}
-      {dialog?.type === 'rolePw' && (
-        <RolePasswordDialog
-          account={dialog.account}
-          role={dialog.role}
-          needsPassword={dialog.needsPassword}
-          onClose={() => setDialog(null)}
-          onDone={(acc) => {
-            setDialog({ type: 'roleOk', account: acc });
             reload({ silent: true });
           }}
         />

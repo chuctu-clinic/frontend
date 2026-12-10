@@ -136,7 +136,7 @@ src/
     components/         khung trang, hộp thoại, ô nhập dùng chung
 
   staff/                khu nội bộ, chạy ở /noi-bo/
-    pages/auth/         Đăng nhập nội bộ, quên và đổi mật khẩu
+    pages/auth/         Đăng nhập nội bộ (chỉ bằng email), quên và đổi mật khẩu
     pages/staff/        Lịch trong ngày, hàng đợi, hồ sơ bệnh nhân, phiếu kết quả
     pages/admin/        Tổng quan, quản lý tài khoản, quản lý bài viết
     components/         khung khu nội bộ, hộp thoại, lịch tháng, phân trang
