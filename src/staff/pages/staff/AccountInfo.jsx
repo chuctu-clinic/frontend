@@ -28,7 +28,7 @@ function ReadOnly({ id, label, children }) {
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** Hộp thoại xác minh email mới bằng mã 6 số (theo prototype "TiepTan-TaiKhoan"). */
-function EmailOtpDialog({ sent, onResent, onVerified, onClose }) {
+function EmailOtpDialog({ sent, currentPassword, onResent, onVerified, onClose }) {
   const [code, setCode] = useState('');
   const [error, setError] = useState(null);
   const [pending, setPending] = useState(false);
@@ -45,7 +45,7 @@ function EmailOtpDialog({ sent, onResent, onVerified, onClose }) {
     setResending(true);
     setError(null);
     try {
-      const res = await api.post('/staff/account/email', { email: sent.email });
+      const res = await api.post('/staff/account/email', { email: sent.email, currentPassword });
       onResent(res);
       setCode('');
       setWait(res.resendAfterSeconds ?? 60);
@@ -132,7 +132,7 @@ function EmailOtpDialog({ sent, onResent, onVerified, onClose }) {
 
 /** Thông tin cá nhân: sửa họ tên và email (email mới phải xác minh bằng mã); số điện thoại, vai trò, ngày tạo để xem. */
 function InfoForm({ user, setUser }) {
-  const [form, setForm] = useState({ name: user.fullName, email: user.email || '' });
+  const [form, setForm] = useState({ name: user.fullName, email: user.email || '', currentPassword: '' });
   const [tried, setTried] = useState(false);
   const [serverError, setServerError] = useState(null);
   const [pending, setPending] = useState(false);
@@ -146,8 +146,12 @@ function InfoForm({ user, setUser }) {
   const emailError =
     (tried && !EMAIL_RE.test(email) ? (email ? 'Email chưa đúng, ví dụ ten@email.com.' : 'Vui lòng nhập email.') : null) ||
     serverError?.fields?.email;
+  // Đổi email phải nhập mật khẩu hiện tại (email nhận mã quên mật khẩu và mã xác nhận thao tác quản trị)
+  const passwordError =
+    (tried && emailChanged && !form.currentPassword ? 'Vui lòng nhập mật khẩu hiện tại.' : null) || serverError?.fields?.currentPassword;
   const set = (k) => (e) => {
-    setForm((f) => ({ ...f, [k]: e.target.value }));
+    const value = typeof e === 'string' ? e : e.target.value;
+    setForm((f) => ({ ...f, [k]: value }));
     setDone(false);
     setServerError(null);
   };
@@ -163,7 +167,7 @@ function InfoForm({ user, setUser }) {
   const submit = async (e) => {
     e.preventDefault();
     setDone(false);
-    if (name.length < 2 || !EMAIL_RE.test(email)) {
+    if (name.length < 2 || !EMAIL_RE.test(email) || (emailChanged && !form.currentPassword)) {
       setTried(true);
       return;
     }
@@ -172,7 +176,7 @@ function InfoForm({ user, setUser }) {
     try {
       if (emailChanged) {
         // Email mới: gửi mã trước; họ tên lưu cùng lúc khi xác minh xong
-        setSent(await api.post('/staff/account/email', { email }));
+        setSent(await api.post('/staff/account/email', { email, currentPassword: form.currentPassword }));
       } else {
         await saveName();
         setTried(false);
@@ -190,7 +194,7 @@ function InfoForm({ user, setUser }) {
     setUser(updated);
     try {
       const latest = (await saveName()) || updated;
-      setForm({ name: latest.fullName, email: latest.email || '' });
+      setForm({ name: latest.fullName, email: latest.email || '', currentPassword: '' });
       setTried(false);
       setDone(true);
     } catch (err) {
@@ -243,6 +247,9 @@ function InfoForm({ user, setUser }) {
             <FieldError id="tk-email-loi">{emailError}</FieldError>
           </div>
         </div>
+        {emailChanged && (
+          <PasswordField id="tk-mk" label="Mật khẩu hiện tại" autoComplete="current-password" value={form.currentPassword} onChange={set('currentPassword')} error={passwordError} />
+        )}
         <div className="t-row">
           <ReadOnly id="tk-vt" label="Vai trò tài khoản">
             {ROLE_LABELS[user.role]}
@@ -251,7 +258,7 @@ function InfoForm({ user, setUser }) {
             {fmtDate(user.createdAt)}
           </ReadOnly>
         </div>
-        {serverError && !serverError.fields?.fullName && !serverError.fields?.email && <FieldError id="tk-loi">{serverError.message}</FieldError>}
+        {serverError && !serverError.fields?.fullName && !serverError.fields?.email && !serverError.fields?.currentPassword && <FieldError id="tk-loi">{serverError.message}</FieldError>}
         <div>
           <button type="submit" className="t-btn t-btn-primary t-btn-lg" disabled={pending} aria-busy={pending || undefined}>
             Lưu thông tin
@@ -259,7 +266,7 @@ function InfoForm({ user, setUser }) {
         </div>
       </form>
       {/* Ngoài <form>: sự kiện submit của React vẫn lan qua portal */}
-      {sent && <EmailOtpDialog sent={sent} onResent={setSent} onVerified={onVerified} onClose={() => setSent(null)} />}
+      {sent && <EmailOtpDialog sent={sent} currentPassword={form.currentPassword} onResent={setSent} onVerified={onVerified} onClose={() => setSent(null)} />}
     </>
   );
 }
