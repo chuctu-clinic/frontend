@@ -7,14 +7,15 @@ Website có hai khu dùng chung một ứng dụng:
 
 | Khu | Địa chỉ | Dành cho |
 | --- | --- | --- |
-| **Trang khách** | `/` | Người bệnh: xem thông tin, đăng ký, đặt lịch, xem phiếu khám và kết quả |
-| **Khu nội bộ** | `/noi-bo/` | Tiếp tân và Admin: lịch trong ngày, hàng đợi, hồ sơ, kết quả khám, bài viết, tài khoản |
+| **Trang khách** | `/` | Người bệnh: xem thông tin, đăng ký, đặt lịch, xem phiếu khám (có mã vạch), kết quả và hồ sơ qua mã QR |
+| **Khu nội bộ** | `/noi-bo/` | Tiếp tân, Bác sĩ, Kỹ thuật viên và Admin: lịch trong ngày, hàng đợi, khám bệnh, điều trị, hồ sơ, kết quả khám, lịch trực, bài viết, tài khoản |
 
 | | |
 | --- | --- |
 | **Công nghệ** | React 18, Vite, React Router |
 | **Soạn bài viết** | Tiptap, nhập nội dung từ file Word bằng mammoth |
 | **Đăng nhập bằng SMS** | Firebase Phone Auth (khi backend bật) |
+| **Mã vạch, mã QR** | jsbarcode (Code 128 trên phiếu khám), qrcode (phiếu kết quả) |
 
 ---
 
@@ -51,6 +52,14 @@ Mở trình duyệt:
 Khi chạy `npm run dev`, Vite tự chuyển mọi yêu cầu `/api` sang backend ở `localhost:4000`. Trình duyệt chỉ thấy một địa chỉ nên cookie đăng nhập hoạt động giống như khi chạy thật.
 
 Tài khoản để đăng nhập thử có trong README của backend (mục *Tài khoản mẫu*).
+
+### Kiểm thử
+
+```bash
+npm test      # node --test tests/*.test.js
+```
+
+Chỉ kiểm các hàm thuần (không có test giao diện): kiểm tra số điện thoại, tên che bớt trên màn hình chờ, nhận mã phiếu từ máy quét, lịch trực, sắp xếp Lịch trong ngày, chia hàng chờ theo bác sĩ trên màn hình chờ.
 
 ### Build bản chạy thật
 
@@ -124,7 +133,7 @@ src/
   shared/               dùng chung cho cả hai khu
     lib/                api (gọi server), session (phiên đăng nhập), format (ngày giờ),
                         hooks (useAsync, useDismiss, useModal, useMenuPlacement...)
-    ui/                 Icon, logo, nút, ô nhập, thông báo
+    ui/                 Icon, logo, nút, ô nhập, thông báo, Markdown, RecordQr (mã QR hồ sơ)
     domain/             hằng số nghiệp vụ, kiểm tra số điện thoại, danh mục tiền sử bệnh
     styles.css          CSS nền tảng theo Design System
 
@@ -132,17 +141,24 @@ src/
     pages/public/       Trang chủ, Giới thiệu, Dịch vụ, Hướng dẫn, Liên hệ, Tin tức
     pages/auth/         Đăng ký, đăng nhập bằng số điện thoại và mã 6 số
     pages/booking/      Đặt lịch 4 bước
-    pages/account/      Tài khoản, hồ sơ khám (tối đa 10), phiếu khám, kết quả, lịch sử
-    components/         khung trang, hộp thoại, ô nhập dùng chung
+    pages/account/      Tài khoản, hồ sơ khám (tối đa 10), phiếu khám, kết quả, lịch sử,
+                        trang tổng hợp hồ sơ /ho-so/:id (mở từ mã QR)
+    components/         khung trang, hộp thoại, ô nhập dùng chung, mã vạch phiếu khám
 
   staff/                khu nội bộ, chạy ở /noi-bo/
     pages/auth/         Đăng nhập nội bộ (chỉ bằng email), quên và đổi mật khẩu
-    pages/staff/        Lịch trong ngày, hàng đợi, hồ sơ bệnh nhân, phiếu kết quả
-    pages/admin/        Tổng quan, quản lý tài khoản, quản lý bài viết
-    components/         khung khu nội bộ, hộp thoại, lịch tháng, phân trang
+    pages/staff/        Lịch trong ngày (quét mã phiếu để check-in), hàng đợi, khám bệnh, điều trị,
+                        hồ sơ bệnh nhân, phiếu kết quả, lịch trực, màn hình phòng chờ, tài khoản
+    pages/admin/        Tổng quan, quản lý tài khoản (kèm trang chi tiết), quản lý bài viết
+    components/         khung khu nội bộ, hộp thoại, lịch tháng, phân trang, sơ đồ khung giờ,
+                        ô chọn bác sĩ/kỹ thuật viên theo lịch trực (StaffSelect)
       appointments/     check-in, huỷ, đổi giờ, thêm lịch khám
+      patients/         khoá hồ sơ
       records/          biểu mẫu và bản xem phiếu kết quả khám
+      visit/            tóm tắt lượt khám
+    lib/                hàm thuần: nhận mã quét, lịch trực, sắp xếp lịch, tên che bớt, trang đầu theo vai trò
 
+tests/                  test các hàm thuần (node --test)
 public/                 logo, ảnh mặt tiền, robots.txt
 Dockerfile, nginx.conf  build và phục vụ bằng nginx
 vercel.json             cấu hình khi đưa lên Vercel
@@ -174,10 +190,16 @@ vercel.json             cấu hình khi đưa lên Vercel
   | `a-` | biểu mẫu trang khách |
   | `b-`, `bk-` | đặt lịch |
   | `r-` | phiếu kết quả |
+  | `k-` | tài khoản bệnh nhân |
+  | `hs-` | trang hồ sơ mở từ mã QR |
+  | `lt-` | lịch trực |
+  | `qd-` | màn hình phòng chờ |
   | `h-` | trang chủ |
   | `i-` | trang thông tin |
   | `p-` | tin tức |
 
-- **Một phiên đăng nhập cho cả hai khu.** Khách và nhân viên dùng chung cookie `ct_session`. Trang nào dùng được do vai trò tài khoản quyết định. Một trình duyệt chỉ đăng nhập một tài khoản tại một thời điểm.
+- **Một phiên đăng nhập cho cả hai khu.** Khách và nhân viên dùng chung cookie `ct_session`. Trang nào dùng được do vai trò tài khoản quyết định. Một trình duyệt chỉ đăng nhập một tài khoản tại một thời điểm. Người dùng (bệnh nhân) và nhân viên là hai loại tài khoản riêng: nhân viên đăng nhập `/noi-bo/dang-nhap` chỉ bằng email; muốn xem hồ sơ khám của mình trên website thì dùng tài khoản Người dùng riêng.
+
+- **Chưa có cập nhật realtime.** Hàng đợi tự tải lại mỗi 15 giây, Khám bệnh và Điều trị mỗi 10 giây; Màn hình chờ và Tổng quan Admin cũng tự làm mới. Các trang khác phải tải lại.
 
 - **Menu thao tác trên bảng** dùng hook `useMenuPlacement` để tự chọn mở lên hay mở xuống theo chỗ trống thật, kể cả khi bảng nằm trong khung cuộn trên màn hình hẹp.
