@@ -342,9 +342,11 @@ export default function DoctorQueue() {
                                 Sửa chỉ định
                               </button>
                             )}
-                            <button type="button" className="t-btn t-btn-ghost" style={smallBtn} disabled={busy} onClick={() => setTransferring(v)}>
-                              Chuyển KTV
-                            </button>
+                            {v.status === 'WAITING_TREATMENT' && (
+                              <button type="button" className="t-btn t-btn-ghost" style={smallBtn} disabled={busy} onClick={() => setTransferring(v)}>
+                                Chuyển KTV
+                              </button>
+                            )}
                           </div>
                         </div>
                       </li>
