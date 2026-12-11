@@ -7,6 +7,7 @@ import { TSheet } from '../dialogs.jsx';
 import { fmtLeft, fmtStamp } from '../../lib/format.js';
 import { focusFirstError } from '../../../site/components/PatientFields.jsx';
 import { fromRecord, toPayload, validateRecord, editState } from './recordForm.js';
+import { useSession } from '../../../shared/lib/session.jsx';
 import { RecordFields } from './RecordFields.jsx';
 import { ResultDialog } from './ResultSheet.jsx';
 
@@ -23,7 +24,8 @@ export function EditRecordDialog({ record, patient, onClose, onSaved }) {
   const [error, setError] = useState(null);
   const errs = validateRecord(form);
   const shown = tried ? errs : {};
-  const st = editState(record, false);
+  const { user } = useSession();
+  const st = editState(record, false, user);
 
   const review = () => {
     setTried(true);

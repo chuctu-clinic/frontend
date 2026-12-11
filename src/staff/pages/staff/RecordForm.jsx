@@ -7,7 +7,7 @@ import { GENDERS, fmtDate, shortTime, todayVN } from '../../../shared/lib/format
 import { useAsync, useDocumentTitle } from '../../../shared/lib/hooks.js';
 import { fmtLeft, fmtStamp } from '../../lib/format.js';
 import { focusFirstError } from '../../../site/components/PatientFields.jsx';
-import { EMPTY_FORM, editState, fromRecord, toPayload, validateRecord } from '../../components/records/recordForm.js';
+import { EMPTY_FORM, editState, fromRecord, lockReason, toPayload, validateRecord } from '../../components/records/recordForm.js';
 import { EditRecordDialog } from '../../components/records/EditRecordDialog.jsx';
 import { HistoryTable } from '../../components/records/HistoryTable.jsx';
 import { RecordFields } from '../../components/records/RecordFields.jsx';
@@ -71,7 +71,7 @@ export default function RecordForm() {
   const current = form || (record && editing ? fromRecord(record) : creating ? prefilled(visit, location.state?.prefill, user) : EMPTY_FORM);
   const errs = validateRecord(current);
   const visitDate = record?.visitDate || todayVN();
-  const st = record ? editState(record, p.isLocked) : null;
+  const st = record ? editState(record, p.isLocked, user) : null;
   const setCurrent = (fn) => setForm((f) => fn(f || current));
 
   const review = () => {
@@ -111,7 +111,7 @@ export default function RecordForm() {
     setDialog(null);
   };
 
-  const savedState = saved ? editState(saved.record, p.isLocked) : null;
+  const savedState = saved ? editState(saved.record, p.isLocked, user) : null;
 
   return (
     <>
@@ -228,9 +228,7 @@ export default function RecordForm() {
             <span>
               {st.editable
                 ? `Phiếu này còn sửa được đến ${fmtStamp(st.until)} (còn ${fmtLeft(st.left)}).`
-                : p.isLocked
-                  ? 'Hồ sơ đã khoá nên không sửa được phiếu kết quả.'
-                  : `Phiếu đã khoá: đã quá 24 giờ kể từ lúc xác nhận (${fmtStamp(record.createdAt)}), không sửa được nữa.`}
+                : lockReason(record, p.isLocked, st, fmtStamp)}
             </span>
           </p>
           <div className="t-actions" style={{ gap: 12 }}>

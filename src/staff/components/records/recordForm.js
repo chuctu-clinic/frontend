@@ -68,9 +68,26 @@ export function validateRecord(f) {
   };
 }
 
-/** Còn sửa được không: chỉ trong 24 giờ kể từ lúc xác nhận, và hồ sơ chưa khoá. */
-export function editState(record, locked) {
+/** Người đang đăng nhập có phải người lập phiếu không; Quản trị viên sửa được mọi phiếu. */
+export function isRecordOwner(record, user) {
+  return Boolean(user) && (user.role === 'ADMIN' || String(record.recordedById) === String(user.id));
+}
+
+/**
+ * Còn sửa được không: chỉ trong 24 giờ kể từ lúc xác nhận, hồ sơ chưa khoá và người sửa là người lập phiếu (server cũng kiểm).
+ * owner: người đang đăng nhập có phải người lập phiếu.
+ */
+export function editState(record, locked, user) {
   const until = record.editableUntil ? new Date(record.editableUntil).getTime() : 0;
   const now = Date.now();
-  return { editable: !locked && now <= until, until, left: until - now };
+  const owner = isRecordOwner(record, user);
+  return { editable: !locked && now <= until && owner, owner, until, left: until - now };
+}
+
+/** Lý do không sửa được phiếu (khi editState báo không sửa được). fmtStamp: hàm định dạng giờ của trang. */
+export function lockReason(record, locked, st, fmtStamp) {
+  if (locked) return 'Hồ sơ đã khoá nên không sửa được phiếu kết quả.';
+  if (st.left < 0) return `Phiếu đã khoá: đã quá 24 giờ kể từ lúc xác nhận (${fmtStamp(record.createdAt)}), không sửa được nữa.`;
+  const by = record.recordedByName ? `bác sĩ ${record.recordedByName}` : 'bác sĩ khác';
+  return `Phiếu này do ${by} lập nên chỉ ${record.recordedByName ? 'bác sĩ đó' : 'người lập phiếu'} sửa được.`;
 }

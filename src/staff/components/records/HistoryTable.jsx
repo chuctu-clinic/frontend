@@ -2,9 +2,11 @@ import { Icon } from '../../../shared/ui/Icon.jsx';
 import { fmtDate } from '../../../shared/lib/format.js';
 import { fmtStamp } from '../../lib/format.js';
 import { editState } from './recordForm.js';
+import { useSession } from '../../../shared/lib/session.jsx';
 
 /** Lịch sử khám: ngày, chẩn đoán, bác sĩ và kỹ thuật viên điều trị, xem / sửa phiếu. */
 export function HistoryTable({ records, locked, onView, onEdit, onPrint, withVitals }) {
+  const { user } = useSession();
   const grid = { gridTemplateColumns: withVitals ? '210px minmax(0, 1fr) 150px 200px 190px' : `210px minmax(0, 1fr) 200px ${onPrint ? 230 : 190}px`, alignItems: 'start' };
   return (
     <div className="t-boxed t-scroll">
@@ -30,7 +32,7 @@ export function HistoryTable({ records, locked, onView, onEdit, onPrint, withVit
         </div>
         <div role="rowgroup" className="t-tbody">
           {records.map((r) => {
-            const st = editState(r, locked);
+            const st = editState(r, locked, user);
             return (
               <div key={r.id} role="row" className="t-tr" style={grid}>
                 <div role="cell" className="t-td">

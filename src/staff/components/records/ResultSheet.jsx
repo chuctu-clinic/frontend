@@ -6,7 +6,8 @@ import { HISTORY_ITEMS, parseHistory } from '../../../shared/domain/medicalHisto
 import { TSheet } from '../dialogs.jsx';
 import { RecordQr } from '../../../shared/ui/RecordQr.jsx';
 import { fmtLeft, fmtStamp } from '../../lib/format.js';
-import { editState } from './recordForm.js';
+import { editState, lockReason } from './recordForm.js';
+import { useSession } from '../../../shared/lib/session.jsx';
 
 const NOT_DONE = 'Không thực hiện.';
 
@@ -154,9 +155,10 @@ export function ResultSheet({ r, patient, preview }) {
  */
 export function ResultDialog({ record, patient, locked, draft, onEdit, onClose, onConfirm, pending }) {
   const titleId = useId();
+  const { user } = useSession();
   const confirm = Boolean(draft);
   const r = draft || record;
-  const st = record && !confirm ? editState(record, locked) : null;
+  const st = record && !confirm ? editState(record, locked, user) : null;
   const edits = record?.editHistory?.length || 0;
   const code = r.appointment?.ticketCode || r.ticketCode;
   return (
@@ -215,9 +217,7 @@ export function ResultDialog({ record, patient, locked, draft, onEdit, onClose, 
           <p className="t-tint-sand t-iconrow" style={{ gap: 10 }}>
             <Icon name="lock" size={22} />
             <span>
-              {locked
-                ? 'Hồ sơ đã khoá nên không sửa được phiếu kết quả.'
-                : `Phiếu đã khoá: đã quá 24 giờ kể từ lúc xác nhận (${fmtStamp(record.createdAt)}), không sửa được nữa.`}
+              {lockReason(record, locked, st, fmtStamp)}
             </span>
           </p>
         )}
