@@ -76,6 +76,9 @@ export default function Booking() {
   const [submitError, setSubmitError] = useState(null);
   const [pending, setPending] = useState(false);
   const topRef = useRef(null);
+  // Ngày do trang tự chọn (chưa phải cô chú bấm): hôm nay hết khung thì tự lùi sang ngày gần nhất còn khung trống
+  const autoPick = useRef(true);
+  const [skippedToday, setSkippedToday] = useState(false);
 
   const profiles = useAsync(() => api.get('/me/patients'), []);
   const availability = useAsync(() => (slotDate ? api.get(`/me/availability?date=${slotDate}`) : Promise.resolve(null)), [slotDate]);
@@ -84,6 +87,29 @@ export default function Booking() {
   useEffect(() => {
     if (meta?.today && !slotDate) setSlotDate(meta.today);
   }, [meta, slotDate]);
+
+  // Ngày tự chọn không còn khung nào đặt được (vd. hôm nay đã hết giờ nhận bệnh) thì chọn sẵn ngày kế tiếp, tối đa hết số ngày được đặt trước
+  useEffect(() => {
+    // Chỉ xét kết quả của đúng ngày đang chọn (lúc vừa đổi ngày, dữ liệu cũ còn giữ một nhịp)
+    if (!autoPick.current || !meta?.today || availability.loading || availability.data?.date !== slotDate) return;
+    if (availability.data.slots.some((x) => x.available)) {
+      autoPick.current = false;
+      return;
+    }
+    const next = addDays(slotDate, 1);
+    if (next > addDays(meta.today, meta.userMaxDays ?? 30)) {
+      autoPick.current = false;
+      return;
+    }
+    if (slotDate === meta.today) setSkippedToday(true);
+    setSlotDate(next);
+  }, [availability.data, availability.loading, slotDate, meta]);
+
+  /** Cô chú tự chọn ngày: thôi tự lùi ngày. */
+  const pickDate = (d) => {
+    autoPick.current = false;
+    setSlotDate(d);
+  };
 
   // Đặt lại từ phiếu đã huỷ: điền sẵn nội dung khám và người đi khám
   useEffect(() => {
@@ -205,7 +231,7 @@ export default function Booking() {
           </span>
           <div className="b-days" role="group" aria-labelledby="dl-ngay">
             {quickDays.map((d, i) => (
-              <button key={d} type="button" className="b-day" aria-pressed={slotDate === d} onClick={() => setSlotDate(d)}>
+              <button key={d} type="button" className="b-day" aria-pressed={slotDate === d} onClick={() => pickDate(d)}>
                 <span className="b-day-top">{fmtDate(d).slice(0, 5)}</span>
                 <span className="b-day-bot">{i === 0 ? `Hôm nay · ${weekday(d)}` : weekday(d)}</span>
               </button>
@@ -216,6 +242,7 @@ export default function Booking() {
             </button>
           </div>
           <p className="b-picked" aria-live="polite">
+            {skippedToday && slotDate !== today && 'Hôm nay đã hết giờ nhận bệnh. '}
             Đang chọn: <strong>{slotDate ? dayLabel(slotDate) : 'chưa chọn ngày'}</strong>
           </p>
           <FieldErr>{errors.slotDate}</FieldErr>
@@ -234,8 +261,8 @@ export default function Booking() {
           )}
           <FieldErr>{errors.slotStart}</FieldErr>
           <p className="b-warn">
-            Phòng khám nhận bệnh {CLINIC.hours}, giờ Việt Nam (GMT+7). Cô chú chọn giờ dự kiến mình sẽ đến. Khung màu xám là khung đã đủ chỗ hoặc đã bắt đầu, cô chú
-            vui lòng chọn khung khác.
+            Phòng khám nhận bệnh {CLINIC.hours}, giờ Việt Nam (GMT+7). Cô chú chọn giờ dự kiến mình sẽ đến. Khung có ghi "Đã đủ chỗ", "Đã bắt đầu" hoặc "Hết giờ nhận
+            bệnh" thì không chọn được, cô chú vui lòng chọn khung khác.
           </p>
         </div>
 
@@ -419,7 +446,7 @@ export default function Booking() {
           value={slotDate}
           onClose={() => setCalOpen(false)}
           onPick={(d) => {
-            setSlotDate(d);
+            pickDate(d);
             setCalOpen(false);
           }}
         />

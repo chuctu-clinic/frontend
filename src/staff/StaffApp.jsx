@@ -6,6 +6,7 @@ import { can, isAdmin, isStaff, useSession } from '../shared/lib/session.jsx';
 
 import StaffLogin from './pages/auth/StaffLogin.jsx';
 import { homeFor } from './lib/home.js';
+import { useDocumentTitle } from '../shared/lib/hooks.js';
 import ChangePassword from './pages/auth/ChangePassword.jsx';
 
 import DailySchedule from './pages/staff/DailySchedule.jsx';
@@ -44,6 +45,12 @@ function RequireStaff({ admin, roles, children }) {
 const only = (roles, element) => <RequireStaff roles={roles}>{element}</RequireStaff>;
 
 /** Đường dẫn cũ /dat-ho: mở hộp thoại Thêm lịch khám ở Lịch trong ngày. */
+/** Đường dẫn không có trong khu nội bộ: tiêu đề tab cũng báo không tìm thấy. */
+function NotFound() {
+  useDocumentTitle('Không tìm thấy trang');
+  return <Empty title="Không tìm thấy trang">Đường dẫn này không có trong khu vực nội bộ.</Empty>;
+}
+
 function CounterBookingRedirect() {
   const [params] = useSearchParams();
   const pid = params.get('benh-nhan');
@@ -100,7 +107,7 @@ export default function StaffApp() {
         <Route path="phieu-kham/:appointmentId/ket-qua" element={<RecordForm />} />
         <Route path="lich-truc" element={<DutyRoster />} />
         <Route path="tai-khoan" element={<AccountInfo />} />
-        <Route path="*" element={<Empty title="Không tìm thấy trang">Đường dẫn này không có trong khu vực nội bộ.</Empty>} />
+        <Route path="*" element={<NotFound />} />
       </Route>
 
       <Route element={<RequireStaff admin><StaffLayout /></RequireStaff>}>

@@ -318,7 +318,6 @@ export default function DailySchedule() {
             id="lt-ma"
             type="search"
             className="t-input"
-            placeholder="Ví dụ: mã phiếu khám của bệnh nhân"
             value={q}
             onChange={(e) => {
               setQ(e.target.value);
@@ -340,7 +339,7 @@ export default function DailySchedule() {
 
       <div className="t-stats">
         <div className="t-stat">
-          <p>{isToday ? 'Tổng lịch hôm nay' : `Tổng lịch ngày ${fmtDate(date).slice(0, 5)}`}</p>
+          <p>Phiếu còn hiệu lực</p>
           <p>{active.length}</p>
         </div>
         <div className="t-stat green">
@@ -363,7 +362,9 @@ export default function DailySchedule() {
       <div className="t-card" id="lt-ketqua" style={{ scrollMarginTop: 24 }}>
         <div className="t-sorthead">
           <p className="t-label">
-            Lịch khám {dayLabel} — {rows.length} lượt
+            Lịch khám {dayLabel} — {rows.length} phiếu
+            {rows.some((a) => a.status === 'CANCELLED') && rows.some((a) => a.status !== 'CANCELLED') &&
+              ` (kể cả ${rows.filter((a) => a.status === 'CANCELLED').length} phiếu đã huỷ)`}
           </p>
           {/* Tab Đã check-in luôn theo thứ tự hàng chờ nên không có nút xếp */}
           {filter !== 'CHECKED_IN' && (

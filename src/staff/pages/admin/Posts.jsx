@@ -172,7 +172,7 @@ export default function Posts() {
           <label htmlFor="bv-tim" className="t-label">
             Tìm theo tiêu đề
           </label>
-          <input autoComplete="off" id="bv-tim" type="search" className="t-input" placeholder="Nhập để lọc danh sách" value={q} onChange={(e) => setQ(e.target.value)} />
+          <input autoComplete="off" id="bv-tim" type="search" className="t-input" value={q} onChange={(e) => setQ(e.target.value)} />
         </div>
         <div className="t-field" style={{ flex: '1 1 180px' }}>
           <label htmlFor="bv-chuyenmuc" className="t-label">

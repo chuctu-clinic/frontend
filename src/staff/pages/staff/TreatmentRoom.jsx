@@ -163,7 +163,7 @@ export default function TreatmentRoom() {
                       <p className="dt-name">{w.patient?.fullName}</p>
                       <p className="dt-sub">
                         {w.ticketCode} · chỉ định lúc {clock(w.orderedAt)}
-                        {w.doctorName ? ` · BS ${w.doctorName}` : ''}
+                        {w.doctorName ? ` · BS ${w.doctorName}` : ''} · KTV {w.technicianName || '—'}
                       </p>
                     </div>
                     <div className="dt-order">
