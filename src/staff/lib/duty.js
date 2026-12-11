@@ -36,3 +36,20 @@ export function heldCounts(queueItems, removedIds) {
   }
   return counts;
 }
+
+/** Mọi lượt còn trong phòng khám của trạng thái hàng đợi (GET /staff/queue): chờ khám, đang khám, điều trị, chờ kết luận. */
+export function activeVisits(queue) {
+  if (!queue) return [];
+  return [...queue.waiting, ...queue.examining, ...queue.treatmentWaiting, ...queue.seats.filter((s) => !s.empty), ...queue.awaitingConclusion];
+}
+
+/**
+ * Số bệnh nhân hôm nay một người đang phụ trách: bác sĩ ở mọi bước chưa xong, kỹ thuật viên khi bệnh nhân chờ hoặc đang điều
+ * trị. Dùng để cảnh báo trước khi khoá tài khoản hay đổi vai trò.
+ */
+export function assignedCount(queue, userId, role) {
+  const id = String(userId);
+  return activeVisits(queue).filter((v) =>
+    role === 'DOCTOR' ? String(v.doctorId) === id : role === 'TECHNICIAN' ? ['WAITING_TREATMENT', 'IN_ROOM'].includes(v.status) && String(v.technicianId) === id : false,
+  ).length;
+}

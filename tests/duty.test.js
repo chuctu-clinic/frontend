@@ -1,7 +1,7 @@
 // Kiểm tra hàm thuần của lịch trực (chạy: npm test). Câu chữ phải khớp phần giao diện trong Global Constraints.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { heldCounts, isOffShiftError, optionsNotice, weekDays } from '../src/staff/lib/duty.js';
+import { assignedCount, heldCounts, isOffShiftError, optionsNotice, weekDays } from '../src/staff/lib/duty.js';
 
 test('optionsNotice: ngoài giờ trực', () => {
   assert.equal(optionsNotice('DOCTOR', { scheduled: false, shift: null }), 'Ngoài giờ trực, đang hiện tất cả bác sĩ.');
@@ -45,4 +45,20 @@ test('heldCounts: đếm lượt đang giữ của người bị gỡ khỏi ca'
   ];
   assert.deepEqual(heldCounts(items, ['1', '2']), { 1: 1, 2: 1 });
   assert.deepEqual(heldCounts(items, ['3']), {});
+});
+
+test('đếm bệnh nhân một người đang phụ trách: bác sĩ ở mọi bước chưa xong, kỹ thuật viên khi chờ hoặc đang điều trị', () => {
+  const v = (status, doctorId, technicianId = null) => ({ status, doctorId, technicianId });
+  const queue = {
+    waiting: [v('WAITING', '1'), v('WAITING', '2')],
+    examining: [v('EXAMINING', '1')],
+    treatmentWaiting: [v('WAITING_TREATMENT', '2', '7')],
+    seats: [{ seatNo: 1, empty: true }, { seatNo: 2, ...v('IN_ROOM', '1', '7') }],
+    awaitingConclusion: [v('WAITING_CONCLUSION', '1', '7')],
+  };
+  assert.equal(assignedCount(queue, 1, 'DOCTOR'), 4);
+  assert.equal(assignedCount(queue, '2', 'DOCTOR'), 2);
+  assert.equal(assignedCount(queue, '7', 'TECHNICIAN'), 2);
+  assert.equal(assignedCount(queue, '7', 'RECEPTIONIST'), 0);
+  assert.equal(assignedCount(null, '1', 'DOCTOR'), 0);
 });

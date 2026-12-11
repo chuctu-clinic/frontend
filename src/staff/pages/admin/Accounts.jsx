@@ -13,6 +13,7 @@ import './admin.css';
 import { AccountDialog, ResetPasswordDialog } from './AccountDialogs.jsx';
 import { useAdminOtp } from './AdminOtpDialog.jsx';
 import { StatusIcon, StatusLegend } from './StatusIcon.jsx';
+import { assignedCount } from '../../lib/duty.js';
 
 const PER_PAGE = 10;
 
@@ -32,6 +33,37 @@ const ACCOUNT_STATUS = {
   active: { icon: 'checkCircle', tone: 'green', label: 'Đang hoạt động' },
   locked: { icon: 'lock', tone: 'red', label: 'Đã khoá', note: 'Đã khoá, không đăng nhập được' },
 };
+
+/**
+ * Cảnh báo khi khoá hay đổi vai trò một bác sĩ, kỹ thuật viên đang phụ trách bệnh nhân hôm nay: các bệnh nhân này cần được
+ * giao cho người khác. Người đã vào khám hay đã vào chỗ điều trị thì không chuyển được nữa, chỉ Quản trị viên làm tiếp được.
+ * account: tài khoản với vai trò trước khi đổi.
+ */
+function HeldNote({ account, after }) {
+  const watched = account.role === 'DOCTOR' || account.role === 'TECHNICIAN';
+  const queue = useAsync(() => (watched ? api.get('/staff/queue') : Promise.resolve(null)), [account.id, watched]);
+  const n = assignedCount(queue.data, account.id, account.role);
+  if (!n) return null;
+  const when = after ? 'Bây giờ' : 'Sau khi khoá,';
+  const doctor = account.role === 'DOCTOR';
+  const mine = (id) => String(id) === String(account.id);
+  // Chỉ người còn chờ (chờ khám / chờ chỗ điều trị) mới chuyển được sang người khác
+  const waiting = doctor
+    ? queue.data.waiting.filter((w) => mine(w.doctorId)).length
+    : queue.data.treatmentWaiting.filter((w) => mine(w.technicianId)).length;
+  const started = n - waiting;
+  return (
+    <p className="t-tint-sand" style={{ marginTop: 12 }}>
+      {account.fullName} đang phụ trách <strong className="t-strong">{n} bệnh nhân</strong> hôm nay.
+      {waiting > 0 &&
+        (doctor
+          ? ` ${when} tiếp tân cần đổi ${waiting} người đang chờ khám sang bác sĩ khác ở trang Hàng đợi.`
+          : ` ${when} bác sĩ cần chuyển ${waiting} người đang chờ điều trị sang kỹ thuật viên khác ở trang Khám bệnh.`)}
+      {started > 0 &&
+        ` ${started} người đã ${doctor ? 'vào khám' : 'vào chỗ điều trị'} không chuyển được nữa, chỉ Quản trị viên làm tiếp được các lượt này.`}
+    </p>
+  );
+}
 
 function RowMenu({ a, self, open, onToggle, onView, onEdit, onResetPassword, onLock, onUnlock }) {
   const ref = useDismiss(open, onToggle);
@@ -128,7 +160,7 @@ export default function Accounts() {
     try {
       const res = await otp.run((code) => api.put(`/admin/accounts/${a.id}/role`, { role: next, code }));
       // Huỷ ở bước nhập mã: không đổi gì, tải lại để ô vai trò về giá trị cũ
-      if (res) setDialog({ type: 'roleOk', account: res.account });
+      if (res) setDialog({ type: 'roleOk', account: res.account, before: a });
       reload({ silent: true });
     } catch (err) {
       setError(err);
@@ -367,6 +399,7 @@ export default function Accounts() {
               <p className="t-text">
                 Tài khoản <strong className="t-strong">{dialog.account.fullName}</strong> nay có vai trò <strong className="t-strong">{ROLE_LABELS[dialog.account.role]}</strong>.
               </p>
+              {dialog.before && dialog.before.role !== dialog.account.role && <HeldNote account={dialog.before} after />}
             </div>
           </div>
           <div className="a-modal-actions">
@@ -390,6 +423,7 @@ export default function Accounts() {
                 Tài khoản sẽ <strong style={{ color: 'var(--alert-700)' }}>không đăng nhập được</strong> cho đến khi được mở khoá. Các phiếu khám đã đặt vẫn giữ nguyên. Quản trị
                 viên có thể mở khoá lại bất cứ lúc nào.
               </p>
+              <HeldNote account={dialog.account} />
             </div>
           </div>
           <div className="a-modal-actions">
