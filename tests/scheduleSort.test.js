@@ -68,3 +68,15 @@ test('không sửa mảng truyền vào', () => {
   sortSchedule(items, { filter: 'all', sort: SORT_NEWEST });
   assert.deepEqual(ids(items), [1, 2]);
 });
+
+test('tab Đã check-in gom theo bác sĩ, trong mỗi bác sĩ theo số thứ tự riêng', () => {
+  const ck = (doctorId, doctorName, queueNo) => ({ checkin: { doctorId, doctorName, queueNo, checkInTime: `${D}05:00:00Z` } });
+  const items = [
+    ap(1, 'CHECKED_IN', '08:00', `${D}01:00:00Z`, ck('9', 'Võ Thị Hoa', 1)),
+    ap(2, 'CHECKED_IN', '08:00', `${D}01:00:00Z`, ck('5', 'Đặng Văn An', 2)),
+    ap(3, 'CHECKED_IN', '08:00', `${D}01:00:00Z`, ck(null, null, 1)),
+    ap(4, 'CHECKED_IN', '08:00', `${D}01:00:00Z`, ck('5', 'Đặng Văn An', 1)),
+    ap(5, 'CHECKED_IN', '08:00', `${D}01:00:00Z`, ck('9', 'Võ Thị Hoa', 2)),
+  ];
+  assert.deepEqual(ids(sortSchedule(items, { filter: 'CHECKED_IN', sort: SORT_NEWEST })), [4, 2, 1, 5, 3]);
+});

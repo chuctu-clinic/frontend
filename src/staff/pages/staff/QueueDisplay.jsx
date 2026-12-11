@@ -5,6 +5,7 @@ import { fmtTime, todayVN } from '../../../shared/lib/format.js';
 import { useDocumentTitle } from '../../../shared/lib/hooks.js';
 import { longDay } from '../../components/appointments/time.js';
 import { publicName } from '../../lib/publicName.js';
+import { doctorQueues } from '../../lib/doctorQueues.js';
 import './queueDisplay.css';
 
 // Màn hình hàng đợi chiếu lên TV ở phòng chờ: chỉ xem, tự làm mới, không có thao tác nào.
@@ -177,8 +178,10 @@ export default function QueueDisplay() {
     }
   };
 
-  const next = data ? data.waiting.slice(0, NEXT_LIMIT) : [];
-  const more = data ? Math.max(0, data.waitingCount - next.length) : 0;
+  // Mỗi bác sĩ một hàng chờ (thường mỗi ngày một bác sĩ, nên thường chỉ một hàng): hiện từng hàng riêng, số thứ tự đánh trong hàng
+  const queues = data ? doctorQueues(data.waiting, NEXT_LIMIT) : [];
+  const shown = queues.reduce((n, q) => n + q.items.length, 0);
+  const more = data ? Math.max(0, data.waitingCount - shown) : 0;
 
   return (
     <div className={`qd ${idle ? 'idle' : ''}`}>
@@ -243,16 +246,26 @@ export default function QueueDisplay() {
 
         <section className="qd-right">
           <p className="qd-label dark">Lượt tiếp theo</p>
-          {data && next.length === 0 && <p className="qd-empty">Hiện chưa có ai đang chờ</p>}
-          <ol className="qd-next">
-            {next.map((w, i) => (
-              <li key={w.id} className={w.priorityGroup === 'PRIORITY' ? 'prio' : ''}>
-                <span className="qd-no">{i + 1}</span>
-                <span className="qd-next-name">{displayName(w.patient?.fullName)}</span>
-                {w.priorityGroup === 'PRIORITY' && <span className="qd-tag">Đặt trước</span>}
-              </li>
+          {data && queues.length === 0 && <p className="qd-empty">Hiện chưa có ai đang chờ</p>}
+          <div className="qd-queues">
+            {queues.map((q) => (
+              <section key={q.key} className="qd-queue" aria-label={q.doctorName ? `Hàng chờ bác sĩ ${q.doctorName}` : 'Hàng chờ chưa giao bác sĩ'}>
+                <p className="qd-doctor">
+                  {q.doctorName ? `Bác sĩ ${q.doctorName}` : 'Chưa giao bác sĩ'}
+                  <span className="qd-doctor-n">{q.total} người</span>
+                </p>
+                <ol className="qd-next">
+                  {q.items.map((w, i) => (
+                    <li key={w.id} className={w.priorityGroup === 'PRIORITY' ? 'prio' : ''}>
+                      <span className="qd-no">{i + 1}</span>
+                      <span className="qd-next-name">{displayName(w.patient?.fullName)}</span>
+                      {w.priorityGroup === 'PRIORITY' && <span className="qd-tag">Đặt trước</span>}
+                    </li>
+                  ))}
+                </ol>
+              </section>
             ))}
-          </ol>
+          </div>
           <p className="qd-total">
             {data ? (
               <>

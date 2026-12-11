@@ -458,6 +458,10 @@ export default function DailySchedule() {
                       </div>
                       <div role="cell" className="t-td t-c sc-st">
                         <StatusChip a={a} />
+                        {/* Mỗi bác sĩ một hàng chờ: số thứ tự ở cột đầu là thứ tự trong hàng của bác sĩ này */}
+                        {(a.status === 'CHECKED_IN' || a.status === 'IN_PROGRESS') && a.checkin?.doctorName && (
+                          <span className="t-state-note">BS {a.checkin.doctorName}</span>
+                        )}
                         {note && <span className="t-state-note">{note}</span>}
                       </div>
                       <div role="cell" className="t-td t-td-act t-c sc-act">
