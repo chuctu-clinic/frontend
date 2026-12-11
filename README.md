@@ -59,7 +59,7 @@ Tài khoản để đăng nhập thử có trong README của backend (mục *T�
 npm test      # node --test tests/*.test.js
 ```
 
-Chỉ kiểm các hàm thuần (không có test giao diện): kiểm tra số điện thoại, tên che bớt trên màn hình chờ, nhận mã phiếu từ máy quét, lịch trực, sắp xếp Lịch trong ngày, chia hàng chờ theo bác sĩ trên màn hình chờ.
+Chỉ kiểm các hàm thuần (không có test giao diện): kiểm tra số điện thoại, tên che bớt trên màn hình chờ, nhận mã phiếu từ máy quét, lịch trực, sắp xếp Lịch trong ngày.
 
 ### Build bản chạy thật
 
@@ -151,7 +151,7 @@ src/
                         hồ sơ bệnh nhân, phiếu kết quả, lịch trực, màn hình phòng chờ, tài khoản
     pages/admin/        Tổng quan, quản lý tài khoản (kèm trang chi tiết), quản lý bài viết
     components/         khung khu nội bộ, hộp thoại, lịch tháng, phân trang, sơ đồ khung giờ,
-                        ô chọn bác sĩ/kỹ thuật viên theo lịch trực (StaffSelect)
+                        ô chọn kỹ thuật viên theo lịch trực (StaffSelect)
       appointments/     check-in, huỷ, đổi giờ, thêm lịch khám
       patients/         khoá hồ sơ
       records/          biểu mẫu và bản xem phiếu kết quả khám

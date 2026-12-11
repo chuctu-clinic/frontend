@@ -14,11 +14,8 @@ const GROUPS = [
   ['RECEPTIONIST', 'Tiếp tân'],
 ];
 
-/** Câu cảnh báo khi gỡ bác sĩ / KTV còn giữ bệnh nhân khỏi ca đang diễn ra. */
+/** Câu cảnh báo khi gỡ KTV còn giữ bệnh nhân khỏi ca đang diễn ra. */
 function heldWarning(person, n) {
-  if (person.role === 'DOCTOR') {
-    return `BS ${person.fullName} còn ${n} bệnh nhân đang chờ khám. Sau khi lưu, cô chú dùng "Chuyển bác sĩ" ở trang Hàng đợi để chuyển các bệnh nhân này.`;
-  }
   return `KTV ${person.fullName} còn ${n} bệnh nhân đang chờ điều trị. Sau khi lưu, cô chú dùng "Chuyển KTV" để chuyển các bệnh nhân này.`;
 }
 

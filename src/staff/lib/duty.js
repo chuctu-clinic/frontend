@@ -23,7 +23,10 @@ export function weekDays(weekIso) {
   return Array.from({ length: 7 }, (_, i) => new Date(Date.UTC(y, m - 1, d + i)).toISOString().slice(0, 10));
 }
 
-/** Số lượt đang chờ của từng người bị gỡ khỏi ca: WAITING theo bác sĩ, WAITING_TREATMENT theo kỹ thuật viên. */
+/**
+ * Số lượt đang chờ của từng kỹ thuật viên bị gỡ khỏi ca (WAITING_TREATMENT). Hàng chờ khám là hàng chung, chưa gắn bác sĩ,
+ * nên gỡ bác sĩ khỏi ca không để lại ai.
+ */
 export function heldCounts(queueItems, removedIds) {
   const removed = new Set(removedIds.map(String));
   const counts = {};
@@ -31,8 +34,7 @@ export function heldCounts(queueItems, removedIds) {
     if (id != null && removed.has(String(id))) counts[id] = (counts[id] || 0) + 1;
   };
   for (const item of queueItems) {
-    if (item.status === 'WAITING') add(item.doctorId);
-    else if (item.status === 'WAITING_TREATMENT') add(item.technicianId);
+    if (item.status === 'WAITING_TREATMENT') add(item.technicianId);
   }
   return counts;
 }

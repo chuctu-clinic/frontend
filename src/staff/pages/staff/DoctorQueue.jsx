@@ -9,6 +9,8 @@ import { TransferDialog } from '../../components/StaffSelect.jsx';
 import { NoticeDialog } from '../../components/dialogs.jsx';
 import { StageChip, clock, kindLabels } from '../../components/visit/VisitSummary.jsx';
 import { arrival, waitingGroups } from '../../lib/arrival.js';
+import { RECEIVING_HOURS, UNFINISHED_CANCEL } from '../../../shared/domain/constants.js';
+import { minutesOf, nowMinutesVN } from '../../components/appointments/time.js';
 
 const smallBtn = { padding: '0 16px', minHeight: 44 };
 
@@ -55,7 +57,7 @@ export default function DoctorQueue() {
     if (location.state?.notice) navigate(location.pathname, { replace: true, state: null });
   }, [location, navigate]);
 
-  // Bác sĩ thấy bệnh nhân của mình và lượt chưa gắn bác sĩ nào (dữ liệu trước khi có vai trò Bác sĩ); Quản trị viên thấy tất cả
+  // Sau khi gọi khám, bác sĩ thấy bệnh nhân mình đã gọi và lượt chưa gắn bác sĩ nào; Quản trị viên thấy tất cả
   const mine = (v) => admin || !v.doctorId || v.doctorId === user.id;
 
   const act = async (fn) => {
@@ -95,8 +97,8 @@ export default function DoctorQueue() {
   const conclusion = data ? data.awaitingConclusion.filter(mine) : [];
   const examining = data ? data.examining.filter(mine) : [];
   const treating = data ? [...data.treatmentWaiting, ...data.seats.filter((s) => !s.empty)].filter(mine) : [];
-  // Hàng chờ khám: bác sĩ chỉ thấy người lễ tân giao cho mình; Quản trị viên thấy cả hàng (kể cả lượt chưa giao bác sĩ)
-  const waiting = data ? data.waiting.filter((v) => admin || v.doctorId === user.id) : [];
+  // Hàng chờ khám chung: bác sĩ nào gọi thì người đó khám
+  const waiting = data ? data.waiting : [];
   const first = waiting[0];
   const current = examining[0];
   const doctorTag = (v) => (admin && v.doctorName ? ` · BS ${v.doctorName}` : '');
@@ -139,6 +141,15 @@ export default function DoctorQueue() {
             <Stat href="#bs-dieutri" tone="treat" count={treating.length} label="Đang điều trị" />
             <Stat href="#bs-ketluan" tone="concl" count={conclusion.length} label="Chờ kết luận" hot />
           </nav>
+
+          {/* Hết giờ nhận bệnh vẫn phục vụ đến hết người; lượt còn dở đến 19:00 bị hệ thống tự huỷ nên nhắc bác sĩ kết luận cho xong */}
+          {nowMinutesVN() >= minutesOf(RECEIVING_HOURS.close) &&
+            conclusion.length + examining.length + treating.length + waiting.length > 0 && (
+              <p className="t-tint-gold" role="status" style={{ padding: '14px 20px', fontWeight: 600 }}>
+                Đã hết giờ nhận bệnh, còn {conclusion.length + examining.length + treating.length + waiting.length} lượt chưa xong. Lượt nào
+                chưa có kết luận đến {UNFINISHED_CANCEL} sẽ bị hệ thống tự huỷ, bác sĩ nhớ viết kết luận cho từng người trước giờ đó.
+              </p>
+            )}
 
           {/* Chờ kết luận: việc quan trọng nhất, luôn ở đầu trang */}
           {conclusion.length === 0 ? (
@@ -288,7 +299,6 @@ export default function DoctorQueue() {
                                   <p className="dq-name">{w.patient?.fullName}</p>
                                   <p className="dq-sub">
                                     {w.ticketCode} · <span className="dq-nw">check-in {clock(w.checkInTime)}</span>
-                                    {admin && ` · ${w.doctorName ? `BS ${w.doctorName}` : 'chưa giao bác sĩ'}`}
                                   </p>
                                 </div>
                                 <span className={`hd-kind ${kindTone}`}>{kind}</span>

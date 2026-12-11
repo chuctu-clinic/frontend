@@ -69,14 +69,12 @@ test('không sửa mảng truyền vào', () => {
   assert.deepEqual(ids(items), [1, 2]);
 });
 
-test('tab Đã check-in gom theo bác sĩ, trong mỗi bác sĩ theo số thứ tự riêng', () => {
-  const ck = (doctorId, doctorName, queueNo) => ({ checkin: { doctorId, doctorName, queueNo, checkInTime: `${D}05:00:00Z` } });
+test('tab Đã check-in theo số thứ tự của hàng chờ khám chung', () => {
+  const ck = (queueNo) => ({ checkin: { doctorId: null, doctorName: null, queueNo, checkInTime: `${D}05:00:00Z` } });
   const items = [
-    ap(1, 'CHECKED_IN', '08:00', `${D}01:00:00Z`, ck('9', 'Võ Thị Hoa', 1)),
-    ap(2, 'CHECKED_IN', '08:00', `${D}01:00:00Z`, ck('5', 'Đặng Văn An', 2)),
-    ap(3, 'CHECKED_IN', '08:00', `${D}01:00:00Z`, ck(null, null, 1)),
-    ap(4, 'CHECKED_IN', '08:00', `${D}01:00:00Z`, ck('5', 'Đặng Văn An', 1)),
-    ap(5, 'CHECKED_IN', '08:00', `${D}01:00:00Z`, ck('9', 'Võ Thị Hoa', 2)),
+    ap(1, 'CHECKED_IN', '08:00', `${D}01:00:00Z`, ck(3)),
+    ap(2, 'CHECKED_IN', '08:00', `${D}01:00:00Z`, ck(1)),
+    ap(3, 'CHECKED_IN', '08:00', `${D}01:00:00Z`, ck(2)),
   ];
-  assert.deepEqual(ids(sortSchedule(items, { filter: 'CHECKED_IN', sort: SORT_NEWEST })), [4, 2, 1, 5, 3]);
+  assert.deepEqual(ids(sortSchedule(items, { filter: 'CHECKED_IN', sort: SORT_NEWEST })), [2, 3, 1]);
 });

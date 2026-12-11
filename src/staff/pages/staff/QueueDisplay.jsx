@@ -1,18 +1,16 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Icon } from '../../../shared/ui/Icon.jsx';
 import { api } from '../../../shared/lib/api.js';
 import { fmtTime, todayVN } from '../../../shared/lib/format.js';
 import { useDocumentTitle } from '../../../shared/lib/hooks.js';
 import { longDay } from '../../components/appointments/time.js';
 import { publicName } from '../../lib/publicName.js';
-import { doctorQueues } from '../../lib/doctorQueues.js';
 import './queueDisplay.css';
 
 // Màn hình hàng đợi chiếu lên TV ở phòng chờ: chỉ xem, tự làm mới, không có thao tác nào.
 // Mở từ trang Hàng đợi trên máy tiếp tân (phiên đăng nhập nội bộ), kéo cửa sổ sang màn hình thứ hai rồi bật toàn màn hình.
 
 const POLL_MS = 5_000;
-const NEXT_LIMIT = 10;
 const HIGHLIGHT_MS = 10_000;
 
 /** Màn hình chiếu công khai: không hiện họ tên đầy đủ, chỉ tên che bớt ("N. V. An"). */
@@ -52,6 +50,70 @@ function chime(ctx) {
     osc.start(now + at);
     osc.stop(now + at + 1.2);
   });
+}
+
+/**
+ * Lượt tiếp theo: một hàng chờ khám chung, số thứ tự khớp Lịch trong ngày. Viết cho người lớn tuổi đọc từ xa: chữ to, không nhãn
+ * phụ, chỉ người kế tiếp được làm nổi. Đo chiều cao thật của danh sách để biết vừa bao nhiêu dòng: không dòng nào bị che mất,
+ * ai chưa hiện được thì cộng vào dòng tổng.
+ */
+function NextBoard({ data }) {
+  const waiting = data ? data.waiting : [];
+  const listRef = useRef(null);
+  const [fit, setFit] = useState(1);
+  const [resized, setResized] = useState(0);
+
+  useEffect(() => {
+    const el = listRef.current;
+    if (!el) return undefined;
+    const ro = new ResizeObserver(() => setResized((n) => n + 1));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [waiting.length > 0]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useLayoutEffect(() => {
+    const el = listRef.current;
+    const li = el?.querySelector('li');
+    if (!li) return;
+    const gap = parseFloat(getComputedStyle(el).rowGap) || 0;
+    setFit(Math.max(1, Math.floor((el.clientHeight + gap + 0.5) / (li.offsetHeight + gap))));
+  }, [waiting.length, resized]);
+
+  const visible = waiting.slice(0, fit);
+  const hidden = data ? Math.max(0, data.waitingCount - visible.length) : 0;
+
+  return (
+    <section className="qd-right">
+      <p className="qd-label dark">Lượt tiếp theo</p>
+      {data && waiting.length === 0 && <p className="qd-empty">Hiện chưa có ai đang chờ</p>}
+      {waiting.length > 0 && (
+        <ol className="qd-next" ref={listRef}>
+          {visible.map((w, i) => (
+            <li key={w.id} className={i === 0 ? 'first' : ''}>
+              <span className="qd-no">{i + 1}</span>
+              <span className="qd-next-name">{displayName(w.patient?.fullName)}</span>
+              {i === 0 && <span className="qd-soon">Sắp đến lượt</span>}
+            </li>
+          ))}
+        </ol>
+      )}
+      <p className="qd-total">
+        {data ? (
+          hidden > 0 ? (
+            <>
+              Và <strong>{hidden}</strong> người nữa đang chờ
+            </>
+          ) : (
+            <>
+              Đang chờ: <strong>{data.waitingCount}</strong> người
+            </>
+          )
+        ) : (
+          'Đang tải hàng đợi…'
+        )}
+      </p>
+    </section>
+  );
 }
 
 export default function QueueDisplay() {
@@ -178,11 +240,6 @@ export default function QueueDisplay() {
     }
   };
 
-  // Mỗi bác sĩ một hàng chờ (thường mỗi ngày một bác sĩ, nên thường chỉ một hàng): hiện từng hàng riêng, số thứ tự đánh trong hàng
-  const queues = data ? doctorQueues(data.waiting, NEXT_LIMIT) : [];
-  const shown = queues.reduce((n, q) => n + q.items.length, 0);
-  const more = data ? Math.max(0, data.waitingCount - shown) : 0;
-
   return (
     <div className={`qd ${idle ? 'idle' : ''}`}>
       <header className="qd-head">
@@ -244,38 +301,7 @@ export default function QueueDisplay() {
           )}
         </section>
 
-        <section className="qd-right">
-          <p className="qd-label dark">Lượt tiếp theo</p>
-          {data && queues.length === 0 && <p className="qd-empty">Hiện chưa có ai đang chờ</p>}
-          <div className="qd-queues">
-            {queues.map((q) => (
-              <section key={q.key} className="qd-queue" aria-label={q.doctorName ? `Hàng chờ bác sĩ ${q.doctorName}` : 'Hàng chờ chưa giao bác sĩ'}>
-                <p className="qd-doctor">
-                  {q.doctorName ? `Bác sĩ ${q.doctorName}` : 'Chưa giao bác sĩ'}
-                  <span className="qd-doctor-n">{q.total} người</span>
-                </p>
-                <ol className="qd-next">
-                  {q.items.map((w, i) => (
-                    <li key={w.id} className={w.priorityGroup === 'PRIORITY' ? 'prio' : ''}>
-                      <span className="qd-no">{i + 1}</span>
-                      <span className="qd-next-name">{displayName(w.patient?.fullName)}</span>
-                      {w.priorityGroup === 'PRIORITY' && <span className="qd-tag">Đặt trước</span>}
-                    </li>
-                  ))}
-                </ol>
-              </section>
-            ))}
-          </div>
-          <p className="qd-total">
-            {data ? (
-              <>
-                Đang chờ: <strong>{data.waitingCount}</strong> người{more > 0 && ` (còn ${more} người sau)`}
-              </>
-            ) : (
-              'Đang tải hàng đợi…'
-            )}
-          </p>
-        </section>
+        <NextBoard data={data} />
       </main>
 
       <footer className="qd-foot">

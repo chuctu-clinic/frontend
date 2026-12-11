@@ -7,8 +7,6 @@
   --qd-green-soft: #e4efe2;
   --qd-gold: #c9963f;
   --qd-gold-soft: #f7ebd2;
-  --qd-blue: #2f5f8f;
-  --qd-blue-soft: #e8f0f7;
   --qd-ink: #2a2118;
   --qd-ink-soft: #6b5e4e;
   --qd-bg: #fbf6ec;
@@ -78,18 +76,15 @@
   to { opacity: 1; transform: none; }
 }
 
-/* Lượt tiếp theo: mỗi bác sĩ một hàng, xếp chồng trong cột phải (thường chỉ một bác sĩ mỗi ngày) */
-.qd-queues { display: flex; flex-direction: column; gap: 1.6vh; flex: 1; min-height: 0; }
-.qd-queue { display: flex; flex-direction: column; gap: 0.7vh; flex: 1 1 0; min-height: 0; }
-.qd-doctor { display: flex; align-items: baseline; justify-content: space-between; gap: 1vw; font-size: clamp(15px, 1.4vw, 32px); font-weight: 700; color: var(--qd-ink); border-bottom: 2px solid var(--qd-line); padding-bottom: 0.4vh; }
-.qd-doctor-n { flex-shrink: 0; font-size: 0.85em; font-weight: 600; color: var(--qd-ink-soft); }
-.qd-next { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.7vh; flex: 1; min-height: 0; overflow: hidden; }
-.qd-next li { display: flex; align-items: center; gap: 1vw; padding: 0.5vh 0.8vw; min-height: 5.2vh; border-radius: 1vw; background: var(--qd-bg); border: 2px solid transparent; }
-.qd-next li.prio { background: var(--qd-blue-soft); border-color: var(--qd-blue); }
-.qd-no { flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; width: 4.2vh; height: 4.2vh; border-radius: 999px; background: var(--qd-gold); color: var(--qd-ink); font-size: clamp(14px, 1.4vw, 32px); font-weight: 700; }
-.qd-next li.prio .qd-no { background: var(--qd-blue); color: #fff; }
-.qd-next-name { flex: 1; min-width: 0; font-size: clamp(16px, 1.55vw, 36px); font-weight: 700; line-height: 1.15; }
-.qd-tag { flex-shrink: 0; font-size: clamp(11px, 0.85vw, 20px); font-weight: 700; color: var(--qd-blue); border: 2px solid var(--qd-blue); border-radius: 999px; padding: 0.2vh 0.6vw; }
+/* Lượt tiếp theo: dành cho người lớn tuổi nhìn từ xa, nên chữ to, một màu, không nhãn phụ. Chỉ người kế tiếp của mỗi bác sĩ
+   được làm nổi (nền vàng nhạt, "Sắp đến lượt"). Dòng cao cố định để đo được số dòng vừa cột; từ 3 bác sĩ chia hai cột. */
+.qd-next { flex: 1; min-height: 0; overflow: hidden; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1vh; }
+.qd-next li { flex: none; display: flex; align-items: center; gap: 1.2vw; height: 8.4vh; min-height: 40px; padding: 0 1vw; border-radius: 1.2vw; border: 3px solid transparent; }
+.qd-next li.first { background: var(--qd-gold-soft); border-color: var(--qd-gold); }
+.qd-no { flex-shrink: 0; width: 2.4ch; font-size: clamp(20px, 2.2vw, 50px); font-weight: 700; color: var(--qd-ink-soft); font-variant-numeric: tabular-nums; text-align: center; }
+.qd-next li.first .qd-no { color: var(--qd-ink); }
+.qd-next-name { flex: 1; min-width: 0; font-size: clamp(24px, 2.8vw, 62px); font-weight: 700; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qd-soon { flex-shrink: 0; font-size: clamp(14px, 1.2vw, 28px); font-weight: 700; color: var(--qd-ink); }
 .qd-empty { font-size: clamp(18px, 1.8vw, 40px); color: var(--qd-ink-soft); }
 .qd-total { font-size: clamp(16px, 1.6vw, 36px); color: var(--qd-ink-soft); border-top: 2px solid var(--qd-line); padding-top: 1vh; }
 .qd-total strong { color: var(--qd-ink); font-size: 1.3em; }

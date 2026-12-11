@@ -37,26 +37,26 @@ test('weekDays: 7 ngày từ thứ Hai, qua năm mới', () => {
   assert.equal(days[6], '2027-01-03');
 });
 
-test('heldCounts: đếm lượt đang giữ của người bị gỡ khỏi ca', () => {
+test('heldCounts: đếm lượt chờ điều trị của kỹ thuật viên bị gỡ khỏi ca; hàng chờ khám chung không tính', () => {
   const items = [
-    { status: 'WAITING', doctorId: '1', technicianId: null },
+    { status: 'WAITING', doctorId: null, technicianId: null },
     { status: 'WAITING_TREATMENT', doctorId: '9', technicianId: '2' },
     { status: 'EXAMINING', doctorId: '1', technicianId: null },
   ];
-  assert.deepEqual(heldCounts(items, ['1', '2']), { 1: 1, 2: 1 });
+  assert.deepEqual(heldCounts(items, ['1', '2']), { 2: 1 });
   assert.deepEqual(heldCounts(items, ['3']), {});
 });
 
 test('đếm bệnh nhân một người đang phụ trách: bác sĩ ở mọi bước chưa xong, kỹ thuật viên khi chờ hoặc đang điều trị', () => {
   const v = (status, doctorId, technicianId = null) => ({ status, doctorId, technicianId });
   const queue = {
-    waiting: [v('WAITING', '1'), v('WAITING', '2')],
-    examining: [v('EXAMINING', '1')],
+    waiting: [v('WAITING', null), v('WAITING', null)],
+    examining: [v('EXAMINING', '1'), v('EXAMINING', '2')],
     treatmentWaiting: [v('WAITING_TREATMENT', '2', '7')],
     seats: [{ seatNo: 1, empty: true }, { seatNo: 2, ...v('IN_ROOM', '1', '7') }],
     awaitingConclusion: [v('WAITING_CONCLUSION', '1', '7')],
   };
-  assert.equal(assignedCount(queue, 1, 'DOCTOR'), 4);
+  assert.equal(assignedCount(queue, 1, 'DOCTOR'), 3);
   assert.equal(assignedCount(queue, '2', 'DOCTOR'), 2);
   assert.equal(assignedCount(queue, '7', 'TECHNICIAN'), 2);
   assert.equal(assignedCount(queue, '7', 'RECEPTIONIST'), 0);

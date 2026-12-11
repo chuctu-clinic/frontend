@@ -7,7 +7,6 @@ import { useSession } from '../../../shared/lib/session.jsx';
 import { Summary, TDialog } from '../dialogs.jsx';
 import { nowMinutesVN, minutesOf, longDay } from './time.js';
 import { TPicker } from '../fields.jsx';
-import { StaffSelect } from '../StaffSelect.jsx';
 import { createScanGuard } from '../../lib/scan.js';
 
 // Check-in, hoàn tác check-in, huỷ phiếu khám
@@ -40,7 +39,6 @@ export function CheckinDialog({ appt, onClose, onDone }) {
   const { meta } = useSession();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState(null);
-  const [doctorId, setDoctorId] = useState('');
   const confirmRef = useRef(null);
   // Máy quét gõ mã người kế tiếp khi hộp còn mở: chặn phím Enter của nó để không xác nhận nhầm người đang hiện trong hộp
   const scanGuard = useRef(createScanGuard()).current;
@@ -51,25 +49,16 @@ export function CheckinDialog({ appt, onClose, onDone }) {
     }
   };
   const hint = queueHint(appt, meta?.priorityEarlyMinutes ?? 0);
-  // Mở hộp (kể cả khi vừa quét mã) thì con trỏ ở ô chọn bác sĩ; chọn xong chuyển sang nút xác nhận để nhấn Enter là check-in
+  // Mở hộp (kể cả khi vừa quét mã) thì con trỏ ở nút xác nhận để nhấn Enter là check-in. Nút bị tắt khi đang gửi nên mất
+  // focus: lỗi trả về thì đưa focus lại để Esc/Enter vẫn dùng được trong hộp
   useEffect(() => {
-    document.getElementById('ci-doctor')?.focus();
-  }, []);
-  useEffect(() => {
-    if (doctorId) confirmRef.current?.focus();
-  }, [doctorId]);
-  // Nút xác nhận bị tắt khi đang gửi nên mất focus: lỗi trả về thì đưa focus lại để Esc/Enter vẫn dùng được trong hộp.
-  // Lỗi do chưa chọn bác sĩ thì đưa về ô chọn bác sĩ (trình đọc màn hình đọc luôn lỗi của ô)
-  useEffect(() => {
-    if (!error) return;
-    if (error.fields?.doctorId) document.getElementById('ci-doctor')?.focus();
-    else confirmRef.current?.focus();
+    confirmRef.current?.focus();
   }, [error]);
   const submit = async () => {
     setPending(true);
     setError(null);
     try {
-      await api.post(`/staff/appointments/${appt.id}/checkin`, { doctorId: doctorId || null });
+      await api.post(`/staff/appointments/${appt.id}/checkin`, {});
       onDone(
         <>
           Đã check-in <span className="t-notice-name">{appt.patient?.fullName}</span> lúc {fmtTime(new Date()).replace(/^0/, '')} và ghi nhận thời điểm tiếp nhận. {hint}
@@ -91,8 +80,7 @@ export function CheckinDialog({ appt, onClose, onDone }) {
         <div className="t-tint-gold" style={{ padding: '14px 20px', fontWeight: 600 }}>
           {hint}
         </div>
-        <StaffSelect id="ci-doctor" role="DOCTOR" value={doctorId} onChange={setDoctorId} error={error?.fields?.doctorId} />
-        {!error?.fields?.doctorId && <ErrorAlert error={error} />}
+        <ErrorAlert error={error} />
         <div className="t-actions">
           <button ref={confirmRef} type="button" className="t-btn t-btn-primary t-btn-bold t-btn-grow" disabled={pending} onClick={submit}>
             <Icon name="check" strokeWidth={2.25} />

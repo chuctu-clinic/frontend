@@ -36,6 +36,10 @@ export const RELATIONSHIPS = {
 // Từ noShowCancel, phiếu trong ngày còn Chưa đến tự chuyển sang Đã huỷ.
 export const RECEIVING_HOURS = { open: '08:00', close: '16:30', label: '8:00 – 16:30', noShowCancel: '17:00' };
 
+// Sau giờ nhận bệnh vẫn phục vụ người đã check-in đến hết; từ giờ này lượt đã check-in mà chưa xong tự chuyển sang Đã huỷ
+// (bản sao của Constants.UNFINISHED_CANCEL).
+export const UNFINISHED_CANCEL = '19:00';
+
 // Ca trực (giờ Việt Nam), bản sao của Shift ở backend.
 export const DUTY_SHIFTS = {
   MORNING: { label: 'Sáng', start: '08:00', end: '12:00' },

@@ -47,18 +47,13 @@ function HeldNote({ account, after }) {
   const when = after ? 'Bây giờ' : 'Sau khi khoá,';
   const doctor = account.role === 'DOCTOR';
   const mine = (id) => String(id) === String(account.id);
-  // Chỉ người còn chờ (chờ khám / chờ chỗ điều trị) mới chuyển được sang người khác
-  const waiting = doctor
-    ? queue.data.waiting.filter((w) => mine(w.doctorId)).length
-    : queue.data.treatmentWaiting.filter((w) => mine(w.technicianId)).length;
+  // Chỉ người còn chờ chỗ điều trị mới chuyển được sang kỹ thuật viên khác; bệnh nhân bác sĩ đã gọi vào khám thì không chuyển
+  const waiting = doctor ? 0 : queue.data.treatmentWaiting.filter((w) => mine(w.technicianId)).length;
   const started = n - waiting;
   return (
     <p className="t-tint-sand" style={{ marginTop: 12 }}>
       {account.fullName} đang phụ trách <strong className="t-strong">{n} bệnh nhân</strong> hôm nay.
-      {waiting > 0 &&
-        (doctor
-          ? ` ${when} tiếp tân cần đổi ${waiting} người đang chờ khám sang bác sĩ khác ở trang Hàng đợi.`
-          : ` ${when} bác sĩ cần chuyển ${waiting} người đang chờ điều trị sang kỹ thuật viên khác ở trang Khám bệnh.`)}
+      {waiting > 0 && ` ${when} bác sĩ cần chuyển ${waiting} người đang chờ điều trị sang kỹ thuật viên khác ở trang Khám bệnh.`}
       {started > 0 &&
         ` ${started} người đã ${doctor ? 'vào khám' : 'vào chỗ điều trị'} không chuyển được nữa, chỉ Quản trị viên làm tiếp được các lượt này.`}
     </p>
@@ -209,9 +204,9 @@ export default function Accounts() {
       <div className="t-card" style={{ padding: 20, display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'flex-end' }}>
         <div className="t-field" style={{ flex: '999 1 300px' }}>
           <label htmlFor="tk-tim" className="t-label">
-            Tìm theo tên hoặc số điện thoại
+            Tìm theo tên, số điện thoại hoặc email
           </label>
-          <input autoComplete="off" id="tk-tim" type="search" className="t-input" placeholder="Nhập để lọc danh sách" value={q} onChange={(e) => setQ(e.target.value)} />
+          <input autoComplete="off" id="tk-tim" type="search" className="t-input" value={q} onChange={(e) => setQ(e.target.value)} />
         </div>
         <div className="t-field" style={{ flex: '1 1 200px' }}>
           <label htmlFor="tk-vaitro" className="t-label">
