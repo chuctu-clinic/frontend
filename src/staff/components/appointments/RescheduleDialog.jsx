@@ -39,7 +39,9 @@ export function SlotChoices({ date, value, onChange, current }) {
     const running = today && minutesOf(s.start) <= now && now < minutesOf(s.end);
     const full = s.booked >= s.capacity;
     const isCurrent = s.start === current;
-    const sub = full ? `Đã đủ ${s.capacity} phiếu đặt trước` : running ? 'Đang diễn ra' : null;
+    // Hôm nay đã qua giờ nhận bệnh: khung 16:00 tuy chưa kết thúc nhưng không đặt hộ được nữa
+    const closed = s.reason === 'Hết giờ nhận bệnh';
+    const sub = full ? `Đã đủ ${s.capacity} phiếu đặt trước` : closed ? s.reason : running ? 'Đang diễn ra' : null;
     return (
       <button
         key={s.start}
