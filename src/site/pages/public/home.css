@@ -92,6 +92,8 @@
   border-radius: var(--radius-xl);
   border: 4px solid var(--gold-500);
 }
+/* Ảnh cổng: khung thường dựng đứng, giữ phần bên phải có các bảng giờ mở cửa. */
+.h-hero-media > img.h-hero-gate { object-position: 100% 50%; }
 .h-hours-float {
   position: absolute;
   left: 24px;

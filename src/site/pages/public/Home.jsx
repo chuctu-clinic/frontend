@@ -114,7 +114,7 @@ export default function Home() {
             </ul>
           </div>
           <div className="h-hero-media">
-            <img src="/mat-tien.jpg" alt="Mặt tiền Phòng khám Chúc Từ, 57/8-10 Điện Biên Phủ" width="618" height="620" />
+            <img className="h-hero-gate" src="/gio-mo-cua.jpg" alt="Cổng phòng khám mở rộng, bảng ghi phục vụ từ 8:00 đến 16:30, mở cửa cả 7 ngày trong tuần, khám chữa bệnh miễn phí" width="1200" height="900" />
             <div className="h-hours-float">
               <span className="h-dot h-dot-gold">
                 <Icon name="clockSoft" size={26} strokeWidth={SI} />
