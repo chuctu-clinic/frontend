@@ -11,6 +11,7 @@ import { Pager } from '../../components/Pager.jsx';
 import { NoticeDialog, PlainDialog } from '../../components/dialogs.jsx';
 import './admin.css';
 import { AccountDialog, ResetPasswordDialog } from './AccountDialogs.jsx';
+import { useAdminOtp } from './AdminOtpDialog.jsx';
 import { StatusIcon, StatusLegend } from './StatusIcon.jsx';
 
 const PER_PAGE = 10;
@@ -97,6 +98,8 @@ export default function Accounts() {
   const [error, setError] = useState(null);
   const lockTitle = useId();
   const roleTitle = useId();
+  // Thao tác trên Quản trị viên khác cần mã gửi tới email người thao tác
+  const otp = useAdminOtp();
 
   useEffect(() => {
     const t = setTimeout(() => {
@@ -121,8 +124,9 @@ export default function Accounts() {
     setError(null);
     setNotice(null);
     try {
-      const res = await api.put(`/admin/accounts/${a.id}/role`, { role: next });
-      setDialog({ type: 'roleOk', account: res.account });
+      const res = await otp.run((code) => api.put(`/admin/accounts/${a.id}/role`, { role: next, code }));
+      // Huỷ ở bước nhập mã: không đổi gì, tải lại để ô vai trò về giá trị cũ
+      if (res) setDialog({ type: 'roleOk', account: res.account });
       reload({ silent: true });
     } catch (err) {
       setError(err);
@@ -134,8 +138,9 @@ export default function Accounts() {
     setMenu(null);
     setError(null);
     try {
-      await api.post(`/admin/accounts/${a.id}/${active ? 'unlock' : 'lock'}`);
+      const res = await otp.run((code) => api.post(`/admin/accounts/${a.id}/${active ? 'unlock' : 'lock'}`, code ? { code } : undefined));
       setDialog(null);
+      if (!res) return;
       setNotice(
         active
           ? `Đã mở khoá tài khoản ${a.fullName}. Người dùng đăng nhập lại được ngay.`
@@ -392,6 +397,7 @@ export default function Accounts() {
           </div>
         </PlainDialog>
       )}
+      {otp.dialog}
     </>
   );
 }

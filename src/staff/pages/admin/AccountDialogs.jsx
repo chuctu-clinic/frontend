@@ -7,6 +7,7 @@ import { FieldError, normalizePhone, phoneError, PhoneField, TPicker } from '../
 import { PlainDialog } from '../../components/dialogs.jsx';
 import { SmoothHeight } from '../../components/SmoothHeight.jsx';
 import { ROLE_ORDER, STAFF } from './Accounts.jsx';
+import { useAdminOtp } from './AdminOtpDialog.jsx';
 
 // Hộp thoại tạo / sửa tài khoản, cấp mật khẩu tạm cho nhân viên
 
@@ -57,6 +58,8 @@ export function AccountDialog({ account, self, onClose, onSaved }) {
   const [tried, setTried] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState(null);
+  // Sửa thông tin Quản trị viên khác cần mã gửi tới email người thao tác
+  const otp = useAdminOtp();
   const needsPassword = isAdd && STAFF.includes(form.role);
   // Email của chính mình đổi ở trang Tài khoản, có xác minh bằng mã
   const needsEmail = isAdd ? needsPassword : STAFF.includes(account.role) && !self;
@@ -101,7 +104,9 @@ export function AccountDialog({ account, self, onClose, onSaved }) {
             tempPassword: needsPassword ? form.tempPassword : undefined,
             ...(needsProfile && { dob: joinDob(form.dob), gender: form.gender, address: joinAddress(form.address) }),
           })
-        : await api.patch(`/admin/accounts/${account.id}`, { ...body, expectedUpdatedAt: version });
+        : await otp.run((code) => api.patch(`/admin/accounts/${account.id}`, { ...body, expectedUpdatedAt: version, code }));
+      // Huỷ ở bước nhập mã: giữ hộp sửa để cô chú lưu lại khi cần
+      if (!res) return setPending(false);
       onSaved(res.account, isAdd);
     } catch (err) {
       // Vừa có người khác đổi thông tin: nạp lại để xem thông tin mới rồi mới lưu
@@ -117,110 +122,113 @@ export function AccountDialog({ account, self, onClose, onSaved }) {
   };
 
   return (
-    <PlainDialog labelledBy={titleId} width={needsProfile ? 680 : 560} onClose={onClose} onSubmit={submit}>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <h2 id={titleId} className="t-h2">
-          {isAdd ? 'Thêm tài khoản' : 'Sửa thông tin tài khoản'}
-        </h2>
-        <p className="t-text">{isAdd ? 'Điền thông tin của người dùng mới.' : `Chỉ sửa họ tên, số điện thoại${needsEmail ? ' và email' : ''}. Muốn đổi vai trò, chọn ở cột Vai trò trong danh sách.`}</p>
-      </div>
-      <div className="t-field">
-        <label htmlFor="tk-f-ten" className="t-label">
-          Họ và tên <span className="t-req">*</span>
-        </label>
-        <input
-          id="tk-f-ten"
-          className="t-input"
-          autoComplete="off"
-          value={form.fullName}
-          onChange={(e) => edit('fullName', e.target.value)}
-          aria-invalid={fe.fullName ? 'true' : 'false'}
-          aria-describedby="tk-f-ten-loi"
+    <>
+      <PlainDialog labelledBy={titleId} width={needsProfile ? 680 : 560} onClose={onClose} onSubmit={submit}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <h2 id={titleId} className="t-h2">
+            {isAdd ? 'Thêm tài khoản' : 'Sửa thông tin tài khoản'}
+          </h2>
+          <p className="t-text">{isAdd ? 'Điền thông tin của người dùng mới.' : `Chỉ sửa họ tên, số điện thoại${needsEmail ? ' và email' : ''}. Muốn đổi vai trò, chọn ở cột Vai trò trong danh sách.`}</p>
+        </div>
+        <div className="t-field">
+          <label htmlFor="tk-f-ten" className="t-label">
+            Họ và tên <span className="t-req">*</span>
+          </label>
+          <input
+            id="tk-f-ten"
+            className="t-input"
+            autoComplete="off"
+            value={form.fullName}
+            onChange={(e) => edit('fullName', e.target.value)}
+            aria-invalid={fe.fullName ? 'true' : 'false'}
+            aria-describedby="tk-f-ten-loi"
+          />
+          <FieldError id="tk-f-ten-loi">{fe.fullName}</FieldError>
+        </div>
+        {/* Số của nhân viên chỉ để liên lạc (đăng nhập bằng email), số của Người dùng là số đăng nhập */}
+        <PhoneField
+          id="tk-f-sdt"
+          label={STAFF.includes(isAdd ? form.role : account.role) ? 'Số điện thoại liên lạc' : 'Số điện thoại'}
+          value={form.phone}
+          onChange={(v) => edit('phone', v)}
+          error={fe.phone}
         />
-        <FieldError id="tk-f-ten-loi">{fe.fullName}</FieldError>
-      </div>
-      {/* Số của nhân viên chỉ để liên lạc (đăng nhập bằng email), số của Người dùng là số đăng nhập */}
-      <PhoneField
-        id="tk-f-sdt"
-        label={STAFF.includes(isAdd ? form.role : account.role) ? 'Số điện thoại liên lạc' : 'Số điện thoại'}
-        value={form.phone}
-        onChange={(v) => edit('phone', v)}
-        error={fe.phone}
-      />
-      {needsEmail && !isAdd && <EmailField id="tk-f-email" value={form.email} onChange={(email) => edit('email', email)} error={fe.email} />}
-      {isAdd && (
-        <>
-          <div className="t-field">
-            <label htmlFor="tk-f-vaitro" className="t-label">
-              Vai trò
-            </label>
-            <TPicker
-              id="tk-f-vaitro"
-              value={form.role}
-              onChange={(role) => edit('role', role)}
-              items={ROLE_ORDER.map((r) => ({ value: r, label: ROLE_LABELS[r] }))}
-            />
-          </div>
-          {/* Các ô theo vai trò: đổi vai trò thì khung co giãn mượt, nội dung mới hiện mờ dần */}
-          <SmoothHeight>
-            <div key={form.role === 'ADMIN' ? 'quan-tri' : needsPassword ? 'noi-bo' : 'nguoi-dung'} className="t-fade" style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
-              {needsEmail && <EmailField id="tk-f-email" value={form.email} onChange={(email) => edit('email', email)} error={fe.email} />}
-              {needsPassword && (
-                <div className="t-field">
-                  <label htmlFor="tk-f-mk" className="t-label">
-                    Mật khẩu tạm <span className="t-req">*</span>
-                  </label>
-                  <input
-                    id="tk-f-mk"
-                    className="t-input"
-                    autoComplete="off"
-                    value={form.tempPassword}
-                    onChange={(e) => edit('tempPassword', e.target.value)}
-                    aria-invalid={fe.tempPassword ? 'true' : 'false'}
-                    aria-describedby="tk-f-mk-ghichu tk-f-mk-loi"
-                  />
-                  <p id="tk-f-mk-ghichu" className="t-muted">
-                    Ít nhất 8 ký tự. Người dùng phải đổi mật khẩu sau lần đăng nhập đầu.
-                  </p>
-                  <FieldError id="tk-f-mk-loi">{fe.tempPassword}</FieldError>
-                </div>
-              )}
-              {needsProfile && (
-                <div className="a-vars" style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
-                  <DobField id="tk-f-ns" required value={form.dob} onChange={(dob) => edit('dob', dob)} error={fe.dob} />
-                  <div className="t-field">
-                    <span id="tk-f-gt" className="t-label">
-                      Giới tính <span className="t-req">*</span>
-                    </span>
-                    <div role="radiogroup" aria-labelledby="tk-f-gt" aria-describedby="tk-f-gt-loi" className="t-seg">
-                      {['NAM', 'NU'].map((v) => (
-                        <button key={v} type="button" role="radio" aria-checked={form.gender === v} onClick={() => edit('gender', v)}>
-                          {GENDERS[v]}
-                        </button>
-                      ))}
-                    </div>
-                    <FieldError id="tk-f-gt-loi">{fe.gender}</FieldError>
-                  </div>
-                  <AddressFields id="tk-f" required value={form.address} onChange={(address) => edit('address', address)} errors={fe} />
-                  {!needsPassword && (
-                    <p className="t-muted">Tài khoản có sẵn hồ sơ khám chính chủ với các thông tin này. Người dùng đăng nhập bằng số điện thoại và mã xác nhận, không cần mật khẩu.</p>
-                  )}
-                </div>
-              )}
+        {needsEmail && !isAdd && <EmailField id="tk-f-email" value={form.email} onChange={(email) => edit('email', email)} error={fe.email} />}
+        {isAdd && (
+          <>
+            <div className="t-field">
+              <label htmlFor="tk-f-vaitro" className="t-label">
+                Vai trò
+              </label>
+              <TPicker
+                id="tk-f-vaitro"
+                value={form.role}
+                onChange={(role) => edit('role', role)}
+                items={ROLE_ORDER.map((r) => ({ value: r, label: ROLE_LABELS[r] }))}
+              />
             </div>
-          </SmoothHeight>
-        </>
-      )}
-      {error && !Object.keys(error.fields).length && <ErrorAlert error={error} />}
-      <div className="a-modal-actions">
-        <button type="button" className="t-btn t-btn-ghost" style={{ padding: '0 28px' }} onClick={onClose}>
-          Huỷ
-        </button>
-        <button type="submit" className="t-btn t-btn-primary" style={{ padding: '0 28px' }} disabled={pending}>
-          {isAdd ? 'Thêm tài khoản' : 'Lưu thay đổi'}
-        </button>
-      </div>
-    </PlainDialog>
+            {/* Các ô theo vai trò: đổi vai trò thì khung co giãn mượt, nội dung mới hiện mờ dần */}
+            <SmoothHeight>
+              <div key={form.role === 'ADMIN' ? 'quan-tri' : needsPassword ? 'noi-bo' : 'nguoi-dung'} className="t-fade" style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
+                {needsEmail && <EmailField id="tk-f-email" value={form.email} onChange={(email) => edit('email', email)} error={fe.email} />}
+                {needsPassword && (
+                  <div className="t-field">
+                    <label htmlFor="tk-f-mk" className="t-label">
+                      Mật khẩu tạm <span className="t-req">*</span>
+                    </label>
+                    <input
+                      id="tk-f-mk"
+                      className="t-input"
+                      autoComplete="off"
+                      value={form.tempPassword}
+                      onChange={(e) => edit('tempPassword', e.target.value)}
+                      aria-invalid={fe.tempPassword ? 'true' : 'false'}
+                      aria-describedby="tk-f-mk-ghichu tk-f-mk-loi"
+                    />
+                    <p id="tk-f-mk-ghichu" className="t-muted">
+                      Ít nhất 8 ký tự. Người dùng phải đổi mật khẩu sau lần đăng nhập đầu.
+                    </p>
+                    <FieldError id="tk-f-mk-loi">{fe.tempPassword}</FieldError>
+                  </div>
+                )}
+                {needsProfile && (
+                  <div className="a-vars" style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
+                    <DobField id="tk-f-ns" required value={form.dob} onChange={(dob) => edit('dob', dob)} error={fe.dob} />
+                    <div className="t-field">
+                      <span id="tk-f-gt" className="t-label">
+                        Giới tính <span className="t-req">*</span>
+                      </span>
+                      <div role="radiogroup" aria-labelledby="tk-f-gt" aria-describedby="tk-f-gt-loi" className="t-seg">
+                        {['NAM', 'NU'].map((v) => (
+                          <button key={v} type="button" role="radio" aria-checked={form.gender === v} onClick={() => edit('gender', v)}>
+                            {GENDERS[v]}
+                          </button>
+                        ))}
+                      </div>
+                      <FieldError id="tk-f-gt-loi">{fe.gender}</FieldError>
+                    </div>
+                    <AddressFields id="tk-f" required value={form.address} onChange={(address) => edit('address', address)} errors={fe} />
+                    {!needsPassword && (
+                      <p className="t-muted">Tài khoản có sẵn hồ sơ khám chính chủ với các thông tin này. Người dùng đăng nhập bằng số điện thoại và mã xác nhận, không cần mật khẩu.</p>
+                    )}
+                  </div>
+                )}
+              </div>
+            </SmoothHeight>
+          </>
+        )}
+        {error && !Object.keys(error.fields).length && <ErrorAlert error={error} />}
+        <div className="a-modal-actions">
+          <button type="button" className="t-btn t-btn-ghost" style={{ padding: '0 28px' }} onClick={onClose}>
+            Huỷ
+          </button>
+          <button type="submit" className="t-btn t-btn-primary" style={{ padding: '0 28px' }} disabled={pending}>
+            {isAdd ? 'Thêm tài khoản' : 'Lưu thay đổi'}
+          </button>
+        </div>
+      </PlainDialog>
+      {otp.dialog}
+    </>
   );
 }
 
@@ -231,6 +239,7 @@ export function ResetPasswordDialog({ account, onClose, onDone }) {
   const [tried, setTried] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState(null);
+  const otp = useAdminOtp();
   const err = pw.length >= 8 ? null : pw ? 'Mật khẩu tạm cần ít nhất 8 ký tự.' : 'Vui lòng nhập mật khẩu tạm.';
   const submit = async () => {
     setTried(true);
@@ -238,7 +247,8 @@ export function ResetPasswordDialog({ account, onClose, onDone }) {
     if (err) return;
     setPending(true);
     try {
-      await api.post(`/admin/accounts/${account.id}/reset-password`, { tempPassword: pw });
+      const res = await otp.run((code) => api.post(`/admin/accounts/${account.id}/reset-password`, { tempPassword: pw, code }));
+      if (!res) return setPending(false);
       onDone();
     } catch (e) {
       setError(e);
@@ -246,32 +256,35 @@ export function ResetPasswordDialog({ account, onClose, onDone }) {
     }
   };
   return (
-    <PlainDialog labelledBy={titleId} onClose={onClose} onSubmit={submit}>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <h2 id={titleId} className="t-h2">
-          Đặt lại mật khẩu
-        </h2>
-        <p className="t-text">
-          Cấp mật khẩu tạm cho <strong className="t-strong">{account.fullName}</strong>. Mật khẩu cũ hết tác dụng ngay. Người này phải đổi sang mật khẩu mới khi đăng nhập lại.
-        </p>
-      </div>
-      <div className="t-field">
-        <label htmlFor="dl-mk" className="t-label">
-          Mật khẩu tạm <span className="t-req">*</span>
-        </label>
-        <input id="dl-mk" className="t-input" autoComplete="off" value={pw} onChange={(e) => setPw(e.target.value)} aria-invalid={tried && err ? 'true' : 'false'} />
-        <p className="t-muted">Ít nhất 8 ký tự. Báo trực tiếp cho người dùng, đừng gửi qua kênh công khai.</p>
-        <FieldError>{(tried ? err : null) || error?.fields?.tempPassword}</FieldError>
-      </div>
-      {!error?.fields?.tempPassword && <ErrorAlert error={error} />}
-      <div className="a-modal-actions">
-        <button type="button" className="t-btn t-btn-ghost" style={{ padding: '0 28px' }} onClick={onClose}>
-          Huỷ
-        </button>
-        <button type="submit" className="t-btn t-btn-primary" style={{ padding: '0 28px' }} disabled={pending}>
-          Đặt lại mật khẩu
-        </button>
-      </div>
-    </PlainDialog>
+    <>
+      <PlainDialog labelledBy={titleId} onClose={onClose} onSubmit={submit}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <h2 id={titleId} className="t-h2">
+            Đặt lại mật khẩu
+          </h2>
+          <p className="t-text">
+            Cấp mật khẩu tạm cho <strong className="t-strong">{account.fullName}</strong>. Mật khẩu cũ hết tác dụng ngay. Người này phải đổi sang mật khẩu mới khi đăng nhập lại.
+          </p>
+        </div>
+        <div className="t-field">
+          <label htmlFor="dl-mk" className="t-label">
+            Mật khẩu tạm <span className="t-req">*</span>
+          </label>
+          <input id="dl-mk" className="t-input" autoComplete="off" value={pw} onChange={(e) => setPw(e.target.value)} aria-invalid={tried && err ? 'true' : 'false'} />
+          <p className="t-muted">Ít nhất 8 ký tự. Báo trực tiếp cho người dùng, đừng gửi qua kênh công khai.</p>
+          <FieldError>{(tried ? err : null) || error?.fields?.tempPassword}</FieldError>
+        </div>
+        {!error?.fields?.tempPassword && <ErrorAlert error={error} />}
+        <div className="a-modal-actions">
+          <button type="button" className="t-btn t-btn-ghost" style={{ padding: '0 28px' }} onClick={onClose}>
+            Huỷ
+          </button>
+          <button type="submit" className="t-btn t-btn-primary" style={{ padding: '0 28px' }} disabled={pending}>
+            Đặt lại mật khẩu
+          </button>
+        </div>
+      </PlainDialog>
+      {otp.dialog}
+    </>
   );
 }
