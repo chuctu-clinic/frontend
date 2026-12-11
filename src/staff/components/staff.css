@@ -853,6 +853,8 @@ html.t-vt-active::view-transition-new(root) { animation: none; }
 .hd-table.hd-actions { min-width: 1000px; }
 .hd-table.hd-actions .t-tr { grid-template-columns: 60px minmax(180px, 1fr) 200px 90px 100px 124px 170px 96px; }
 .hd-table .t-th { padding-left: 10px; padding-right: 10px; white-space: nowrap; }
+/* Bác sĩ được giao không trực ca hiện tại */
+.hd-off { display: inline-flex; margin-top: 4px; padding: 2px 10px; border-radius: 999px; background: var(--gold-100); color: var(--gold-700); font-size: 14px; font-weight: 700; white-space: nowrap; }
 .hd-age { font-weight: 400; color: var(--ink-500); white-space: nowrap; }
 .hd-table .t-td { padding: 14px 10px; }
 .hd-table .t-c { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }

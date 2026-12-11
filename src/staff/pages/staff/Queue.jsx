@@ -11,7 +11,7 @@ import { SlotMap } from '../../components/SlotMap.jsx';
 import { CancelDialog } from '../../components/appointments/StatusDialogs.jsx';
 import { NoticeDialog } from '../../components/dialogs.jsx';
 import { can, useSession } from '../../../shared/lib/session.jsx';
-import { TransferDialog } from '../../components/StaffSelect.jsx';
+import { TransferDialog, useStaffOptions } from '../../components/StaffSelect.jsx';
 
 const ageOf = (birthYear) => (birthYear ? `${new Date().getFullYear() - birthYear} tuổi` : null);
 
@@ -45,8 +45,19 @@ function RowMenu({ w, open, onToggle, onTransfer, onCancel }) {
   );
 }
 
+/** Tên bác sĩ được giao, kèm nhãn khi bác sĩ không trực ca hiện tại (hết ca hay nghỉ): tiếp tân đổi người trước khi gọi khám. */
+function DoctorCell({ v, offShift }) {
+  if (!v.doctorName) return <span className="t-td-sub">Chưa giao bác sĩ</span>;
+  return (
+    <>
+      <span className="t-td-name">{v.doctorName}</span>
+      {offShift(v.doctorId) && <span className="hd-off">Không trực ca này</span>}
+    </>
+  );
+}
+
 /** Bảng chờ khám: nhóm có hẹn đúng giờ đứng trước, trong mỗi nhóm ai check-in trước đứng trước. */
-function WaitingTable({ waiting, onCancel, onTransfer }) {
+function WaitingTable({ waiting, onCancel, onTransfer, offShift }) {
   const groups = waitingGroups(waiting);
   const [menu, setMenu] = useState(null);
 
@@ -120,7 +131,7 @@ function WaitingTable({ waiting, onCancel, onTransfer }) {
                       <span className={`hd-kind ${kindTone}`}>{kind}</span>
                     </div>
                     <div role="cell" className="t-td">
-                      {w.doctorName ? <span className="t-td-name">{w.doctorName}</span> : <span className="t-td-sub">Chưa giao bác sĩ</span>}
+                      <DoctorCell v={w} offShift={offShift} />
                     </div>
                     {onCancel && (
                       <div role="cell" className="t-td t-c" style={menu === w.id ? { position: 'relative', zIndex: 30 } : undefined}>
@@ -160,6 +171,9 @@ export default function Queue() {
   const [cancelling, setCancelling] = useState(null);
   const [notice, setNotice] = useState(null);
   const [transferring, setTransferring] = useState(null);
+  // Bác sĩ đang trực ca hiện tại: ca đã xếp lịch mà bác sĩ được giao không có trong ca thì gắn nhãn để tiếp tân đổi người
+  const doctors = useStaffOptions('DOCTOR');
+  const offShift = (id) => Boolean(id) && doctors.scheduled && !doctors.items.some((d) => d.value === id);
 
   // Hộp huỷ phiếu dùng dạng phiếu khám: dựng từ lượt check-in đang chờ
   const openCancel = (w) =>
@@ -174,9 +188,12 @@ export default function Queue() {
     });
 
   useEffect(() => {
-    const t = setInterval(() => reload({ silent: true }), 15_000);
+    const t = setInterval(() => {
+      reload({ silent: true });
+      doctors.reload({ silent: true });
+    }, 15_000);
     return () => clearInterval(t);
-  }, [reload]);
+  }, [reload, doctors.reload]);
 
   return (
     <>
@@ -204,7 +221,7 @@ export default function Queue() {
       {notice && <NoticeDialog onClose={() => setNotice(null)}>{notice}</NoticeDialog>}
       <ErrorAlert error={error} />
       {loading && !data && <Loading />}
-      {data && <WaitingTable waiting={data.waiting} onCancel={canCancel ? openCancel : null} onTransfer={setTransferring} />}
+      {data && <WaitingTable waiting={data.waiting} onCancel={canCancel ? openCancel : null} onTransfer={setTransferring} offShift={offShift} />}
       {data && <SlotMap slots={data.slotMap} headingId="hd-slotmap" />}
       {transferring && (
         <TransferDialog
