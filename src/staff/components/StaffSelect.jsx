@@ -34,6 +34,11 @@ export function StaffSelect({ id, role, value, onChange, error, label = LABELS[r
     reload();
     onChange('');
   }, [error]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Chỉ có một người để chọn (thường mỗi ngày một bác sĩ trực): chọn sẵn người đó
+  const only = !loading && !loadError && items.length === 1 ? items[0].value : null;
+  useEffect(() => {
+    if (only != null && !value && !isOffShiftError(error)) onChange(only);
+  }, [only, value]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="t-field" style={{ gap: 10 }}>
       <label htmlFor={id} className="t-label">
