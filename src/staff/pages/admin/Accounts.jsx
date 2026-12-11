@@ -96,6 +96,8 @@ export default function Accounts() {
   const [dialog, setDialog] = useState(null);
   const [notice, setNotice] = useState(null);
   const [error, setError] = useState(null);
+  // Đang gửi khoá/mở khoá: chặn bấm hai lần
+  const [locking, setLocking] = useState(false);
   const lockTitle = useId();
   const roleTitle = useId();
   // Thao tác trên Quản trị viên khác cần mã gửi tới email người thao tác
@@ -135,8 +137,10 @@ export default function Accounts() {
   };
 
   const setActive = async (a, active) => {
+    if (locking) return;
     setMenu(null);
     setError(null);
+    setLocking(true);
     try {
       const res = await otp.run((code) => api.post(`/admin/accounts/${a.id}/${active ? 'unlock' : 'lock'}`, code ? { code } : undefined));
       setDialog(null);
@@ -150,6 +154,8 @@ export default function Accounts() {
     } catch (err) {
       setError(err);
       setDialog(null);
+    } finally {
+      setLocking(false);
     }
   };
 
@@ -390,7 +396,7 @@ export default function Accounts() {
             <button type="button" className="t-btn t-btn-ghost" style={{ padding: '0 28px' }} onClick={() => setDialog(null)}>
               Quay lại
             </button>
-            <button type="button" className="t-btn t-btn-danger" style={{ padding: '0 28px' }} onClick={() => setActive(dialog.account, false)}>
+            <button type="button" className="t-btn t-btn-danger" style={{ padding: '0 28px' }} disabled={locking} onClick={() => setActive(dialog.account, false)}>
               <Icon name="lock" />
               Khoá tài khoản
             </button>

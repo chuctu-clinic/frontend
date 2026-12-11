@@ -104,7 +104,7 @@ export function AdminOtpDialog({ sent: first, send, onDone, onFail, onClose }) {
               'Chưa nhận được mã?'
             )}
           </span>
-          <button type="button" className="t-btn t-btn-ghost" onClick={resend} disabled={wait > 0 || resending}>
+          <button type="button" className="t-btn t-btn-ghost" onClick={resend} disabled={wait > 0 || resending || pending}>
             Gửi lại mã
           </button>
         </div>
@@ -126,6 +126,15 @@ export function AdminOtpDialog({ sent: first, send, onDone, onFail, onClose }) {
 export function useAdminOtp() {
   const [state, setState] = useState(null);
   const pending = useRef(null);
+
+  // Trang bị gỡ khi hộp mã đang mở: coi như Huỷ để nơi gọi không chờ mãi
+  useEffect(
+    () => () => {
+      pending.current?.resolve(null);
+      pending.current = null;
+    },
+    [],
+  );
 
   const run = async (send) => {
     const res = await send(undefined);
