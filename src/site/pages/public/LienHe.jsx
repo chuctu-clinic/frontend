@@ -41,13 +41,13 @@ export default function LienHe() {
         title={meta.title}
         lead={meta.summary}
         aside={
-          <div className="i-split-media">
-            <img
-              className="i-photo i-photo-gold"
-              style={{ height: 320 }}
-              src="/mat-tien.jpg"
-              alt="Mặt tiền Phòng khám Chúc Từ, có hai chữ Từ Bi và Trí Tuệ trên hai cột"
-            />
+          <div className="i-logo-card">
+            <img src={`${import.meta.env.BASE_URL}logo.png`} alt="" width="1292" height="1218" />
+            <div>
+              <p className="i-logo-name">{CLINIC.short}</p>
+              <p className="i-logo-tag">Y học cổ truyền từ thiện</p>
+              <p className="i-logo-full">{CLINIC.name}</p>
+            </div>
           </div>
         }
       >

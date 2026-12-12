@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Icon } from '../../../shared/ui/Icon.jsx';
 import { ErrorAlert, Loading } from '../../../shared/ui/ui.jsx';
@@ -10,8 +10,97 @@ import './admin.css';
 
 const clock = (value) => fmtTime(value).replace(/^0/, '');
 
+const pctOf = (value, total) => (total ? Math.round((value / total) * 100) : 0);
+const dayLink = (key) => `/noi-bo/lich-trong-ngay?loc=${key}`;
+
+/** Biểu đồ tròn: vòng chia theo trạng thái, giữa vòng là % đã hoàn thành; chú thích bên cạnh kèm số và %. */
+function TodayDonut({ parts, active, cancelled, donePct, hover, setHover }) {
+  const size = 200;
+  const stroke = 30;
+  const r = (size - stroke) / 2;
+  const c = 2 * Math.PI * r;
+  const shown = parts.filter((p) => p[2] > 0);
+  const gap = shown.length > 1 ? 3 : 0;
+  let offset = 0;
+  const arcs = shown.map(([key, label, value, tone]) => {
+    const len = (value / active) * c;
+    const arc = { key, label, value, tone, dash: Math.max(len - gap, 1), offset };
+    offset += len;
+    return arc;
+  });
+  const focus = hover && parts.find((p) => p[0] === hover);
+
+  return (
+    <div className="db-donut-wrap">
+      <div className="db-donut">
+        <svg viewBox={`0 0 ${size} ${size}`} width={size} height={size} role="img" aria-label={`${donePct}% phiếu đã hoàn thành`}>
+          <circle cx={size / 2} cy={size / 2} r={r} fill="none" className="db-donut-track" strokeWidth={stroke} />
+          {active > 0 &&
+            arcs.map((a) => (
+              <circle
+                key={a.key}
+                cx={size / 2}
+                cy={size / 2}
+                r={r}
+                fill="none"
+                strokeWidth={hover === a.key ? stroke + 6 : stroke}
+                strokeDasharray={`${a.dash} ${c - a.dash}`}
+                strokeDashoffset={-a.offset}
+                transform={`rotate(-90 ${size / 2} ${size / 2})`}
+                className={`db-donut-seg ${a.tone} ${hover && hover !== a.key ? 'is-dim' : ''}`}
+                onMouseEnter={() => setHover(a.key)}
+                onMouseLeave={() => setHover(null)}
+              />
+            ))}
+        </svg>
+        <div className="db-donut-center" aria-hidden="true">
+          {focus ? (
+            <>
+              <strong>{focus[2]}</strong>
+              <span>{focus[1]}</span>
+            </>
+          ) : (
+            <>
+              <strong>{donePct}%</strong>
+              <span>đã hoàn thành</span>
+            </>
+          )}
+        </div>
+      </div>
+
+      <ul className="db-dlegend">
+        {parts.map(([key, label, value, tone]) => (
+          <li key={key} className={hover && hover !== key ? 'is-dim' : ''}>
+            <Link to={dayLink(key)} className="db-dlegend-item" onMouseEnter={() => setHover(key)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(key)} onBlur={() => setHover(null)}>
+              <span className="db-row-label">
+                <span className={`db-dot ${tone}`} />
+                {label}
+              </span>
+              <span className="db-row-num">
+                <strong>{value}</strong>
+                <span>{pctOf(value, active)}%</span>
+              </span>
+            </Link>
+          </li>
+        ))}
+        <li className="db-dlegend-cancel">
+          <Link to={dayLink('CANCELLED')} className="db-dlegend-item">
+            <span className="db-row-label">
+              <span className="db-dot cancel" />
+              Đã huỷ <small>(không tính vào tổng)</small>
+            </span>
+            <span className="db-row-num">
+              <strong>{cancelled}</strong>
+            </span>
+          </Link>
+        </li>
+      </ul>
+    </div>
+  );
+}
+
 /**
- * Phiếu khám hôm nay: thanh tiến độ của các phiếu còn hiệu lực (huỷ tính riêng) và chú thích theo trạng thái.
+ * Phiếu khám hôm nay: số phiếu còn hiệu lực chia theo trạng thái (huỷ tính riêng).
  * Bấm một trạng thái thì mở Lịch trong ngày đã lọc sẵn trạng thái đó.
  */
 function TodayStats({ appointments }) {
@@ -19,56 +108,32 @@ function TodayStats({ appointments }) {
   const parts = [
     ['COMPLETED', 'Đã hoàn thành', by.COMPLETED || 0, 'done'],
     ['IN_PROGRESS', 'Đang khám, điều trị', by.IN_PROGRESS || 0, 'doing'],
-    ['CHECKED_IN', 'Đã check-in', by.CHECKED_IN || 0, 'in'],
+    ['CHECKED_IN', 'Đã check-in, chờ khám', by.CHECKED_IN || 0, 'in'],
     ['BOOKED', 'Chưa đến', by.BOOKED || 0, 'booked'],
   ];
   const active = parts.reduce((sum, p) => sum + p[2], 0);
   const cancelled = by.CANCELLED || 0;
-  const donePct = active ? Math.round(((by.COMPLETED || 0) / active) * 100) : 0;
+  const donePct = pctOf(by.COMPLETED || 0, active);
+  const [hover, setHover] = useState(null);
 
   return (
     <section className="db-panel db-today" aria-labelledby="db-homnay">
       <div className="db-today-head">
         <div>
-          <h2 id="db-homnay" className="t-eyebrow">
+          <h2 id="db-homnay" className="t-h2">
             Phiếu khám hôm nay
           </h2>
-          <p className="db-big">
-            {active} <span>phiếu còn hiệu lực</span>
+          <p className="db-today-sub">
+            <strong>{active}</strong> phiếu còn hiệu lực
           </p>
         </div>
-        <p className="db-pct">
-          <strong>{donePct}%</strong> đã hoàn thành
-        </p>
       </div>
 
-      <div className="db-bar" aria-hidden="true">
-        {active > 0 &&
-          parts.map(([key, , value, tone]) => value > 0 && <span key={key} className={`db-bar-seg ${tone}`} style={{ flexGrow: value }} />)}
-      </div>
-
-      <ul className="db-legend">
-        {parts.map(([key, label, value, tone]) => (
-          <li key={key}>
-            <Link to={`/noi-bo/lich-trong-ngay?loc=${key}`} className="db-legend-item">
-              <span className="db-legend-value">{value}</span>
-              <span className="db-legend-label">
-                <span className={`db-dot ${tone}`} />
-                {label}
-              </span>
-            </Link>
-          </li>
-        ))}
-        <li>
-          <Link to="/noi-bo/lich-trong-ngay?loc=CANCELLED" className="db-legend-item muted">
-            <span className="db-legend-value">{cancelled}</span>
-            <span className="db-legend-label">
-              <span className="db-dot cancel" />
-              Đã huỷ
-            </span>
-          </Link>
-        </li>
-      </ul>
+      {active === 0 ? (
+        <p className="t-text">Hôm nay chưa có phiếu khám nào.</p>
+      ) : (
+        <TodayDonut parts={parts} active={active} cancelled={cancelled} donePct={donePct} hover={hover} setHover={setHover} />
+      )}
     </section>
   );
 }

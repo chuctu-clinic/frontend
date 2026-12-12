@@ -213,28 +213,60 @@
 .db-dot { flex-shrink: 0; width: 12px; height: 12px; border-radius: 999px; background: var(--t-soft-line); }
 
 /* Màu theo trạng thái phiếu, dùng chung cho thanh tiến độ, chấm chú thích và khung giờ */
-.db-dot.done, .db-bar-seg.done { background: var(--green-700); }
-.db-dot.doing, .db-bar-seg.doing { background: var(--green-600); opacity: 0.75; }
-.db-dot.in, .db-bar-seg.in { background: var(--gold-500); }
-.db-dot.booked, .db-bar-seg.booked { background: var(--t-soft-line); }
+.db-dot.done { background: var(--green-700); }
+.db-dot.doing { background: var(--green-600); opacity: 0.75; }
+.db-dot.in { background: var(--gold-500); }
+.db-dot.booked { background: var(--t-soft-line); }
 .db-dot.cancel { background: transparent; border: 2px solid var(--t-muted-line); }
 
-/* Phiếu khám hôm nay */
-.db-today { gap: 16px; }
-.db-today-head .t-eyebrow { font-family: var(--font-sans); }
-.db-today-head { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: flex-end; justify-content: space-between; }
-.db-big { margin-top: 4px; font-family: var(--font-serif); font-size: 40px; line-height: 48px; font-weight: 700; color: var(--ink-900); }
-.db-big span { font-family: var(--font-sans); font-size: 18px; font-weight: 500; color: var(--ink-700); }
-.db-pct { color: var(--ink-700); }
-.db-pct strong { font-family: var(--font-serif); font-size: 24px; color: var(--green-700); }
-.db-bar { display: flex; gap: 3px; height: 14px; border-radius: 999px; overflow: hidden; background: var(--surface-200); }
-.db-bar-seg { flex-basis: 0; min-width: 6px; }
-.db-legend { list-style: none; margin: 0 -12px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr)); gap: 4px; }
-.db-legend-item { display: flex; flex-direction: column; gap: 2px; min-height: 48px; padding: 8px 12px; border-radius: var(--radius-md); text-decoration: none; color: var(--ink-700); }
-.db-legend-item:hover { background: var(--surface-100); }
-.db-legend-label { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; }
-.db-legend-value { font-family: var(--font-serif); font-size: 26px; line-height: 34px; font-weight: 700; color: var(--ink-900); font-variant-numeric: tabular-nums; }
-.db-legend-item.muted .db-legend-value { color: var(--ink-500); }
+/* Phiếu khám hôm nay. Màu trạng thái riêng của khối này (đã kiểm độ phân biệt cho người mù màu, nền sáng và tối);
+   "Chưa đến" là xám trung tính vì chưa có gì xảy ra, "Đã huỷ" chỉ có viền. */
+.db-today {
+  gap: 20px;
+  --db-done: #2f8a3e;
+  --db-doing: #2f7fd6;
+  --db-in: #d49a26;
+  --db-booked: var(--t-soft-line);
+}
+@media (prefers-color-scheme: dark) {
+  .db-today { --db-done: #4caa5a; --db-doing: #3d8fe6; --db-in: #b98a2c; }
+}
+.db-today .db-dot.done, .db-today .done { background: var(--db-done); }
+.db-today .db-dot.doing, .db-today .doing { background: var(--db-doing); opacity: 1; }
+.db-today .db-dot.in, .db-today .in { background: var(--db-in); }
+.db-today .db-dot.booked, .db-today .booked { background: var(--db-booked); }
+.db-today-head { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: flex-start; justify-content: space-between; }
+.db-today-sub { margin-top: 4px; color: var(--ink-700); }
+.db-today-sub strong { font-size: 20px; color: var(--ink-900); font-variant-numeric: tabular-nums; }
+
+/* Tên trạng thái, số và % trong chú thích */
+.db-row-label { display: flex; align-items: center; gap: 10px; font-weight: 600; color: var(--ink-900); }
+.db-row-label small { font-size: 14px; font-weight: 500; color: var(--ink-500); }
+.db-row-num { display: flex; align-items: baseline; justify-content: flex-end; gap: 10px; font-variant-numeric: tabular-nums; }
+.db-row-num strong { font-family: var(--font-serif); font-size: 24px; line-height: 30px; color: var(--ink-900); }
+.db-row-num span { min-width: 3.2em; text-align: right; font-size: 15px; font-weight: 600; color: var(--ink-500); }
+.db-dlegend li { transition: opacity 0.15s ease; }
+.db-dlegend li.is-dim { opacity: 0.45; }
+.db-dlegend-cancel { margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--line-soft); }
+.db-dlegend-cancel .db-row-num strong { color: var(--ink-500); }
+
+/* Biểu đồ tròn: vòng bên trái, chú thích bên phải */
+.db-donut-wrap { display: flex; flex-wrap: wrap; gap: 24px 48px; align-items: center; }
+.db-donut { position: relative; flex: none; width: 200px; height: 200px; margin: 0 auto; }
+.db-donut svg { display: block; overflow: visible; }
+.db-donut-track { stroke: var(--surface-200); }
+.db-donut-seg { transition: stroke-width 0.15s ease, opacity 0.15s ease; cursor: pointer; }
+.db-donut-seg.done { stroke: var(--db-done); }
+.db-donut-seg.doing { stroke: var(--db-doing); }
+.db-donut-seg.in { stroke: var(--db-in); }
+.db-donut-seg.booked { stroke: var(--db-booked); }
+.db-donut-seg.is-dim { opacity: 0.35; }
+.db-donut-center { position: absolute; inset: 40px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; pointer-events: none; }
+.db-donut-center strong { font-family: var(--font-serif); font-size: 36px; line-height: 44px; color: var(--ink-900); font-variant-numeric: tabular-nums; }
+.db-donut-center span { font-size: 15px; line-height: 20px; font-weight: 600; color: var(--ink-500); }
+.db-dlegend { flex: 1 1 320px; min-width: 0; list-style: none; margin: 0 -12px; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.db-dlegend-item { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; padding: 4px 12px; border-radius: var(--radius-md); text-decoration: none; }
+.db-dlegend-item:hover, .db-dlegend-item:focus-visible { background: var(--surface-100); }
 
 /* Hàng đợi (rộng) và khung giờ (hẹp) nằm cạnh nhau, xuống dòng khi hẹp */
 .db-row { display: flex; flex-wrap: wrap; gap: 24px; align-items: stretch; }

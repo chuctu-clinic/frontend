@@ -44,6 +44,20 @@
 .i-photo { display: block; width: 100%; object-fit: cover; border-radius: var(--radius-xl); }
 .i-photo-gold { border: 4px solid var(--gold-500); }
 
+/* Khối logo ở đầu trang Liên hệ: logo đặt thẳng trên nền, tên phòng khám bên dưới */
+.i-logo-card {
+  flex: 0 1 340px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.i-logo-card img { display: block; width: 220px; max-width: 70%; height: auto; }
+.info-page .i-logo-name { margin-top: 12px; font-family: var(--font-serif); font-size: 40px; line-height: 50px; font-weight: 700; color: var(--green-700); }
+.info-page .i-logo-tag { font-size: 18px; line-height: 28px; font-weight: 600; color: var(--gold-700); }
+.info-page .i-logo-full { max-width: 30ch; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line-soft); font-size: 16px; line-height: 24px; color: var(--ink-500); }
+
 /* Hàng ảnh + chữ (Giới thiệu, Dịch vụ) */
 .i-split { display: flex; flex-wrap: wrap; gap: 56px; align-items: center; }
 .i-split-rev { flex-wrap: wrap-reverse; }
@@ -221,6 +235,18 @@
   .i-landmarks { padding: 24px; }
   .i-step { padding: 22px 20px; }
   .i-call-big { font-size: 22px; }
+  /* Màn hẹp: logo nằm bên trái chữ cho đỡ chiếm chỗ */
+  .i-logo-card {
+    flex: 1 1 100%;
+    flex-direction: row;
+    align-items: center;
+    gap: 20px;
+    text-align: left;
+  }
+  .i-logo-card img { width: 88px; max-width: none; flex-shrink: 0; }
+  .info-page .i-logo-name { margin-top: 0; font-size: 30px; line-height: 38px; }
+  .info-page .i-logo-tag { font-size: 16px; line-height: 24px; }
+  .info-page .i-logo-full { display: none; }
 }
 @media (max-width: 600px) {
   .i-step-btn,
