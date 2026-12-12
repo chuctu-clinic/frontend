@@ -73,16 +73,15 @@ function TodayStats({ appointments }) {
   );
 }
 
-/** Hàng đợi lúc này: số lượt ở từng bước khám, 5 chỗ điều trị và vài người chờ khám kế tiếp. */
+/** Hàng đợi lúc này: số lượt ở từng bước khám; xem chi tiết ở trang Hàng đợi. */
 function QueueNow({ queue }) {
-  const next = queue.waiting.slice(0, 3);
   const steps = [
     ['Chờ khám', queue.waitingCount],
     ['Đang khám', queue.examining?.length || 0],
     ['Chờ điều trị', queue.treatmentWaitingCount],
     ['Đang điều trị', `${queue.inRoomCount}/${queue.capacity}`],
     ['Chờ kết luận', queue.awaitingConclusion?.length || 0],
-    ['Xong', queue.completedCount],
+    ['Đã xong', queue.completedCount],
   ];
   return (
     <section className="db-panel db-queue-panel" aria-labelledby="db-hangdoi">
@@ -104,38 +103,6 @@ function QueueNow({ queue }) {
           </li>
         ))}
       </ol>
-
-      <div className="db-queue">
-        <div>
-          <h3 className="db-sub">Chỗ điều trị</h3>
-          <ul className="db-seats">
-            {queue.seats.map((s) => (
-              <li key={s.seatNo} className={s.empty ? 'is-empty' : ''}>
-                <span className="db-seat-no">{s.seatNo}</span>
-                <span className="db-seat-name">{s.empty ? 'Trống' : s.patient?.fullName}</span>
-                {!s.empty && <span className="db-seat-sub">{clock(s.enteredAt)}</span>}
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div>
-          <h3 className="db-sub">Chờ khám kế tiếp</h3>
-          {next.length === 0 ? (
-            <p className="t-text">Chưa có ai đang chờ.</p>
-          ) : (
-            <ol className="db-next">
-              {next.map((w, i) => (
-                <li key={w.id}>
-                  <span className={`db-next-no ${w.priorityGroup === 'PRIORITY' ? 'prio' : ''}`}>{i + 1}</span>
-                  <span className="db-seat-name">{w.patient?.fullName}</span>
-                  <span className="db-seat-sub">{w.waitedMinutes} phút</span>
-                </li>
-              ))}
-            </ol>
-          )}
-          {queue.waitingCount > next.length && <p className="db-more">và {queue.waitingCount - next.length} người nữa</p>}
-        </div>
-      </div>
 
       <Link to="/noi-bo/hang-doi" className="t-btn t-btn-primary db-cta">
         Mở hàng đợi

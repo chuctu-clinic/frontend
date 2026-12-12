@@ -241,24 +241,14 @@
 .db-queue-panel { flex: 999 1 440px; }
 .db-slots-panel { flex: 1 1 280px; }
 
-.db-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 6px; counter-reset: none; }
-.db-steps li { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: var(--radius-md); background: var(--surface-100); position: relative; }
-.db-step-value { font-family: var(--font-serif); font-size: 24px; line-height: 30px; font-weight: 700; color: var(--ink-900); font-variant-numeric: tabular-nums; }
-.db-step-label { font-size: 14px; line-height: 18px; font-weight: 600; color: var(--ink-500); }
-.db-queue { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 16px 24px; }
-.db-sub { margin-bottom: 8px; font-family: var(--font-sans); font-size: 15px; font-weight: 700; color: var(--ink-700); }
-.db-seats, .db-next { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 4px; }
-.db-seats li, .db-next li { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 4px 10px 4px 4px; border-radius: 10px; min-width: 0; }
-.db-seats li:nth-child(odd), .db-next li:nth-child(odd) { background: var(--surface-100); }
-.db-seat-no { flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 8px; background: var(--green-100); color: var(--green-700); font-weight: 700; }
-.db-seats li.is-empty .db-seat-no { background: transparent; border: 1px dashed var(--t-muted-line); color: var(--ink-500); }
-.db-seat-name { flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 600; color: var(--ink-900); }
-.db-seats li.is-empty .db-seat-name { font-weight: 500; color: var(--ink-500); }
-.db-seat-sub { flex-shrink: 0; font-size: 15px; color: var(--ink-500); font-variant-numeric: tabular-nums; }
-.db-next-no { flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 999px; background: var(--t-wait); color: var(--ink-900); font-weight: 700; }
-.db-next-no.prio { background: var(--t-blue-700); color: var(--t-white); }
-.db-more { margin-top: 6px; padding-left: 4px; color: var(--ink-500); }
-.db-cta { align-self: flex-start; padding: 0 22px; }
+/* 6 bước xếp 2 hàng × 3 ô; khối hẹp thì 3 hàng × 2 ô */
+.db-queue-panel { container-type: inline-size; }
+.db-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+@container (max-width: 420px) { .db-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.db-steps li { display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; border-radius: var(--radius-md); background: var(--surface-100); }
+.db-step-value { font-family: var(--font-serif); font-size: 28px; line-height: 36px; font-weight: 700; color: var(--ink-900); font-variant-numeric: tabular-nums; }
+.db-step-label { font-size: 15px; line-height: 20px; font-weight: 600; color: var(--ink-500); }
+.db-cta { align-self: flex-start; margin-top: auto; padding: 0 22px; }
 
 /* Khung giờ */
 .db-slots { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
