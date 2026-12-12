@@ -5,7 +5,7 @@ import { api } from '../../../shared/lib/api.js';
 import { fmtDate, fmtTime, shortTime, todayVN } from '../../../shared/lib/format.js';
 import { useSession } from '../../../shared/lib/session.jsx';
 import { Summary, TDialog } from '../dialogs.jsx';
-import { nowMinutesVN, minutesOf, longDay } from './time.js';
+import { RECEIVING_CLOSED, isReceivingNow, nowMinutesVN, minutesOf, longDay } from './time.js';
 import { TPicker } from '../fields.jsx';
 import { createScanGuard } from '../../lib/scan.js';
 
@@ -49,11 +49,14 @@ export function CheckinDialog({ appt, onClose, onDone }) {
     }
   };
   const hint = queueHint(appt, meta?.priorityEarlyMinutes ?? 0);
+  // Ngoài giờ nhận bệnh: báo ngay và tắt nút như menu trên bảng, không để bấm rồi mới gặp lỗi (server vẫn chặn)
+  const closed = !isReceivingNow();
+  const backRef = useRef(null);
   // Mở hộp (kể cả khi vừa quét mã) thì con trỏ ở nút xác nhận để nhấn Enter là check-in. Nút bị tắt khi đang gửi nên mất
   // focus: lỗi trả về thì đưa focus lại để Esc/Enter vẫn dùng được trong hộp
   useEffect(() => {
-    confirmRef.current?.focus();
-  }, [error]);
+    (closed ? backRef : confirmRef).current?.focus();
+  }, [error, closed]);
   const submit = async () => {
     setPending(true);
     setError(null);
@@ -78,15 +81,15 @@ export function CheckinDialog({ appt, onClose, onDone }) {
           <strong className="t-strong">{fmtTime(new Date()).replace(/^0/, '')}</strong>.
         </p>
         <div className="t-tint-gold" style={{ padding: '14px 20px', fontWeight: 600 }}>
-          {hint}
+          {closed ? `${RECEIVING_CLOSED}.` : hint}
         </div>
         <ErrorAlert error={error} />
         <div className="t-actions">
-          <button ref={confirmRef} type="button" className="t-btn t-btn-primary t-btn-bold t-btn-grow" disabled={pending} onClick={submit}>
+          <button ref={confirmRef} type="button" className="t-btn t-btn-primary t-btn-bold t-btn-grow" disabled={pending || closed} onClick={submit}>
             <Icon name="check" strokeWidth={2.25} />
             Xác nhận check-in
           </button>
-          <button type="button" className="t-btn t-btn-ghost" style={{ padding: '0 28px' }} onClick={onClose}>
+          <button ref={backRef} type="button" className="t-btn t-btn-ghost" style={{ padding: '0 28px' }} onClick={onClose}>
             Quay lại
           </button>
         </div>

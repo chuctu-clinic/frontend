@@ -1,19 +1,9 @@
 import { CLINIC, fmtDate, shortTime, weekday } from '../../../shared/lib/format.js';
 import { Barcode } from '../../components/Barcode.jsx';
+import { checkInWindow } from '../../lib/checkInWindow.js';
 
 // Phiếu khám theo màn "Đặt lịch 4 · Phiếu khám" của prototype (VeKham.dc.html)
 
-const toMin = (hhmm) => {
-  const [h, m] = hhmm.split(':').map(Number);
-  return h * 60 + m;
-};
-const fromMin = (min) => `${Math.floor(min / 60)}:${String(min % 60).padStart(2, '0')}`;
-
-/** Khoảng giờ check-in để được xếp ưu tiên: từ trước khung giờ X phút tới khi khung giờ kết thúc (BR.29). */
-export function checkInWindow(start, { early = 15, length = 60 } = {}) {
-  const s = toMin(start);
-  return [fromMin(s - early), fromMin(s + length)];
-}
 
 const USER_STATUS = {
   BOOKED: ['Đã đặt lịch', ''],

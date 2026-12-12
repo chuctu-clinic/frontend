@@ -39,7 +39,9 @@ function Row({ label, children }) {
  * Toàn bộ những gì đã ghi trong lượt khám, để bác sĩ đọc trước khi kết luận. Không hiện gì khi lượt chưa qua khám sơ bộ.
  */
 export function VisitSummary({ visit }) {
-  if (!visit || (!visit.orderedAt && !visit.report)) return null;
+  // Kết luận luôn (không điều trị) thì chỉ có khám sơ bộ, không có chỉ định
+  const examined = visit && (visit.orderedAt || visit.symptoms);
+  if (!visit || (!examined && !visit.report)) return null;
   const r = visit.report;
   return (
     <section aria-labelledby="lk-tieude" className="t-panel" style={{ gap: 18 }}>
@@ -49,7 +51,7 @@ export function VisitSummary({ visit }) {
         </h2>
         <StageChip status={visit.status} />
       </div>
-      {visit.orderedAt && (
+      {examined && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           <p className="t-eyebrow t-iconrow" style={{ gap: 8 }}>
             <Icon name="user" size={18} />

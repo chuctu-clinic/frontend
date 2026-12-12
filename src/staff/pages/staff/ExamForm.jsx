@@ -167,13 +167,25 @@ export default function ExamForm() {
     }
   };
 
-  /** Không cần điều trị: sang phiếu kết quả, mang theo những gì đã ghi. */
-  const concludeNow = () => {
+  /** Không cần điều trị: lưu khám sơ bộ vào lượt khám rồi sang phiếu kết quả (phiếu điền sẵn từ dữ liệu đã lưu). */
+  const concludeNow = async () => {
     setTried('conclude');
     if (Object.values(validate(f, false)).some(Boolean)) return;
-    navigate(`/noi-bo/phieu-kham/${visit.appointmentId}/ket-qua`, {
-      state: { back: `/noi-bo/kham-benh/${visit.id}`, prefill: { diagnosis: v(f.prelimDiagnosis), pulse: v(f.pulse), bloodPressure: bp(f), medicalHistory: buildHistory(f.history) } },
-    });
+    setBusy(true);
+    setError(null);
+    try {
+      await api.post(`/staff/exam/${visit.id}/prelim`, {
+        symptoms: v(f.symptoms),
+        prelimDiagnosis: v(f.prelimDiagnosis),
+        pulse: v(f.pulse),
+        bloodPressure: bp(f),
+        medicalHistory: buildHistory(f.history),
+      });
+      navigate(`/noi-bo/phieu-kham/${visit.appointmentId}/ket-qua`, { state: { back: `/noi-bo/kham-benh/${visit.id}` } });
+    } catch (err) {
+      setError(err);
+      setBusy(false);
+    }
   };
 
   const undoCall = async () => {

@@ -16,9 +16,9 @@ import { VisitSummary } from '../../components/visit/VisitSummary.jsx';
 import { can, useSession } from '../../../shared/lib/session.jsx';
 import { homeFor } from '../../lib/home.js';
 
-/** Phiếu mới điền sẵn từ khám sơ bộ, báo cáo điều trị (hoặc trang khám sơ bộ khi kết luận luôn) và tên bác sĩ đang lập. */
-function prefilled(visit, prefill, user) {
-  const src = prefill || visit || {};
+/** Phiếu mới điền sẵn từ khám sơ bộ và báo cáo điều trị đã lưu trong lượt khám, cùng tên bác sĩ đang lập. */
+function prefilled(visit, user) {
+  const src = visit || {};
   const r = visit?.report || {};
   return fromRecord({
     diagnosis: src.diagnosis ?? src.prelimDiagnosis,
@@ -68,7 +68,7 @@ export default function RecordForm() {
   const ready = visit && ['EXAMINING', 'WAITING_CONCLUSION'].includes(visit.status);
   const creating = !record && a.status === 'IN_PROGRESS' && !p.isLocked && ready && doctor;
   const showForm = creating || editing;
-  const current = form || (record && editing ? fromRecord(record) : creating ? prefilled(visit, location.state?.prefill, user) : EMPTY_FORM);
+  const current = form || (record && editing ? fromRecord(record) : creating ? prefilled(visit, user) : EMPTY_FORM);
   const errs = validateRecord(current);
   const visitDate = record?.visitDate || todayVN();
   const st = record ? editState(record, p.isLocked, user) : null;
@@ -291,7 +291,7 @@ export default function RecordForm() {
               </p>
             </div>
           )}
-          <RecordFields form={current} setForm={setCurrent} errors={tried ? errs : {}} visitDate={visitDate} />
+          <RecordFields form={current} setForm={setCurrent} errors={tried ? errs : {}} visitDate={visitDate} fromReport={!record && !!visit?.report} />
           <ErrorAlert error={error} />
           <div className="t-actions" style={{ alignItems: 'center', paddingTop: 8, borderTop: '1px solid var(--line-soft)' }}>
             <button type="submit" className="t-btn t-btn-primary">
