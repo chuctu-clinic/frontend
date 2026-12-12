@@ -140,7 +140,8 @@ export function DobField({ id, value, onChange, error, required, label = 'Ngày 
   const days = useMemo(() => toItems(Array.from({ length: maxDay }, (_, i) => i + 1)), [maxDay]);
   const set = (k) => (v) => onChange({ ...value, day, [k]: v });
   const describedBy = [error && `${id}-loi`, `${id}-note`].filter(Boolean).join(' ');
-  const note = day && value.month && value.year ? `Cô chú sinh ngày ${day} tháng ${value.month} năm ${value.year}.` : 'Cô chú chọn lần lượt ngày, tháng, năm sinh.';
+  // Ô này dùng cho cả hồ sơ người thân và form của Admin, nên câu xác nhận không nói ai sinh ngày đó
+  const note = day && value.month && value.year ? `Đã chọn ngày ${day} tháng ${value.month} năm ${value.year}.` : 'Cô chú chọn lần lượt ngày, tháng, năm sinh.';
   return (
     <div role="group" aria-labelledby={`${id}-label`} className="a-field">
       <span id={`${id}-label`} className="a-label">
@@ -171,7 +172,8 @@ export function DobField({ id, value, onChange, error, required, label = 'Ngày 
           <label htmlFor={`${id}-nam`} className="a-sublabel">
             Năm
           </label>
-          <Picker id={`${id}-nam`} items={years} searchable={false} value={value.year} onChange={set('year')} aria-invalid={error && !value.year ? 'true' : 'false'} aria-describedby={describedBy} />
+          {/* Hơn 100 năm: có ô gõ năm (bàn phím số) để không phải cuộn xa */}
+          <Picker id={`${id}-nam`} items={years} searchable searchInputMode="numeric" value={value.year} onChange={set('year')} aria-invalid={error && !value.year ? 'true' : 'false'} aria-describedby={describedBy} />
         </div>
       </div>
       <FieldError id={`${id}-loi`}>{error}</FieldError>

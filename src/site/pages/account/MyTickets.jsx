@@ -13,7 +13,7 @@ import './records.css';
 const FILTERS = [
   ['', 'Tất cả phiếu khám'],
   ['BOOKED', 'Đã đặt'],
-  ['COMPLETED', 'Đã khám'],
+  ['COMPLETED', 'Đã hoàn thành'],
   ['CANCELLED', 'Đã huỷ'],
 ];
 

@@ -151,7 +151,7 @@ export function ResultSheet({ record }) {
               <li>
                 {record.followUpDate ? (
                   <strong>
-                    Hẹn tái khám {weekday(record.followUpDate).toLowerCase()}, ngày {fmtDate(record.followUpDate)}.
+                    Hẹn tái khám {weekday(record.followUpDate)}, ngày {fmtDate(record.followUpDate)}.
                   </strong>
                 ) : (
                   'Lần khám này bác sĩ không hẹn tái khám.'

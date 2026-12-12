@@ -11,10 +11,10 @@ import './records.css';
 
 // Theo màn "Phiếu khám · Lịch sử khám" của prototype (LichSuKham.dc.html)
 
-/** Tóm tắt một lượt khám cho thẻ trong danh sách: chẩn đoán, rồi các ghi chú điều trị. */
+/** Tóm tắt một lượt khám cho thẻ trong danh sách: chẩn đoán, rồi các ghi chú điều trị, ngăn cách bằng dấu chấm giữa. */
 function summary(r) {
   const n = r.treatmentNotes || {};
-  return [r.diagnosis, n.acupuncture, n.acupressure, n.other].filter(Boolean).join(' ') || 'Phòng khám đã ghi nhận kết quả khám.';
+  return [r.diagnosis, n.acupuncture, n.acupressure, n.physio, n.other].filter(Boolean).join(' · ') || 'Phòng khám đã ghi nhận kết quả khám.';
 }
 
 /** Lịch sử khám/điều trị của bản thân và người thân, xem theo từng hồ sơ (UC.6.9). */

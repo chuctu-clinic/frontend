@@ -6,6 +6,7 @@ import { api } from '../../../shared/lib/api.js';
 import { CLINIC, GENDERS, RELATIONSHIPS, addDays, fmtDate, shortTime, weekday } from '../../../shared/lib/format.js';
 import { useSession } from '../../../shared/lib/session.jsx';
 import { useAsync, useDocumentTitle } from '../../../shared/lib/hooks.js';
+import { ACTIVE_STATUSES } from '../../../shared/domain/constants.js';
 import { Picker } from '../../components/Picker.jsx';
 import { ProfileDeleteDialog, ProfileDetailDialog, ProfileFormDialog } from '../account/ProfileDialogs.jsx';
 import { PatientStep, missingInfo } from './PatientStep.jsx';
@@ -81,6 +82,8 @@ export default function Booking() {
   const [skippedToday, setSkippedToday] = useState(false);
 
   const profiles = useAsync(() => api.get('/me/patients'), []);
+  // Phiếu của tài khoản, để báo ngay ở bước 2 khi người được chọn đã có phiếu trong ngày (server vẫn chặn khi đặt)
+  const myTickets = useAsync(() => api.get('/me/appointments'), []);
   const availability = useAsync(() => (slotDate ? api.get(`/me/availability?date=${slotDate}`) : Promise.resolve(null)), [slotDate]);
 
   // Mặc định chọn hôm nay
@@ -146,6 +149,14 @@ export default function Booking() {
   const quickDays = [0, 1, 2].map((n) => addDays(today, n));
   const otherDay = slotDate && !quickDays.includes(slotDate) ? slotDate : null;
   const patient = profileList.find((p) => p.id === patientId);
+  // Phiếu đang đổi giờ (dat-lai) không tính: đặt lại sẽ thay phiếu đó
+  const sameDayTicket =
+    patient && slotDate
+      ? (myTickets.data?.items || []).find(
+          (a) => a.patient?.id === patient.id && a.slotDate === slotDate && ACTIVE_STATUSES.includes(a.status) && a.id !== rebookFromId,
+        )
+      : null;
+  const sameDayMsg = sameDayTicket ? `${patient.fullName} đã có phiếu khám ngày ${fmtDate(slotDate)}. Cô chú xem lại mục Phiếu khám bệnh hoặc chọn ngày khác.` : null;
   const service = meta.serviceTypes.find((s) => s.value === serviceType);
   const slots = availability.data?.slots || [];
   const max = profiles.data?.max || meta.maxProfiles || 10;
@@ -158,9 +169,9 @@ export default function Booking() {
 
   const goStep2 = () => {
     const e = {};
-    if (!serviceType) e.serviceType = 'Cô chú vui lòng chọn nội dung khám.';
-    if (!slotDate) e.slotDate = 'Cô chú vui lòng chọn ngày khám.';
-    if (!slotStart) e.slotStart = 'Cô chú vui lòng chọn giờ khám.';
+    if (!serviceType) e.serviceType = 'Vui lòng chọn nội dung khám.';
+    if (!slotDate) e.slotDate = 'Vui lòng chọn ngày khám.';
+    if (!slotStart) e.slotStart = 'Vui lòng chọn giờ khám.';
     setErrors(e);
     if (!Object.keys(e).length) {
       setNotice(null);
@@ -170,9 +181,10 @@ export default function Booking() {
 
   const goStep3 = () => {
     if (!patient || patient.isLocked || missingInfo(patient).length) {
-      setErrors({ patientId: 'Cô chú vui lòng chọn người đi khám.' });
+      setErrors({ patientId: 'Vui lòng chọn người đi khám.' });
       return;
     }
+    if (sameDayMsg) return;
     setAgree(false);
     setSlotFull(null);
     setSubmitError(null);
@@ -301,7 +313,7 @@ export default function Booking() {
           setPatientId(id);
           setErrors({});
         }}
-        error={errors.patientId}
+        error={errors.patientId || sameDayMsg}
         onBack={() => go(1)}
         onNext={goStep3}
         onCreated={async (created) => {

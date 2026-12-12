@@ -20,7 +20,7 @@ const GAP = 8;
  * items = [{ value, label, group?, display? }]; display là chữ hiện trên ô sau khi chọn (mặc định là label). Các mục cùng group đứng liền nhau và có tiêu đề nhóm.
  * onChange nhận thẳng giá trị đã chọn.
  */
-export function Picker({ id, value, onChange, items, disabled, searchable = items.length > 20, busy, className = '', ...aria }) {
+export function Picker({ id, value, onChange, items, disabled, searchable = items.length > 20, searchInputMode, busy, className = '', ...aria }) {
   const [open, setOpen] = useState(false);
   const [pos, setPos] = useState(null);
   const [query, setQuery] = useState('');
@@ -149,6 +149,7 @@ export function Picker({ id, value, onChange, items, disabled, searchable = item
                   ref={searchRef}
                   type="text"
                   aria-label="Gõ để tìm nhanh"
+                  inputMode={searchInputMode}
                   aria-controls={`${id}-ds`}
                   aria-activedescendant={shown[active] ? `${id}-o-${active}` : undefined}
                   autoComplete="off"

@@ -34,6 +34,9 @@ export const RELATIONSHIPS = {
 
 // Giờ nhận bệnh (giờ Việt Nam), tất cả các ngày: chỉ check-in trong khoảng này, từ 16:30 là đóng cửa.
 // Từ noShowCancel, phiếu trong ngày còn Chưa đến tự chuyển sang Đã huỷ.
+/** Trạng thái phiếu còn hiệu lực: mỗi hồ sơ chỉ có một phiếu như vậy mỗi ngày (Constants.ACTIVE_STATUSES). */
+export const ACTIVE_STATUSES = ['BOOKED', 'CHECKED_IN', 'IN_PROGRESS'];
+
 export const RECEIVING_HOURS = { open: '08:00', close: '16:30', label: '8:00 – 16:30', noShowCancel: '17:00' };
 
 // Sau giờ nhận bệnh vẫn phục vụ người đã check-in đến hết; từ giờ này lượt đã check-in mà chưa xong tự chuyển sang Đã huỷ

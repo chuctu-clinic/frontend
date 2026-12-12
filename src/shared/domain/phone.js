@@ -18,7 +18,7 @@ const LENGTH_NOTE = 'Số di động gồm 10 chữ số.';
  */
 export function phoneProblem(raw, { required = true } = {}) {
   const s = normalizePhone(raw ?? '');
-  if (!s) return required ? 'Cô chú vui lòng nhập số điện thoại.' : null;
+  if (!s) return required ? 'Vui lòng nhập số điện thoại.' : null;
   if (!/^\d+$/.test(s)) return 'Số điện thoại chỉ gồm chữ số.';
   // Phần sau số 0 đầu (hoặc sau +84) phải đủ 9 chữ số
   const rest = s.startsWith('0') ? s.slice(1) : s;

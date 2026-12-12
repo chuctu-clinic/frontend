@@ -59,7 +59,8 @@ export function ResultSheet({ r, patient, preview }) {
             {rows([
               ['Họ và tên', patient.fullName],
               ['Mã bệnh nhân', patient.patientCode],
-              ['Năm sinh', patient.birthYear || '—'],
+              // Giống phiếu bệnh nhân thấy: có ngày sinh thì hiện đủ ngày
+              ['Ngày sinh', patient.dob ? fmtDate(String(patient.dob).slice(0, 10)) : patient.birthYear ? `Năm ${patient.birthYear}` : '—'],
               ['Số điện thoại', patient.phone || '—'],
             ])}
           </dl>
@@ -120,7 +121,7 @@ export function ResultSheet({ r, patient, preview }) {
               <li>Khám và điều trị miễn phí.</li>
               <li>Bệnh nhân tự ý trao đổi với Y Bác sĩ để điều trị và mua thuốc thì phòng khám không chịu trách nhiệm.</li>
               <li>
-                <strong>{r.followUpDate ? `Hẹn tái khám ngày ${fmtDate(r.followUpDate)}.` : 'Chưa hẹn ngày tái khám.'}</strong>
+                {r.followUpDate ? <strong>{`Hẹn tái khám ${weekday(r.followUpDate)}, ngày ${fmtDate(r.followUpDate)}.`}</strong> : 'Lần khám này bác sĩ không hẹn tái khám.'}
               </li>
             </ul>
           </div>

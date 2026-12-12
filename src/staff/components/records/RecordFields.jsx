@@ -7,7 +7,13 @@ import { MonthGrid } from '../MonthGrid.jsx';
 import { useDismiss } from '../../../shared/lib/hooks.js';
 
 /** Biểu mẫu phiếu kết quả: nội dung khám, tiền sử bệnh, hoàn tất phiếu. */
-export function RecordFields({ form, setForm, errors, visitDate, withHistory = true }) {
+/** "Chủ Nhật" → "CN", "Thứ Hai" → "T2". */
+const shortWeekday = (iso) => {
+  const w = weekday(iso);
+  return w === 'Chủ Nhật' ? 'CN' : `T${['Hai', 'Ba', 'Tư', 'Năm', 'Sáu', 'Bảy'].indexOf(w.replace('Thứ ', '')) + 2}`;
+};
+
+export function RecordFields({ form, setForm, errors, visitDate, withHistory = true, fromReport = false }) {
   const uid = useId();
   const id = (k) => `${uid}-${k}`;
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
@@ -143,13 +149,13 @@ export function RecordFields({ form, setForm, errors, visitDate, withHistory = t
             <label htmlFor={id('cc')} className="t-label">
               Châm cứu
             </label>
-            <textarea autoComplete="off" id={id('cc')} rows={3} className="t-textarea" placeholder="Để trống nếu không thực hiện" value={form.acupuncture} onChange={set('acupuncture')} />
+            <textarea autoComplete="off" id={id('cc')} rows={3} className="t-textarea" value={form.acupuncture} onChange={set('acupuncture')} />
           </div>
           <div className="t-field" style={{ flex: '1 1 280px' }}>
             <label htmlFor={id('bh')} className="t-label">
               Xoa bóp — bấm huyệt
             </label>
-            <textarea autoComplete="off" id={id('bh')} rows={3} className="t-textarea" placeholder="Để trống nếu không thực hiện" value={form.acupressure} onChange={set('acupressure')} />
+            <textarea autoComplete="off" id={id('bh')} rows={3} className="t-textarea" value={form.acupressure} onChange={set('acupressure')} />
           </div>
         </div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '18px 20px' }}>
@@ -157,19 +163,22 @@ export function RecordFields({ form, setForm, errors, visitDate, withHistory = t
             <label htmlFor={id('vl')} className="t-label">
               Vật lý trị liệu
             </label>
-            <textarea autoComplete="off" id={id('vl')} rows={2} className="t-textarea" placeholder="Để trống nếu không thực hiện" value={form.physio} onChange={set('physio')} />
+            <textarea autoComplete="off" id={id('vl')} rows={2} className="t-textarea" value={form.physio} onChange={set('physio')} />
           </div>
           <div className="t-field" style={{ flex: '1 1 280px' }}>
             <label htmlFor={id('kh')} className="t-label">
               Khác
             </label>
-            <textarea autoComplete="off" id={id('kh')} rows={2} className="t-textarea" placeholder="Thuốc Nam, xông, dặn dò tại nhà…" value={form.other} onChange={set('other')} />
+            <textarea autoComplete="off" id={id('kh')} rows={2} className="t-textarea" value={form.other} onChange={set('other')} />
           </div>
         </div>
-        <p className="t-iconrow" style={{ gap: 10, color: 'var(--gold-700)', fontWeight: 600 }}>
-          <Icon name="info" size={22} />
-          Phần điều trị đã điền sẵn theo báo cáo của kỹ thuật viên. Bác sĩ kiểm tra và sửa lại nếu cần trước khi lưu.
-        </p>
+        {/* Chỉ khi phiếu mới điền sẵn từ báo cáo điều trị; kết luận luôn (không điều trị) hay sửa phiếu thì không có */}
+        {fromReport && (
+          <p className="t-iconrow" style={{ gap: 10, color: 'var(--gold-700)', fontWeight: 600 }}>
+            <Icon name="info" size={22} />
+            Phần điều trị đã điền sẵn theo báo cáo của kỹ thuật viên. Bác sĩ kiểm tra và sửa lại nếu cần trước khi lưu.
+          </p>
+        )}
         <div className="t-field">
           <label htmlFor={id('lk')} className="t-label">
             Lời khuyên của bác sĩ <span className="t-req">*</span>
@@ -209,8 +218,9 @@ export function RecordFields({ form, setForm, errors, visitDate, withHistory = t
                 onClick={() => setCalOpen((v) => !v)}
               >
                 <Icon name="calendar" size={22} strokeWidth={1.75} />
-                <span style={{ flex: '1 1 auto', minWidth: 0 }}>
-                  {form.followUpDate ? `${fmtDate(form.followUpDate)} (${weekday(form.followUpDate)})` : 'Không hẹn tái khám'}
+                {/* Thứ viết tắt như trên lịch (T2…CN) để ngày nằm gọn một dòng trong nút */}
+                <span style={{ flex: '1 1 auto', minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  {form.followUpDate ? `${shortWeekday(form.followUpDate)}, ${fmtDate(form.followUpDate)}` : 'Không hẹn tái khám'}
                 </span>
                 <Icon name="chevronDown" size={20} />
               </button>
